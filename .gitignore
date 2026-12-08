@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# đơn đặt trước lưu cục bộ (khi chưa cấu hình webhook)
+/data
+
+# mẫu biến môi trường được commit
+!.env.example

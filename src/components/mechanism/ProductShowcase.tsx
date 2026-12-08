@@ -1,0 +1,82 @@
+import { CircleDot, Droplet, Recycle } from "lucide-react";
+import { TabletViewer } from "@/components/three/TabletViewer";
+import { Reveal } from "@/components/ui/Reveal";
+import { SectionHeading } from "@/components/ui/Section";
+
+const SPECS = [
+  { label: "Hình dạng", value: "Trụ tròn rỗng lõi" },
+  { label: "Đường kính ngoài", value: "72 mm" },
+  { label: "Đường kính lõi rỗng", value: "24 mm" },
+  { label: "Chiều cao", value: "38 mm" },
+  { label: "Khối lượng", value: "200 g" },
+  { label: "Thời gian sử dụng", value: "~30 ngày / viên" },
+  { label: "Số lần xả tương ứng", value: "~400–500 lần" },
+  { label: "Màu sắc", value: "Trắng tinh khiết" },
+];
+
+const NOTES = [
+  {
+    icon: CircleDot,
+    title: "Lõi rỗng, tan đều",
+    text: "Nước tiếp xúc cả mặt trong lẫn mặt ngoài để viên nén tan đều theo thời gian.",
+  },
+  {
+    icon: Droplet,
+    title: "Đặt ở góc két nước",
+    text: "Không cần lắp đặt, không chạm vào cơ cấu xả — chỉ thả vào góc két, cách xa ống xả.",
+  },
+  {
+    icon: Recycle,
+    title: "Tự tiêu sinh học",
+    text: "Tự tiêu sinh học trong khoảng 30 ngày, không để lại rác thải y tế.",
+  },
+];
+
+export function ProductShowcase() {
+  return (
+    <section id="san-pham" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+        <Reveal className="relative aspect-square w-full overflow-hidden rounded-[36px] border border-slate-200/80 bg-gradient-to-b from-white to-surface shadow-sm">
+          <div aria-hidden className="absolute left-1/2 top-[46%] h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mist/50 blur-2xl" />
+          <div className="absolute inset-0">
+            <TabletViewer defaultShowSpecs />
+          </div>
+        </Reveal>
+
+        <div>
+          <SectionHeading
+            eyebrow="Sản phẩm 3D"
+            title="Viên nén trắng tinh khiết, rỗng lõi."
+            description="Xoay mô hình để quan sát mọi góc. Bật “Xem thông số kỹ thuật” để hiển thị kích thước chuẩn của viên nén."
+          />
+          <Reveal delay={0.08}>
+            <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80">
+              {SPECS.map((s) => (
+                <div key={s.label} className="bg-white px-4 py-3.5">
+                  <dt className="text-xs font-medium text-slate-500">{s.label}</dt>
+                  <dd className="mt-1 whitespace-nowrap text-[15px] font-semibold text-ink">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+          <ul className="mt-6 space-y-4">
+            {NOTES.map((n, i) => {
+              const Icon = n.icon;
+              return (
+                <Reveal as="li" key={n.title} delay={0.1 + i * 0.06} className="flex gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-[15px] font-semibold text-ink">{n.title}</p>
+                    <p className="mt-0.5 text-[15px] leading-relaxed text-ink-soft">{n.text}</p>
+                  </div>
+                </Reveal>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
