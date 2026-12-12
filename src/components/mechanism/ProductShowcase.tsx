@@ -35,7 +35,7 @@ const NOTES = [
 export function ProductShowcase() {
   return (
     <section id="san-pham" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
         <Reveal className="relative aspect-square w-full overflow-hidden rounded-[36px] border border-slate-200/80 bg-gradient-to-b from-white to-surface shadow-sm">
           <div aria-hidden className="absolute left-1/2 top-[46%] h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mist/50 blur-2xl" />
           <div className="absolute inset-0">

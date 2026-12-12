@@ -620,7 +620,7 @@ export default function Toilet3DGuide({ className, overlay, ...sceneProps }: Pro
         {LABEL_TEXT.map((text) => (
           <span
             key={text}
-            className="block -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap rounded-full border border-sky-200/90 bg-white/92 px-2.5 py-1 text-[11px] font-semibold text-brand shadow-sm backdrop-blur"
+            className="block select-none whitespace-nowrap rounded-full border border-sky-200/90 bg-white/92 px-2.5 py-1 text-[11px] font-semibold text-brand shadow-sm backdrop-blur"
           >
             {text}
           </span>

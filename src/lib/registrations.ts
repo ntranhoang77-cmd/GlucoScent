@@ -1,6 +1,7 @@
 import { createHmac, randomInt } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import { clientIp, createRateLimiter } from "./rateLimit";
 
 /**
  * Lưu đơn đặt trước (chỉ dùng phía máy chủ).
@@ -78,20 +79,10 @@ export async function saveRegistration(record: Registration): Promise<"webhook" 
 /* ---------------- Chống spam đơn giản (bộ nhớ trong tiến trình) ---------------- */
 
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
 const recentByPhone = new Map<string, { code: string; total: number; at: number }>();
 
-/** true nếu IP đã gửi quá nhiều đơn trong 10 phút gần nhất. */
-export function isRateLimited(ip: string, now = Date.now()) {
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  list.push(now);
-  hits.set(ip, list);
-  if (hits.size > 5000) {
-    for (const [key, times] of hits) if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key);
-  }
-  return list.length > MAX_PER_WINDOW;
-}
+/** true nếu IP đã gửi quá 5 đơn trong 10 phút gần nhất. */
+export const isRateLimited = createRateLimiter({ limit: 5, windowMs: WINDOW_MS });
 
 /** Cùng số điện thoại gửi lại trong 10 phút (bấm 2 lần, mạng chập chờn…) → trả lại mã cũ thay vì tạo đơn trùng. */
 export function findRecentDuplicate(phone: string, now = Date.now()) {
@@ -106,7 +97,4 @@ export function rememberSubmission(phone: string, code: string, total: number, n
   }
 }
 
-export function clientIp(request: Request) {
-  const fwd = request.headers.get("x-forwarded-for");
-  return (fwd ? fwd.split(",")[0] : request.headers.get("x-real-ip"))?.trim() || "unknown";
-}
+export { clientIp };

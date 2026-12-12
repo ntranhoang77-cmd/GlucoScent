@@ -11,15 +11,20 @@ import { cn } from "@/lib/cn";
  *
  * - <SceneLabelLayer> nằm NGOÀI <Canvas>, phủ đúng khung canvas.
  * - <LabelProjector> nằm TRONG <Canvas>, chiếu điểm 3D → toạ độ màn hình mỗi khung hình
- *   và ghi thẳng vào style (không re-render React).
+ *   và ghi thẳng vào style (không re-render React). Nhãn luôn được giữ trọn trong khung,
+ *   kể cả trên màn hình hẹp.
  */
 export type LabelAnchor = {
   /** Đối tượng 3D làm hệ toạ độ cho `position` (null → toạ độ thế giới). */
   object?: RefObject<THREE.Object3D | null>;
   position: [number, number, number];
+  /** Điểm neo nằm ở giữa nhãn (mặc định), mép trái hay mép phải của nhãn. */
+  align?: "center" | "left" | "right";
   /** Độ mờ mong muốn (0–1), đọc mỗi khung hình. */
   opacity: () => number;
 };
+
+const EDGE_PADDING = 6;
 
 export function LabelProjector({
   anchors,
@@ -46,8 +51,19 @@ export function LabelProjector({
       }
       v.project(camera);
       if (v.z > 1 || v.z < -1) opacity = 0; // phía sau camera
-      const x = (v.x * 0.5 + 0.5) * size.width;
-      const y = (-v.y * 0.5 + 0.5) * size.height;
+
+      // Toạ độ điểm neo (px) → góc trên-trái của nhãn theo kiểu căn lề.
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      let x = (v.x * 0.5 + 0.5) * size.width;
+      let y = (-v.y * 0.5 + 0.5) * size.height - h / 2;
+      if (anchor.align === "right") x -= w;
+      else if (anchor.align !== "left") x -= w / 2;
+
+      // Giữ nhãn trọn trong khung.
+      x = THREE.MathUtils.clamp(x, EDGE_PADDING, Math.max(EDGE_PADDING, size.width - w - EDGE_PADDING));
+      y = THREE.MathUtils.clamp(y, EDGE_PADDING, Math.max(EDGE_PADDING, size.height - h - EDGE_PADDING));
+
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       el.style.opacity = opacity.toFixed(3);
       el.style.visibility = opacity > 0.02 ? "visible" : "hidden";

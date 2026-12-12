@@ -58,7 +58,7 @@ export default function AskAndRegisterPage() {
           title="Hỏi nhanh, đáp rõ — bằng tiếng Việt."
           description="Trợ lý trả lời dựa trên thông tin chính thức của sản phẩm. Với các vấn đề về bệnh lý hay điều trị, hãy trao đổi trực tiếp với bác sĩ."
         />
-        <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <Reveal>
             <AIChat />
           </Reveal>
@@ -69,7 +69,7 @@ export default function AskAndRegisterPage() {
       </section>
 
       <section id="dang-ky" className="border-t border-slate-200/80 bg-surface">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
           <div>
             <SectionHeading
               eyebrow="Đăng ký mua"

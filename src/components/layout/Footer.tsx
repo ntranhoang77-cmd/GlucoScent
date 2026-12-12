@@ -35,7 +35,7 @@ export function Footer() {
   return (
     <footer className="border-t border-slate-200/80 bg-surface">
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1.3fr_2fr]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)]">
           <div className="max-w-sm">
             <Logo />
             <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
@@ -82,7 +82,12 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col gap-2 border-t border-slate-200/80 pt-6 text-[13px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 GlucoScent. Bảo lưu mọi quyền.</p>
-          <p>Thiết kế vì sức khỏe gia đình Việt.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/chinh-sach-bao-mat" className="inline-flex min-h-6 items-center font-medium text-ink-soft transition hover:text-brand">
+              Chính sách bảo mật
+            </Link>
+            <p>Thiết kế vì sức khỏe gia đình Việt.</p>
+          </div>
         </div>
       </div>
     </footer>

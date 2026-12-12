@@ -16,7 +16,7 @@ export function CtaBand({ variant = "order" }: { variant?: "order" | "ask" }) {
           <circle cx="100" cy="100" r="30" fill="none" stroke="white" strokeWidth="2" />
           <circle cx="100" cy="100" r="60" fill="none" stroke="white" strokeWidth="1" strokeDasharray="3 6" />
         </svg>
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-sky-100">
               <BellRing className="h-4 w-4" aria-hidden />

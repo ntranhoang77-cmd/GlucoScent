@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowUp, Bot, ShieldCheck, Square } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, ArrowUpRight, Bot, MessageSquarePlus, ShieldCheck, Square } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { LogoMark } from "@/components/layout/Logo";
-import { GREETING, answerOffline } from "@/lib/knowledge";
+import { GREETING, answerOffline, suggestedActions, type KnowledgeAction } from "@/lib/knowledge";
 import { RichText } from "@/lib/RichText";
 import { cn } from "@/lib/cn";
 
-type ChatMessage = { id: string; role: "user" | "assistant"; content: string };
+type ChatMessage = { id: string; role: "user" | "assistant"; content: string; actions?: KnowledgeAction[] };
 type Mode = "unknown" | "claude" | "offline";
 
 const SUGGESTIONS = [
@@ -18,17 +19,70 @@ const SUGGESTIONS = [
   "Vì sao cần tránh Vitamin C liều cao?",
 ];
 
+/** Hội thoại được giữ trong phiên trình duyệt (đóng tab là xóa), không gửi đi đâu khác. */
+const STORAGE_KEY = "glucoscent:chat:v1";
+const MAX_STORED = 40;
+const GREETING_MESSAGE: ChatMessage = { id: "greeting", role: "assistant", content: GREETING };
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let idCounter = 0;
 const nextId = () => `m${Date.now().toString(36)}${(idCounter++).toString(36)}`;
 
+function isAction(value: unknown): value is KnowledgeAction {
+  if (!value || typeof value !== "object") return false;
+  const { href, label } = value as Record<string, unknown>;
+  return typeof href === "string" && href.startsWith("/") && typeof label === "string";
+}
+
+function loadConversation(): ChatMessage[] | null {
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data)) return null;
+    const messages: ChatMessage[] = [];
+    for (const item of data) {
+      if (!item || typeof item !== "object") continue;
+      const { id, role, content, actions } = item as Record<string, unknown>;
+      if (typeof id !== "string" || (role !== "user" && role !== "assistant") || typeof content !== "string" || !content) continue;
+      messages.push({ id, role, content, actions: Array.isArray(actions) ? actions.filter(isAction).slice(0, 3) : undefined });
+    }
+    return messages.some((m) => m.role === "user") ? messages : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveConversation(messages: ChatMessage[]) {
+  try {
+    const finished = messages.filter((m) => m.content);
+    if (!finished.some((m) => m.role === "user")) window.sessionStorage.removeItem(STORAGE_KEY);
+    else window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(finished.slice(-MAX_STORED)));
+  } catch {
+    // Trình duyệt chặn lưu trữ (chế độ riêng tư…) — bỏ qua.
+  }
+}
+
 export function AIChat() {
-  const [messages, setMessages] = useState<ChatMessage[]>([{ id: "greeting", role: "assistant", content: GREETING }]);
+  const [messages, setMessages] = useState<ChatMessage[]>([GREETING_MESSAGE]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<Mode>("unknown");
+  const [restored, setRestored] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  // Khôi phục hội thoại sau khi tải lại trang (chỉ chạy trên trình duyệt, tránh lệch hydration).
+  useEffect(() => {
+    const saved = loadConversation();
+    if (saved) setMessages(saved);
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (restored && !busy) saveConversation(messages);
+  }, [messages, busy, restored]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -37,8 +91,9 @@ export function AIChat() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const append = (id: string, chunk: string) =>
-    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, content: m.content + chunk } : m)));
+  const update = (id: string, patch: (m: ChatMessage) => Partial<ChatMessage>) =>
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch(m) } : m)));
+  const append = (id: string, chunk: string) => update(id, (m) => ({ content: m.content + chunk }));
 
   async function send(text: string) {
     const question = text.trim();
@@ -47,7 +102,7 @@ export function AIChat() {
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: question };
     const assistantId = nextId();
     const history = [...messages, userMsg]
-      .filter((m) => m.id !== "greeting")
+      .filter((m) => m.id !== "greeting" && m.content)
       .map(({ role, content }) => ({ role, content }));
 
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: "assistant", content: "" }]);
@@ -57,6 +112,7 @@ export function AIChat() {
     const controller = new AbortController();
     abortRef.current = controller;
     let received = false;
+    let answeredBy: Mode = "unknown";
 
     try {
       const res = await fetch("/api/chat", {
@@ -66,7 +122,8 @@ export function AIChat() {
         signal: controller.signal,
       });
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-      setMode(res.headers.get("X-GlucoScent-Mode") === "claude" ? "claude" : "offline");
+      answeredBy = res.headers.get("X-GlucoScent-Mode") === "claude" ? "claude" : "offline";
+      setMode(answeredBy);
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       while (true) {
@@ -83,17 +140,31 @@ export function AIChat() {
         if (!received) append(assistantId, "(Đã dừng.)");
       } else if (!received) {
         // Không có máy chủ (ví dụ bản xem trước tĩnh) → trả lời từ kho kiến thức ngay trên trình duyệt.
+        answeredBy = "offline";
         setMode("offline");
         const answer = answerOffline(question);
         for (let i = 0; i < answer.length; i += 4) {
           append(assistantId, answer.slice(i, i + 4));
           await sleep(10);
         }
+        received = true;
       }
     } finally {
+      // Gợi ý hành động chỉ hiện khi câu trả lời đã hoàn tất.
+      if (received && !controller.signal.aborted) {
+        const actions = suggestedActions(question, answeredBy !== "claude");
+        if (actions.length) update(assistantId, () => ({ actions }));
+      }
       setBusy(false);
       abortRef.current = null;
     }
+  }
+
+  function startNewConversation() {
+    abortRef.current?.abort();
+    setMessages([GREETING_MESSAGE]);
+    setInput("");
+    inputRef.current?.focus();
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -108,26 +179,39 @@ export function AIChat() {
     }
   };
 
+  const hasConversation = messages.some((m) => m.role === "user");
   const status =
     mode === "claude" ? "Trả lời bởi Claude AI" : mode === "offline" ? "Chế độ trả lời nhanh" : "Sẵn sàng hỗ trợ 24/7";
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span className="relative">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="relative shrink-0">
             <LogoMark className="h-10 w-10" />
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
           </span>
-          <div>
+          <div className="min-w-0">
             <p className="text-[15px] font-bold text-ink">Trợ lý GlucoScent AI</p>
             <p className="text-xs text-ink-soft">{status}</p>
           </div>
         </div>
-        <span className="hidden items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft sm:inline-flex">
-          <Bot className="h-3.5 w-3.5 text-accent" aria-hidden />
-          Thông tin sản phẩm
-        </span>
+        {hasConversation ? (
+          <button
+            type="button"
+            onClick={startNewConversation}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
+          >
+            <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden />
+            <span className="hidden sm:inline">Cuộc trò chuyện mới</span>
+            <span className="sm:hidden">Hỏi mới</span>
+          </button>
+        ) : (
+          <span className="hidden items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft sm:inline-flex">
+            <Bot className="h-3.5 w-3.5 text-accent" aria-hidden />
+            Thông tin sản phẩm
+          </span>
+        )}
       </div>
 
       <div
@@ -139,24 +223,40 @@ export function AIChat() {
         {messages.map((m) => (
           <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start gap-2.5")}>
             {m.role === "assistant" && <LogoMark className="mt-0.5 h-7 w-7 shrink-0" />}
-            <div
-              className={cn(
-                "max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed",
-                m.role === "user"
-                  ? "rounded-br-md bg-brand text-white"
-                  : "rounded-tl-md border border-slate-200/80 bg-white text-ink-soft shadow-sm",
-              )}
-            >
-              {m.role === "assistant" && !m.content ? (
-                <span className="flex items-center gap-1 py-1" aria-label="Đang soạn câu trả lời">
-                  {[0, 1, 2].map((i) => (
-                    <span key={i} className="typing-dot h-2 w-2 rounded-full bg-sky-400" style={{ animationDelay: `${i * 0.15}s` }} />
+            <div className={cn("max-w-[85%]", m.role === "assistant" && "min-w-0")}>
+              <div
+                className={cn(
+                  "rounded-2xl px-4 py-3 text-[15px] leading-relaxed",
+                  m.role === "user"
+                    ? "rounded-br-md bg-brand text-white"
+                    : "rounded-tl-md border border-slate-200/80 bg-white text-ink-soft shadow-sm",
+                )}
+              >
+                {m.role === "assistant" && !m.content ? (
+                  <span className="flex items-center gap-1 py-1" aria-label="Đang soạn câu trả lời">
+                    {[0, 1, 2].map((i) => (
+                      <span key={i} className="typing-dot h-2 w-2 rounded-full bg-sky-400" style={{ animationDelay: `${i * 0.15}s` }} />
+                    ))}
+                  </span>
+                ) : m.role === "assistant" ? (
+                  <RichText text={m.content} />
+                ) : (
+                  <p className="whitespace-pre-wrap">{m.content}</p>
+                )}
+              </div>
+              {m.actions && m.actions.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {m.actions.map((action) => (
+                    <Link
+                      key={action.href + action.label}
+                      href={action.href}
+                      className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-brand shadow-sm transition hover:border-sky-300 hover:bg-mist"
+                    >
+                      {action.label}
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                    </Link>
                   ))}
-                </span>
-              ) : m.role === "assistant" ? (
-                <RichText text={m.content} />
-              ) : (
-                <p className="whitespace-pre-wrap">{m.content}</p>
+                </div>
               )}
             </div>
           </div>
@@ -182,6 +282,7 @@ export function AIChat() {
             Nhập câu hỏi cho trợ lý GlucoScent
           </label>
           <textarea
+            ref={inputRef}
             id="chat-input"
             rows={1}
             value={input}
@@ -189,7 +290,7 @@ export function AIChat() {
             onKeyDown={onKeyDown}
             maxLength={1000}
             placeholder="Nhập câu hỏi về GlucoScent…"
-            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-ink outline-none placeholder:text-slate-400"
+            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-ink outline-none placeholder:text-slate-500"
           />
           {busy ? (
             <button

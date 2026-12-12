@@ -4,6 +4,8 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS v4. Mô hình 3D dựng th�
 
 ## Chạy thử
 
+Yêu cầu Node.js 22 trở lên.
+
 ```bash
 npm install
 cp .env.example .env.local   # tuỳ chọn, xem phần Cấu hình
@@ -12,15 +14,28 @@ npm run dev                  # http://localhost:3000
 npm run build && npm start
 ```
 
+Các lệnh khác:
+
+| Lệnh | Việc làm |
+|---|---|
+| `npm run typecheck` | Kiểm tra kiểu TypeScript |
+| `npm test` | Chạy unit test (Vitest): kiểm tra dữ liệu đăng ký, trợ lý ngoại tuyến, giới hạn tần suất, webhook, vòng đời 30 ngày, quy tắc nội dung |
+| `npm run export:csv` | Xuất `data/registrations.jsonl` ra `data/registrations.csv` (mở bằng Excel/Google Sheets) |
+
+GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → build mỗi khi đẩy code hoặc mở pull request.
+
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `/` | Trang chủ: Hero kèm viên nén 3D, số liệu có trích nguồn, "4 KHÔNG", xem nhanh 4 bước, thành tích và đối tác |
-| `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động, hướng dẫn 4 bước trên bồn cầu 3D, lưu ý quan trọng |
+| `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động, hướng dẫn 4 bước trên bồn cầu 3D, vòng đời 30 ngày (thanh trượt tương tác), lưu ý quan trọng |
 | `/hoi-dap-dang-ky` | Trợ lý GlucoScent AI, câu hỏi thường gặp, form đặt trước |
+| `/chinh-sach-bao-mat` | Chính sách bảo mật (ngôn ngữ dễ hiểu), liên kết từ ô đồng ý của form và chân trang |
 | `/api/chat` | Trợ lý AI: dùng Claude khi có thông tin đăng nhập, không có thì dùng kho kiến thức |
 | `/api/register` | Nhận đơn đặt trước |
+
+Liên kết sâu tới một bước hướng dẫn: `/co-che-san-pham?buoc=4#huong-dan` (bước 1–4).
 
 Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng trang (`opengraph-image`), `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `apple-icon`. Trang chủ có dữ liệu cấu trúc schema.org (Organization + Product), trang hỏi đáp có FAQPage.
 
@@ -38,14 +53,24 @@ Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng tr
 
 Biến `NEXT_PUBLIC_*` được gắn vào lúc build, nên sau khi đổi cần chạy lại `npm run build`.
 
+## Trợ lý AI
+
+- Trả lời bằng Claude khi có thông tin xác thực; nếu không (hoặc lỗi mạng) tự chuyển sang kho kiến thức trong `src/lib/knowledge.ts`.
+- Câu hỏi về bệnh, thuốc, chỉ số xét nghiệm luôn được hướng tới bác sĩ.
+- Dưới mỗi câu trả lời có nút gợi ý dẫn tới phần liên quan của website (khai báo trong trường `actions` của từng mục kiến thức).
+- Hội thoại được giữ trong `sessionStorage` của trình duyệt (mất khi đóng thẻ); nút **Cuộc trò chuyện mới** để xoá.
+- Chống lạm dụng: mỗi IP tối đa 20 câu hỏi gửi tới Claude trong 10 phút, vượt mức thì trả lời từ kho kiến thức; thân yêu cầu tối đa 32.000 ký tự, 12 lượt hội thoại gần nhất.
+
 ## Đơn đặt trước
 
 `/api/register` kiểm tra dữ liệu, chống spam rồi lưu đơn:
 
+- **Kiểm tra dữ liệu:** form và API dùng chung một bộ quy tắc (`src/lib/registerSchema.ts`), nên luôn chấp nhận / từ chối cùng một dữ liệu.
 - **Chống spam:** có trường ẩn bẫy bot và giới hạn 5 lần gửi trong 10 phút cho mỗi IP.
 - **Chống trùng:** cùng số điện thoại gửi lại trong 10 phút sẽ nhận lại mã đơn cũ.
 - **Có `REGISTER_WEBHOOK_URL`:** mỗi đơn được POST dạng JSON `{ "type": "glucoscent.registration", "data": { code, createdAt, name, phone, email, province, address, note, months, total, zaloReminder, consent, source } }`. Nếu webhook lỗi, khách thấy thông báo thử lại và đơn không bị coi là đã nhận.
-- **Không có webhook:** đơn được ghi vào `data/registrations.jsonl` (đã có trong `.gitignore`). Cách này chỉ phù hợp máy chủ tự quản chạy `npm start`. Trên nền tảng serverless (Vercel…) bắt buộc phải dùng webhook.
+- **Không có webhook:** đơn được ghi vào `data/registrations.jsonl` (đã có trong `.gitignore`). Cách này chỉ phù hợp máy chủ tự quản chạy `npm start`. Trên nền tảng serverless (Vercel…) bắt buộc phải dùng webhook. Dùng `npm run export:csv` để xuất ra bảng tính.
+- Giới hạn tần suất và chống trùng lưu trong bộ nhớ của một tiến trình Node. Nếu chạy nhiều máy chủ, nên chuyển sang Redis/KV.
 
 ### Ví dụ: lưu vào Google Sheets
 
@@ -62,6 +87,14 @@ function doPost(e) {
   return ContentService.createTextOutput("ok");
 }
 ```
+
+## Chính sách bảo mật
+
+Trang `/chinh-sach-bao-mat` mô tả đúng cách website đang xử lý dữ liệu (không lưu kết quả màu, không cookie quảng cáo, IP chỉ dùng tạm để chống spam, hội thoại AI chỉ lưu trên trình duyệt). **Trước khi ra mắt cần:** bổ sung tên pháp nhân, địa chỉ và kênh liên hệ chính thức, và nhờ người có chuyên môn pháp lý rà soát theo quy định hiện hành của Việt Nam về bảo vệ dữ liệu cá nhân. Nếu thêm công cụ đo lường (analytics) hay đổi nơi lưu đơn, nhớ cập nhật trang này.
+
+## Bảo mật
+
+`next.config.ts` gửi kèm các header: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`. Bản production có thêm Content-Security-Policy (chỉ cho phép tài nguyên cùng tên miền); khi `NEXT_PUBLIC_SITE_URL` là `https://…` thì bật thêm HSTS và `upgrade-insecure-requests`. Nếu sau này nhúng dịch vụ bên ngoài (analytics, bản đồ, video…), cần thêm tên miền đó vào CSP.
 
 ## Số liệu thống kê
 

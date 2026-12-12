@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { answerOffline, knowledgeAsContext } from "@/lib/knowledge";
+import { MAX_BODY_CHARS, parseChatBody } from "@/lib/chatInput";
+import { clientIp, createRateLimiter } from "@/lib/rateLimit";
 
 /**
  * Trợ lý GlucoScent AI.
@@ -9,8 +11,8 @@ import { answerOffline, knowledgeAsContext } from "@/lib/knowledge";
  */
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
-const MAX_TURNS = 12;
-const MAX_CHARS = 1500;
+/** Mỗi IP tối đa 20 câu hỏi gửi tới Claude trong 10 phút; vượt mức → trả lời ngoại tuyến. */
+const isClaudeLimited = createRateLimiter({ limit: 20, windowMs: 10 * 60 * 1000 });
 
 const SYSTEM_PROMPT = `Bạn là "Trợ lý GlucoScent AI" trên website của GlucoScent — viên nén sinh học 2 trong 1 thả vào két nước bồn cầu, giúp tầm soát sớm dấu hiệu đường trong nước tiểu hoàn toàn thụ động (không lấy máu, không thao tác phức tạp).
 
@@ -35,26 +37,6 @@ Thông tin sản phẩm:
 Hỏi – đáp tham khảo:
 ${knowledgeAsContext()}`;
 
-type ChatTurn = { role: "user" | "assistant"; content: string };
-
-function parseMessages(body: unknown): ChatTurn[] | null {
-  if (!body || typeof body !== "object" || !("messages" in body)) return null;
-  const raw = (body as { messages: unknown }).messages;
-  if (!Array.isArray(raw)) return null;
-  const turns: ChatTurn[] = [];
-  for (const m of raw.slice(-MAX_TURNS)) {
-    if (!m || typeof m !== "object") continue;
-    const role = (m as { role?: unknown }).role;
-    const content = (m as { content?: unknown }).content;
-    if ((role === "user" || role === "assistant") && typeof content === "string" && content.trim()) {
-      turns.push({ role, content: content.slice(0, MAX_CHARS) });
-    }
-  }
-  while (turns.length && turns[0].role !== "user") turns.shift();
-  if (!turns.length || turns[turns.length - 1].role !== "user") return null;
-  return turns;
-}
-
 const encoder = new TextEncoder();
 
 function textStream(text: string, mode: "offline" | "claude") {
@@ -78,14 +60,17 @@ function textStream(text: string, mode: "offline" | "claude") {
 }
 
 export async function POST(request: Request) {
-  const body: unknown = await request.json().catch(() => null);
-  const turns = parseMessages(body);
+  const raw = await request.text().catch(() => "");
+  if (raw.length > MAX_BODY_CHARS) {
+    return Response.json({ error: "Nội dung quá dài." }, { status: 413 });
+  }
+  const turns = parseChatBody(raw);
   if (!turns) {
     return Response.json({ error: "Yêu cầu không hợp lệ." }, { status: 400 });
   }
   const lastQuestion = turns[turns.length - 1].content;
 
-  if (process.env.GLUCOSCENT_AI_MODE === "offline") {
+  if (process.env.GLUCOSCENT_AI_MODE === "offline" || isClaudeLimited(clientIp(request))) {
     return textStream(answerOffline(lastQuestion), "offline");
   }
 

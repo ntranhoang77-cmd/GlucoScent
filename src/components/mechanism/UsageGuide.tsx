@@ -256,6 +256,12 @@ export function UsageGuide() {
     setHudT(0);
   }, [step, replayKey]);
 
+  // Liên kết sâu tới một bước cụ thể, ví dụ /co-che-san-pham?buoc=4#huong-dan (dùng bởi trợ lý AI).
+  useEffect(() => {
+    const requested = Number(new URLSearchParams(window.location.search).get("buoc"));
+    if (Number.isInteger(requested) && requested >= 1 && requested <= 4) setStep(requested as GuideStep);
+  }, []);
+
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -306,7 +312,7 @@ export function UsageGuide() {
   }, []);
 
   return (
-    <div className="grid gap-6 [overflow-anchor:none] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
+    <div className="grid grid-cols-1 gap-6 [overflow-anchor:none] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
       {/* Sân khấu 3D */}
       <div
         ref={stageRef}

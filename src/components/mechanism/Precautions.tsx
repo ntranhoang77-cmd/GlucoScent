@@ -64,7 +64,7 @@ export function Precautions() {
         description="Một vài thói quen nhỏ giúp hạn chế dương tính giả và âm tính giả khi theo dõi tại nhà."
       />
 
-      <ul className="mt-12 grid gap-4 lg:grid-cols-3">
+      <ul className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {CARDS.map((c, i) => {
           const Icon = c.icon;
           const amber = c.tone === "amber";
@@ -100,7 +100,7 @@ export function Precautions() {
         })}
       </ul>
 
-      <Reveal className="mt-6 grid gap-5 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center">
+      <Reveal className="mt-6 grid grid-cols-1 gap-5 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-center">
         <div className="flex items-center gap-3.5">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-white">
             <Stethoscope className="h-6 w-6" aria-hidden />

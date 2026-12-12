@@ -48,6 +48,25 @@ const DIMENSION_LINES: Vec3[][] = [
   [[0, H + 0.03, 0], [0, H + 1.25, 0]],
 ];
 
+/** Vị trí camera mặc định, khoảng cách tới tâm & góc nhìn dọc (độ). */
+const CAMERA_POSITION: Vec3 = [0, 3.2, 21.5];
+const CAMERA_DISTANCE = Math.hypot(...CAMERA_POSITION);
+const CAMERA_FOV = 34;
+/** Biên ngang xa nhất của nhãn thông số (đơn vị cảnh) + bề rộng ước tính của nhãn (px). */
+const LABEL_REACH = DIM_X + 0.45;
+const LABEL_WIDTH_PX = 84;
+
+/**
+ * Khoảng cách camera cần để nhãn hai bên không tràn khung trên màn hình hẹp.
+ * Trên khung rộng (desktop) kết quả ≈ khoảng cách mặc định.
+ */
+function fitDistance(widthPx: number, aspect: number) {
+  const usable = Math.max(0.42, 1 - (2 * (LABEL_WIDTH_PX + 10)) / widthPx);
+  const halfWidthWorld = LABEL_REACH / usable;
+  const d = halfWidthWorld / (Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)) * aspect);
+  return THREE.MathUtils.clamp(d, CAMERA_DISTANCE, CAMERA_DISTANCE * 1.5);
+}
+
 const LABELS: Array<{ position: Vec3; text: string; sub: string; align: "center" | "left" | "right" }> = [
   { position: [0, DIM_Y - 0.55, 0], text: `Ø ${TABLET_SPEC.outerDiameterMm} mm`, sub: "Đường kính ngoài", align: "center" },
   { position: [DIM_X + 0.45, 0, 0], text: `${TABLET_SPEC.heightMm} mm`, sub: "Chiều cao", align: "left" },
@@ -94,11 +113,14 @@ function TabletScene({
   // Tôn trọng cài đặt "giảm chuyển động" của hệ điều hành: dừng tự xoay & lơ lửng.
   const reduceMotion = useReducedMotion() ?? false;
   const labelAnchors = useMemo<LabelAnchor[]>(
-    () => LABELS.map((l) => ({ object: dimsRef, position: l.position, opacity: () => progress.current })),
+    () => LABELS.map((l) => ({ object: dimsRef, position: l.position, align: l.align, opacity: () => progress.current })),
     [],
   );
   const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3 } | null;
   const tmp = useMemo(() => new THREE.Vector3(), []);
+  const offset = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -119,6 +141,19 @@ function TabletScene({
     }
     for (const line of lineRefs.current) {
       if (line) line.material.opacity = 0.85 * p;
+    }
+
+    // Lùi camera ra khi hiện thông số trên khung hẹp để nhãn có chỗ (giữ nguyên hướng nhìn).
+    if (size.width > 0 && size.height > 0) {
+      const desired = THREE.MathUtils.lerp(CAMERA_DISTANCE, fitDistance(size.width, size.width / size.height), p);
+      const target = controls?.target;
+      offset.copy(camera.position);
+      if (target) offset.sub(target);
+      if (Math.abs(offset.length() - desired) > 1e-3) {
+        offset.setLength(desired);
+        camera.position.copy(offset);
+        if (target) camera.position.add(target);
+      }
     }
   });
 
@@ -222,7 +257,7 @@ export default function GlucoScentTablet3D({ className, defaultShowSpecs = false
     <div className={cn("relative h-full w-full", className)}>
       <CanvasShell
         label="Mô hình 3D viên nén GlucoScent hình trụ rỗng lõi, có thể kéo để xoay"
-        camera={{ position: [0, 3.2, 21.5], fov: 34, near: 0.1, far: 100 }}
+        camera={{ position: CAMERA_POSITION, fov: CAMERA_FOV, near: 0.1, far: 100 }}
         fallback={<TabletFallback />}
       >
         <TabletScene showSpecs={showSpecs} labelEls={labelEls} />
@@ -232,12 +267,7 @@ export default function GlucoScentTablet3D({ className, defaultShowSpecs = false
         {LABELS.map((label) => (
           <span
             key={label.sub}
-            className={cn(
-              "block select-none whitespace-nowrap rounded-xl border border-sky-200/90 bg-white/92 px-2.5 py-1.5 shadow-sm backdrop-blur",
-              label.align === "center" && "-translate-x-1/2 -translate-y-1/2",
-              label.align === "left" && "-translate-y-1/2",
-              label.align === "right" && "-translate-x-full -translate-y-1/2",
-            )}
+            className="block select-none whitespace-nowrap rounded-xl border border-sky-200/90 bg-white/92 px-2.5 py-1.5 shadow-sm backdrop-blur"
           >
             <span className="block text-[10px] font-medium leading-none text-slate-500">{label.sub}</span>
             <span className="mt-1 block text-[13px] font-bold leading-none text-brand">{label.text}</span>

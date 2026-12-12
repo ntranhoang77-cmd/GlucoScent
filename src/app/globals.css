@@ -176,3 +176,31 @@ body {
     animation: none;
   }
 }
+
+/* Bọt khí nhỏ trong minh họa "Vòng đời 30 ngày" */
+@keyframes lc-bubble-rise {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-80px) scale(1);
+    opacity: 0;
+  }
+}
+
+.lc-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: lc-bubble-rise 3.2s ease-in infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-bubble {
+    animation: none;
+  }
+}

@@ -6,13 +6,29 @@
  * Tuân thủ quy tắc nội dung: không nêu tên hóa chất/enzyme cụ thể hay quy trình sản xuất.
  */
 
+/** Nút gợi ý hành động hiển thị dưới câu trả lời của trợ lý. */
+export type KnowledgeAction = { href: string; label: string };
+
 export type KnowledgeEntry = {
   id: string;
   question: string;
   answer: string;
   keywords: string[];
   faq?: boolean;
+  actions?: KnowledgeAction[];
 };
+
+const ACTION = {
+  mechanism: { href: "/co-che-san-pham#co-che", label: "Xem cách hoạt động" },
+  model: { href: "/co-che-san-pham#san-pham", label: "Xem viên nén 3D" },
+  guide: { href: "/co-che-san-pham#huong-dan", label: "Xem hướng dẫn 3D" },
+  colors: { href: "/co-che-san-pham?buoc=4#huong-dan", label: "Thử mô phỏng cột màu" },
+  lifecycle: { href: "/co-che-san-pham#vong-doi", label: "Xem vòng đời 30 ngày" },
+  precautions: { href: "/co-che-san-pham#luu-y", label: "Xem lưu ý" },
+  order: { href: "/hoi-dap-dang-ky#dang-ky", label: "Đặt trước GlucoScent" },
+  reminder: { href: "/hoi-dap-dang-ky#dang-ky", label: "Đăng ký nhắc lịch Zalo" },
+  contact: { href: "/hoi-dap-dang-ky#dang-ky", label: "Để lại thông tin tư vấn" },
+} satisfies Record<string, KnowledgeAction>;
 
 export const KNOWLEDGE: KnowledgeEntry[] = [
   {
@@ -22,6 +38,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "GlucoScent là viên nén sinh học 2 trong 1, thả vào két nước bồn cầu để giúp tầm soát sớm dấu hiệu đường trong nước tiểu hoàn toàn thụ động. Bạn không cần lấy máu hay thao tác đo — chỉ cần quan sát màu nước trong lòng bồn cầu sau khi đi vệ sinh.",
     keywords: ["glucoscent la gi", "san pham", "la gi", "gioi thieu", "hoat dong the nao", "co che", "vien nen"],
     faq: true,
+    actions: [ACTION.mechanism, ACTION.model],
   },
   {
     id: "how-to",
@@ -30,6 +47,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Chỉ 4 bước:\n- Bước 1: Mở nắp két nước, thả 01 viên nén vào góc két (cách xa ống xả).\n- Bước 2: Đợi 10 phút để viên nén hòa tan ổn định, rồi nhấn xả để lớp enzym phủ đều lòng bồn cầu.\n- Bước 3: Đi vệ sinh như bình thường, đợi khoảng 20–30 giây.\n- Bước 4: Quan sát màu nước và đối chiếu với cột màu đi kèm trong hộp.",
     keywords: ["cach dung", "su dung", "huong dan", "dung nhu the nao", "buoc", "tha vien", "ket nuoc", "bat dau"],
     faq: true,
+    actions: [ACTION.guide, ACTION.precautions],
   },
   {
     id: "duration",
@@ -38,6 +56,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Mỗi viên dùng được khoảng 30 ngày, tương đương khoảng 400–500 lần xả. Viên nén tự tiêu sinh học trong khoảng 30 ngày — khi viên tan hết, bạn chỉ cần thả viên mới. Đăng ký nhắc lịch qua Zalo OA để không bỏ lỡ.",
     keywords: ["bao lau", "thoi gian", "30 ngay", "may lan xa", "thay vien", "het vien", "bao nhieu lan", "dung duoc"],
     faq: true,
+    actions: [ACTION.lifecycle, ACTION.reminder],
   },
   {
     id: "colors",
@@ -46,6 +65,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Sau khi đi vệ sinh khoảng 20–30 giây, hãy so màu nước trong lòng bồn cầu với cột màu đối chiếu trong hộp (5 mức: Trắng/Trong → Xanh nhạt → Xanh vừa → Xanh dương → Xanh biển đậm).\n- Không đổi màu (trắng/trong): trạng thái bình thường, không ghi nhận dấu hiệu bất thường.\n- Chuyển xanh (từ xanh nhạt đến xanh biển đậm): có dấu hiệu thay đổi màu — hãy đối chiếu mức độ, theo dõi thêm hoặc chủ động kiểm tra tại cơ sở y tế.",
     keywords: ["mau", "doc ket qua", "ket qua", "cot mau", "doi chieu", "mau xanh", "trang", "y nghia"],
     faq: true,
+    actions: [ACTION.colors, ACTION.precautions],
   },
   {
     id: "blue",
@@ -54,6 +74,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Đừng quá lo lắng. Hãy đối chiếu mức màu với cột màu trong hộp và theo dõi thêm ở những lần sau, đồng thời rà lại các lưu ý (ví dụ vừa ăn thanh long đỏ, củ dền hay dùng thực phẩm/đồ uống làm đổi màu nước tiểu). Nếu màu xanh xuất hiện lặp lại hoặc bạn có biểu hiện như khát nhiều, tiểu nhiều, mệt mỏi, sụt cân không rõ nguyên nhân, hãy chủ động đến cơ sở y tế để được xét nghiệm và thăm khám.",
     keywords: ["chuyen xanh", "doi mau", "bi xanh", "nen lam gi", "duong tinh", "di kham", "lo lang", "xanh dam"],
     faq: true,
+    actions: [ACTION.precautions, ACTION.colors],
   },
   {
     id: "diagnosis",
@@ -62,6 +83,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Không. GlucoScent hỗ trợ tầm soát cảnh báo sớm ban đầu tại nhà, giúp bạn nhận biết dấu hiệu để chủ động thăm khám. Kết luận về bệnh tiểu đường cần dựa trên xét nghiệm và chẩn đoán của bác sĩ tại cơ sở y tế.",
     keywords: ["thay the", "xet nghiem", "chan doan", "chinh xac", "bac si", "duong huyet", "thu mau", "do duong"],
     faq: true,
+    actions: [ACTION.mechanism],
   },
   {
     id: "accuracy",
@@ -70,6 +92,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Một vài lưu ý:\n- Tránh dùng Vitamin C liều cao: có thể ảnh hưởng phản ứng màu, dễ gây âm tính giả (không đổi màu dù có dấu hiệu).\n- Hạn chế thanh long đỏ, củ dền hoặc thực phẩm, đồ uống, thuốc nhuộm màu nước tiểu trước khi theo dõi vì có thể gây dương tính giả.\n- Quan sát trong khoảng 20–30 giây sau khi đi vệ sinh, trước khi xả nước.\n- Bảo quản viên nén nơi khô ráo, thoáng mát.",
     keywords: ["vitamin c", "thanh long", "cu den", "am tinh gia", "duong tinh gia", "sai lech", "luu y", "chinh xac hon", "thuc pham"],
     faq: true,
+    actions: [ACTION.precautions],
   },
   {
     id: "price",
@@ -78,6 +101,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Bộ trải nghiệm GlucoScent có giá khoảng 80.000đ/tháng (1 viên dùng ~30 ngày, ~400–500 lần xả). Bạn có thể đặt trước ngay tại mục “Đăng ký mua” trên trang này và chọn nhận nhắc lịch thay viên qua Zalo OA.",
     keywords: ["gia", "bao nhieu tien", "chi phi", "mua", "dat hang", "dat truoc", "dang ky", "80"],
     faq: true,
+    actions: [ACTION.order],
   },
   {
     id: "toilet",
@@ -86,6 +110,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "GlucoScent dùng cho bồn cầu có két nước mở được nắp để thả viên nén vào góc két. Viên nén không cần lắp đặt và không chạm vào cơ cấu xả.",
     keywords: ["bon cau nao", "loai bon cau", "ket am tuong", "lap dat", "phu hop", "tuong thich"],
     faq: true,
+    actions: [ACTION.guide],
   },
   {
     id: "family",
@@ -93,6 +118,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     answer:
       "Được. Viên nén hoạt động sau mỗi lần xả nên cả gia đình dùng chung một bồn cầu đều có thể quan sát màu sau mỗi lần đi vệ sinh. Hãy xả nước sau khi quan sát để lần sử dụng tiếp theo cho kết quả riêng.",
     keywords: ["gia dinh", "dung chung", "nhieu nguoi", "nguoi gia", "ong ba", "bo me"],
+    actions: [ACTION.guide],
   },
   {
     id: "safety",
@@ -100,6 +126,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     answer:
       "Bảo quản viên nén nơi khô ráo, thoáng mát và để xa tầm tay trẻ em. Nên đậy nắp két nước sau khi thả viên. Thông tin thành phần được ghi đầy đủ trên bao bì sản phẩm.",
     keywords: ["an toan", "tre em", "thu cung", "bao quan", "doc hai", "thanh phan", "nguyen lieu", "hoa chat"],
+    actions: [ACTION.precautions],
   },
   {
     id: "environment",
@@ -107,6 +134,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     answer:
       "Có. Viên nén tự tiêu sinh học trong khoảng 30 ngày và không tạo ra rác thải y tế như que thử hay kim chích (Zero Medical Waste).",
     keywords: ["moi truong", "rac thai", "phan huy", "tu tieu", "sinh hoc", "ben vung"],
+    actions: [ACTION.lifecycle],
   },
   {
     id: "zalo",
@@ -114,6 +142,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     answer:
       "Khi đăng ký và chọn nhận nhắc lịch, bạn sẽ được nhắc thay viên mới sau mỗi chu kỳ khoảng 30 ngày qua Zalo OA của GlucoScent, kèm hướng dẫn đọc màu nhanh khi cần.",
     keywords: ["zalo", "nhac lich", "nhac nho", "thong bao", "oa"],
+    actions: [ACTION.reminder],
   },
 ];
 
@@ -155,10 +184,16 @@ const MEDICAL_PATTERNS = [
 ];
 const GREETING_PATTERNS = ["xin chao", "chao ban", "chao", "hello", "hi", "alo"];
 
-/** Trả lời ngoại tuyến dựa trên kho kiến thức (so khớp từ khóa không dấu). */
-export function answerOffline(question: string) {
+export type QuestionMatch =
+  | { kind: "medical" }
+  | { kind: "entry"; entry: KnowledgeEntry }
+  | { kind: "greeting" }
+  | { kind: "none" };
+
+/** Phân loại câu hỏi: hỏi về bệnh/thuốc, khớp một mục kiến thức, lời chào hay chưa rõ. */
+export function matchQuestion(question: string): QuestionMatch {
   const q = ` ${normalizeVi(question)} `;
-  if (MEDICAL_PATTERNS.some((p) => q.includes(` ${p} `))) return MEDICAL_REDIRECT;
+  if (MEDICAL_PATTERNS.some((p) => q.includes(` ${p} `))) return { kind: "medical" };
 
   let best: KnowledgeEntry | null = null;
   let bestScore = 0;
@@ -173,9 +208,36 @@ export function answerOffline(question: string) {
       best = entry;
     }
   }
-  if (best && bestScore > 0) return best.answer;
-  if (GREETING_PATTERNS.some((p) => q.includes(` ${p} `))) return GREETING;
-  return FALLBACK_ANSWER;
+  if (best && bestScore > 0) return { kind: "entry", entry: best };
+  if (GREETING_PATTERNS.some((p) => q.includes(` ${p} `))) return { kind: "greeting" };
+  return { kind: "none" };
+}
+
+/** Trả lời ngoại tuyến dựa trên kho kiến thức (so khớp từ khóa không dấu). */
+export function answerOffline(question: string) {
+  const match = matchQuestion(question);
+  switch (match.kind) {
+    case "medical":
+      return MEDICAL_REDIRECT;
+    case "entry":
+      return match.entry.answer;
+    case "greeting":
+      return GREETING;
+    default:
+      return FALLBACK_ANSWER;
+  }
+}
+
+/**
+ * Các nút gợi ý hành động phù hợp với câu hỏi (không gợi ý gì cho câu hỏi về bệnh/thuốc).
+ * `withContactFallback`: câu hỏi chưa khớp mục nào → gợi ý để lại thông tin tư vấn
+ * (khớp với câu trả lời dự phòng của chế độ ngoại tuyến).
+ */
+export function suggestedActions(question: string, withContactFallback = true): KnowledgeAction[] {
+  const match = matchQuestion(question);
+  if (match.kind === "entry") return match.entry.actions ?? [];
+  if (match.kind === "none" && withContactFallback) return [ACTION.contact];
+  return [];
 }
 
 /** Bối cảnh sản phẩm cho mô hình AI. */

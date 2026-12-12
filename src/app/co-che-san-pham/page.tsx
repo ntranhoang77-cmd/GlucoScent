@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HowItWorks } from "@/components/mechanism/HowItWorks";
+import { Lifecycle } from "@/components/mechanism/Lifecycle";
 import { Precautions } from "@/components/mechanism/Precautions";
 import { ProductShowcase } from "@/components/mechanism/ProductShowcase";
 import { UsageGuide } from "@/components/mechanism/UsageGuide";
@@ -26,6 +27,7 @@ const SUB_NAV = [
   { href: "#san-pham", label: "Sản phẩm 3D" },
   { href: "#co-che", label: "Cách hoạt động" },
   { href: "#huong-dan", label: "Hướng dẫn 4 bước" },
+  { href: "#vong-doi", label: "Vòng đời 30 ngày" },
   { href: "#luu-y", label: "Lưu ý" },
 ];
 
@@ -66,6 +68,19 @@ export default function MechanismPage() {
         />
         <div className="mt-10">
           <UsageGuide />
+        </div>
+      </section>
+
+      <section id="vong-doi" className="border-t border-slate-200/80">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+          <SectionHeading
+            eyebrow="Vòng đời 30 ngày"
+            title="Một viên cho cả tháng — rồi tự tan."
+            description="Kéo thanh trượt hoặc bấm tua nhanh để xem một chu kỳ sử dụng: từ lúc thả viên mới, hoạt động sau mỗi lần xả, nhắc thay viên qua Zalo OA đến khi viên nén tự tiêu sinh học."
+          />
+          <div className="mt-10">
+            <Lifecycle />
+          </div>
         </div>
       </section>
 

@@ -1,0 +1,71 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
+
+export type SubNavItem = { href: string; label: string };
+
+/** Dải mục lục dính (sticky): tô sáng mục đang xem khi cuộn trang. */
+export function SubNav({ items }: { items: SubNavItem[] }) {
+  const [active, setActive] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const sections = items
+      .map((item) => document.getElementById(item.href.replace(/^#/, "")))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (!sections.length) return;
+
+    const visible = new Set<string>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        // Mục đầu tiên (theo thứ tự trang) đang nằm trong dải quan sát phía trên màn hình.
+        const first = sections.find((s) => visible.has(s.id));
+        if (first) setActive(first.id);
+        else if (window.scrollY < sections[0].offsetTop - 200) setActive(null);
+      },
+      { rootMargin: "-140px 0px -55% 0px" },
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, [items]);
+
+  // Trên mobile, cuộn ngang dải mục lục để mục đang xem luôn hiện ra.
+  useEffect(() => {
+    const list = listRef.current;
+    const link = active ? list?.querySelector<HTMLElement>(`a[href="#${active}"]`) : null;
+    if (!list || !link) return;
+    const left = link.offsetLeft; // ul có position: relative → offsetLeft tính từ mép ul
+    if (left < list.scrollLeft || left + link.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: Math.max(0, left - 20), behavior: "smooth" });
+    }
+  }, [active]);
+
+  return (
+    <nav aria-label="Mục lục trang" className="sticky top-16 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
+      <ul ref={listRef} className="no-scrollbar relative mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 py-2 sm:px-8">
+        {items.map((item) => {
+          const isActive = active === item.href.replace(/^#/, "");
+          return (
+            <li key={item.href} className="shrink-0">
+              <a
+                href={item.href}
+                aria-current={isActive ? "location" : undefined}
+                className={cn(
+                  "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition",
+                  isActive ? "bg-mist text-brand" : "text-ink-soft hover:bg-surface hover:text-brand",
+                )}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

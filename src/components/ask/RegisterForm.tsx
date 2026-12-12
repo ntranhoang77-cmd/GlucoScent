@@ -3,15 +3,12 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BellRing, CheckCircle2, Loader2, MessageCircle, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { FIELD_LIMITS, PLAN_MONTHS, validateRegistration } from "@/lib/registerSchema";
 import { SITE, formatVnd } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { scrollToElement } from "@/lib/scroll";
 
-const PLANS = [
-  { months: 1, label: "1 tháng", detail: "1 viên nén" },
-  { months: 3, label: "3 tháng", detail: "3 viên nén" },
-  { months: 6, label: "6 tháng", detail: "6 viên nén" },
-] as const;
+const PLANS = PLAN_MONTHS.map((months) => ({ months, label: `${months} tháng`, detail: `${months} viên nén` }));
 
 const PROVINCES = [
   "Hà Nội", "TP. Hồ Chí Minh", "Hải Phòng", "Đà Nẵng", "Cần Thơ", "Huế",
@@ -50,16 +47,8 @@ const INITIAL: FormState = {
 
 type Errors = Partial<Record<keyof FormState | "form", string>>;
 
-function validate(f: FormState): Errors {
-  const e: Errors = {};
-  if (f.name.trim().length < 2) e.name = "Vui lòng nhập họ tên.";
-  if (!/^(0|\+?84)(3|5|7|8|9)\d{8}$/.test(f.phone.replace(/[\s.-]/g, ""))) e.phone = "Số điện thoại chưa hợp lệ (VD: 0912 345 678).";
-  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = "Email chưa hợp lệ.";
-  if (!f.province.trim()) e.province = "Vui lòng nhập tỉnh/thành.";
-  if (f.address.trim().length < 5) e.address = "Vui lòng nhập địa chỉ nhận hàng.";
-  if (!f.consent) e.consent = "Vui lòng đồng ý để chúng tôi liên hệ xác nhận.";
-  return e;
-}
+/** Cùng quy tắc với API /api/register (src/lib/registerSchema.ts). */
+const validate = (f: FormState): Errors => validateRegistration(f);
 
 function Field({
   id,
@@ -272,6 +261,7 @@ export function RegisterForm() {
                   id="reg-name"
                   autoComplete="name"
                   value={form.name}
+                  maxLength={FIELD_LIMITS.name}
                   onChange={(e) => set("name", e.target.value)}
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? "reg-name-error" : undefined}
@@ -286,6 +276,7 @@ export function RegisterForm() {
                   inputMode="tel"
                   autoComplete="tel"
                   value={form.phone}
+                  maxLength={FIELD_LIMITS.phone}
                   onChange={(e) => set("phone", e.target.value)}
                   aria-invalid={Boolean(errors.phone)}
                   aria-describedby={errors.phone ? "reg-phone-error" : undefined}
@@ -299,6 +290,7 @@ export function RegisterForm() {
                   type="email"
                   autoComplete="email"
                   value={form.email}
+                  maxLength={FIELD_LIMITS.email}
                   onChange={(e) => set("email", e.target.value)}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? "reg-email-error" : undefined}
@@ -312,6 +304,7 @@ export function RegisterForm() {
                   list="province-list"
                   autoComplete="address-level1"
                   value={form.province}
+                  maxLength={FIELD_LIMITS.province}
                   onChange={(e) => set("province", e.target.value)}
                   aria-invalid={Boolean(errors.province)}
                   aria-describedby={errors.province ? "reg-province-error" : undefined}
@@ -331,6 +324,7 @@ export function RegisterForm() {
                 id="reg-address"
                 autoComplete="street-address"
                 value={form.address}
+                maxLength={FIELD_LIMITS.address}
                 onChange={(e) => set("address", e.target.value)}
                 aria-invalid={Boolean(errors.address)}
                 aria-describedby={errors.address ? "reg-address-error" : undefined}
@@ -356,6 +350,7 @@ export function RegisterForm() {
                 id="reg-note"
                 rows={2}
                 value={form.note}
+                maxLength={FIELD_LIMITS.note}
                 onChange={(e) => set("note", e.target.value)}
                 className={cn(inputClass(), "resize-none")}
                 placeholder="Thời gian thuận tiện để liên hệ…"
@@ -395,7 +390,16 @@ export function RegisterForm() {
                 />
                 <span className="text-sm leading-relaxed text-ink-soft">
                   Tôi đồng ý để GlucoScent liên hệ qua số điện thoại/Zalo để xác nhận đặt trước. Tôi hiểu sản phẩm hỗ trợ
-                  tầm soát sớm, không thay thế chẩn đoán y khoa.
+                  tầm soát sớm, không thay thế chẩn đoán y khoa. Xem{" "}
+                  <a
+                    href="/chinh-sach-bao-mat"
+                    target="_blank"
+                    rel="noopener"
+                    className="font-semibold text-brand underline decoration-sky-300 underline-offset-2 hover:decoration-brand"
+                  >
+                    Chính sách bảo mật
+                  </a>
+                  .
                 </span>
               </label>
               {errors.consent && <p className="mt-1.5 text-[13px] text-rose-600">{errors.consent}</p>}
