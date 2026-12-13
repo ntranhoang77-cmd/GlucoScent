@@ -94,7 +94,10 @@ function doPost(e) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["Mã", "Thời gian", "Họ tên", "SĐT", "Email", "Tỉnh/TP", "Địa chỉ", "Ghi chú", "Số tháng", "Tạm tính", "Nhắc Zalo"]);
   }
-  sheet.appendRow([d.code, d.createdAt, d.name, "'" + d.phone, d.email, d.province, d.address, d.note, d.months, d.total, d.zaloReminder]);
+  // Dấu ' ở đầu giữ nội dung khách nhập ở dạng chữ: số 0 đầu SĐT không bị mất,
+  // và nội dung bắt đầu bằng "=" không bị Google Sheets chạy như công thức.
+  const text = (v) => (v ? "'" + v : "");
+  sheet.appendRow([d.code, d.createdAt, text(d.name), text(d.phone), text(d.email), text(d.province), text(d.address), text(d.note), d.months, d.total, d.zaloReminder]);
   return ContentService.createTextOutput("ok");
 }
 ```
