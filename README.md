@@ -46,6 +46,8 @@ Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng tr
 3. Giữ thiết lập mặc định (Framework: Next.js). Ở **Environment Variables**, thêm các biến cần dùng (xem bảng bên dưới). Quan trọng nhất là `REGISTER_WEBHOOK_URL`: thiếu biến này, form đặt trước sẽ báo lỗi vì Vercel không cho ghi tệp.
 4. Bấm **Deploy**. Sau 1–2 phút website chạy tại địa chỉ dạng `https://glucoscent-….vercel.app`.
 
+Tệp `vercel.json` khai báo sẵn framework Next.js, nên Vercel luôn build đúng kiểu dự án kể cả khi Framework Preset trong Project Settings bị đặt khác (lỗi thường gặp: *No Output Directory named "public"*).
+
 Sau đó, mỗi lần đẩy code lên `main`, Vercel tự build và cập nhật website. Khi đổi biến môi trường, vào **Deployments → Redeploy** để áp dụng. Tên miền riêng: **Settings → Domains**, rồi đặt `NEXT_PUBLIC_SITE_URL` bằng tên miền đó. Chưa có tên miền riêng thì không cần đặt biến này: khi build trên Vercel, website tự dùng địa chỉ `….vercel.app` cho SEO và ảnh chia sẻ.
 
 ## Cấu hình (`.env.local`)
