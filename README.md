@@ -39,11 +39,20 @@ Liên kết sâu tới một bước hướng dẫn: `/co-che-san-pham?buoc=4#hu
 
 Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng trang (`opengraph-image`), `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `apple-icon`. Trang chủ có dữ liệu cấu trúc schema.org (Organization + Product), trang hỏi đáp có FAQPage.
 
+## Triển khai lên Vercel
+
+1. Đăng nhập https://vercel.com bằng **Continue with GitHub**.
+2. **Add New… → Project**, chọn repo `GlucoScent`, bấm **Import**. Nếu không thấy repo, bấm *Adjust GitHub App Permissions* để cho Vercel truy cập repo này.
+3. Giữ thiết lập mặc định (Framework: Next.js). Ở **Environment Variables**, thêm các biến cần dùng (xem bảng bên dưới). Quan trọng nhất là `REGISTER_WEBHOOK_URL`: thiếu biến này, form đặt trước sẽ báo lỗi vì Vercel không cho ghi tệp.
+4. Bấm **Deploy**. Sau 1–2 phút website chạy tại địa chỉ dạng `https://glucoscent-….vercel.app`.
+
+Sau đó, mỗi lần đẩy code lên `main`, Vercel tự build và cập nhật website. Khi đổi biến môi trường, vào **Deployments → Redeploy** để áp dụng. Tên miền riêng: **Settings → Domains**, rồi đặt `NEXT_PUBLIC_SITE_URL` bằng tên miền đó. Chưa có tên miền riêng thì không cần đặt biến này: khi build trên Vercel, website tự dùng địa chỉ `….vercel.app` cho SEO và ảnh chia sẻ.
+
 ## Cấu hình (`.env.local`)
 
 | Biến | Ý nghĩa |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Tên miền chính thức, dùng cho canonical, sitemap và ảnh chia sẻ. **Bắt buộc khi triển khai.** |
+| `NEXT_PUBLIC_SITE_URL` | Tên miền chính thức, dùng cho canonical, sitemap và ảnh chia sẻ. Trên Vercel có thể bỏ trống (tự dùng địa chỉ `….vercel.app`); **bắt buộc** khi dùng tên miền riêng hoặc máy chủ khác. |
 | `NEXT_PUBLIC_ZALO_OA_URL` | Link Zalo Official Account |
 | `ANTHROPIC_API_KEY` | Bật trả lời bằng Claude. Cũng có thể dùng `ant auth login` khi chạy trên máy. |
 | `ANTHROPIC_MODEL` | Đổi model. Mặc định `claude-opus-5-5`. |

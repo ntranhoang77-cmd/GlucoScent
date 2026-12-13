@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-const siteIsHttps = (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://");
+/** Trang chạy trên HTTPS: tên miền khai báo là https:// hoặc đang build trên Vercel (luôn có HTTPS). */
+const siteIsHttps = (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https://") || process.env.VERCEL === "1";
 
 /**
  * Chính sách bảo mật nội dung (CSP) không dùng nonce — phù hợp vì các trang được dựng tĩnh.
@@ -29,7 +30,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   ...(isProd ? [{ key: "Content-Security-Policy", value: csp }] : []),
-  ...(isProd && siteIsHttps ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
+  ...(isProd && siteIsHttps ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
 ];
 
 const nextConfig: NextConfig = {

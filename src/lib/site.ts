@@ -1,3 +1,9 @@
+function siteUrl() {
+  const vercelHost = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const url = process.env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : "http://localhost:3000");
+  return url.replace(/\/$/, "");
+}
+
 export const SITE = {
   name: "GlucoScent",
   tagline: "Phát hiện sớm, an tâm mỗi ngày.",
@@ -6,8 +12,11 @@ export const SITE = {
   pricePerMonth: 80_000,
   /** Đặt NEXT_PUBLIC_ZALO_OA_URL = đường dẫn Zalo Official Account thật của GlucoScent. */
   zaloOaUrl: process.env.NEXT_PUBLIC_ZALO_OA_URL || "https://zalo.me/",
-  /** Tên miền chính thức (dùng cho SEO, sitemap, ảnh chia sẻ). Đặt NEXT_PUBLIC_SITE_URL khi triển khai. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
+  /**
+   * Tên miền chính thức (dùng cho SEO, sitemap, ảnh chia sẻ). Đặt NEXT_PUBLIC_SITE_URL khi có tên miền riêng;
+   * nếu chưa đặt mà đang build trên Vercel thì tự dùng tên miền production của dự án (…vercel.app).
+   */
+  url: siteUrl(),
 };
 
 export const NAV_LINKS = [
