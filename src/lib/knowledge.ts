@@ -23,12 +23,15 @@ const ACTION = {
   model: { href: "/co-che-san-pham#san-pham", label: "Xem viên nén 3D" },
   guide: { href: "/co-che-san-pham#huong-dan", label: "Xem hướng dẫn 3D" },
   colors: { href: "/co-che-san-pham?buoc=4#huong-dan", label: "Thử mô phỏng cột màu" },
-  lifecycle: { href: "/co-che-san-pham#vong-doi", label: "Xem vòng đời 30 ngày" },
+  lifecycle: { href: "/co-che-san-pham#vong-doi", label: "Xem vòng đời viên nén" },
   precautions: { href: "/co-che-san-pham#luu-y", label: "Xem lưu ý" },
   order: { href: "/hoi-dap-dang-ky#dang-ky", label: "Đặt trước GlucoScent" },
   reminder: { href: "/hoi-dap-dang-ky#dang-ky", label: "Đăng ký nhắc lịch Zalo" },
   contact: { href: "/hoi-dap-dang-ky#dang-ky", label: "Để lại thông tin tư vấn" },
 } satisfies Record<string, KnowledgeAction>;
+
+/** Gợi ý hành động dưới kết quả đọc màu từ ảnh. */
+export const PHOTO_RESULT_ACTIONS: KnowledgeAction[] = [ACTION.precautions, ACTION.colors];
 
 export const KNOWLEDGE: KnowledgeEntry[] = [
   {
@@ -53,7 +56,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "duration",
     question: "Một viên dùng được bao lâu?",
     answer:
-      "Mỗi viên dùng được khoảng 30 ngày, tương đương khoảng 400–500 lần xả. Viên nén tự tiêu sinh học trong khoảng 30 ngày — khi viên tan hết, bạn chỉ cần thả viên mới. Đăng ký nhắc lịch qua Zalo OA để không bỏ lỡ.",
+      "Mỗi viên dùng được lên tới 500 lần xả. Viên nén tan dần đều qua từng lần xả, nên thời gian dùng thực tế tùy số lần xả của gia đình bạn. Khi viên tan hết, bạn chỉ cần thả viên mới — đăng ký nhắc lịch qua Zalo OA để việc theo dõi không bị gián đoạn.",
     keywords: ["bao lau", "thoi gian", "30 ngay", "may lan xa", "thay vien", "het vien", "bao nhieu lan", "dung duoc"],
     faq: true,
     actions: [ACTION.lifecycle, ACTION.reminder],
@@ -77,6 +80,15 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     actions: [ACTION.precautions, ACTION.colors],
   },
   {
+    id: "photo",
+    question: "Có thể chụp ảnh để trợ lý đọc màu nước không?",
+    answer:
+      "Có. Bấm nút máy ảnh trong khung trò chuyện để chụp hoặc chọn ảnh lòng bồn cầu (chụp trong khoảng 20–30 giây sau khi đi vệ sinh, trước khi xả), rồi chạm vào vùng nước. Trợ lý so màu với thang 5 mức ngay trên máy của bạn — ảnh không được tải lên máy chủ.\n- Kết quả là **mức màu tham khảo** để tầm soát cảnh báo sớm ban đầu, không phải chỉ số đường huyết.\n- Nếu màu chuyển xanh, hãy kiểm tra đường huyết bằng máy đo hoặc xét nghiệm tại cơ sở y tế.",
+    keywords: ["chup anh", "chup hinh", "hinh anh", "anh chup", "phan tich anh", "gui anh", "tai anh", "may anh", "camera", "doc mau tu anh", "nhan dien mau"],
+    faq: true,
+    actions: [ACTION.colors],
+  },
+  {
     id: "diagnosis",
     question: "GlucoScent có thay thế xét nghiệm máu không?",
     answer:
@@ -98,8 +110,8 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "price",
     question: "Giá bao nhiêu và đặt mua ở đâu?",
     answer:
-      "Bộ trải nghiệm GlucoScent có giá khoảng 80.000đ/tháng (1 viên dùng ~30 ngày, ~400–500 lần xả). Bạn có thể đặt trước ngay tại mục “Đăng ký mua” trên trang này và chọn nhận nhắc lịch thay viên qua Zalo OA.",
-    keywords: ["gia", "bao nhieu tien", "chi phi", "mua", "dat hang", "dat truoc", "dang ky", "80"],
+      "Mỗi viên GlucoScent có giá khoảng 80.000đ (gói theo tháng, mỗi tháng 1 viên) và dùng được lên tới 500 lần xả — chỉ khoảng 160đ cho mỗi lần xả. Bạn có thể đặt trước ngay tại mục “Đăng ký mua” trên trang này và chọn nhận nhắc lịch thay viên qua Zalo OA.",
+    keywords: ["gia", "bao nhieu tien", "chi phi", "mua", "dat hang", "dat truoc", "dang ky", "80", "160", "moi lan xa"],
     faq: true,
     actions: [ACTION.order],
   },
@@ -132,7 +144,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "environment",
     question: "Sản phẩm có thân thiện với môi trường không?",
     answer:
-      "Có. Viên nén tự tiêu sinh học trong khoảng 30 ngày và không tạo ra rác thải y tế như que thử hay kim chích (Zero Medical Waste).",
+      "Có. Viên nén tự tiêu sinh học khi dùng hết và không tạo ra rác thải y tế như que thử hay kim chích (Zero Medical Waste).",
     keywords: ["moi truong", "rac thai", "phan huy", "tu tieu", "sinh hoc", "ben vung"],
     actions: [ACTION.lifecycle],
   },
@@ -140,20 +152,20 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "zalo",
     question: "Nhắc lịch qua Zalo OA hoạt động thế nào?",
     answer:
-      "Khi đăng ký và chọn nhận nhắc lịch, bạn sẽ được nhắc thay viên mới sau mỗi chu kỳ khoảng 30 ngày qua Zalo OA của GlucoScent, kèm hướng dẫn đọc màu nhanh khi cần.",
+      "Khi đăng ký và chọn nhận nhắc lịch, Zalo OA của GlucoScent sẽ nhắc bạn thay viên mới kịp thời để việc theo dõi không bị gián đoạn, kèm hướng dẫn đọc màu nhanh khi cần.",
     keywords: ["zalo", "nhac lich", "nhac nho", "thong bao", "oa"],
     actions: [ACTION.reminder],
   },
 ];
 
 export const GREETING =
-  "Xin chào! Mình là trợ lý GlucoScent. Bạn có thể hỏi về cách dùng, cách đọc màu, lưu ý để kết quả chính xác hoặc cách đăng ký nhé.";
+  "Xin chào! Mình là trợ lý GlucoScent. Bạn có thể hỏi về cách dùng, cách đọc màu, lưu ý để kết quả chính xác hoặc cách đăng ký. Bạn cũng có thể bấm biểu tượng máy ảnh để mình đọc màu nước từ ảnh chụp nhé.";
 
 const FALLBACK_ANSWER =
   "Mình chưa có thông tin chính xác cho câu hỏi này. Bạn có thể hỏi về cách sử dụng, cách đọc kết quả màu, lưu ý để kết quả chính xác, giá và cách đặt trước GlucoScent. Nếu cần tư vấn thêm, hãy để lại thông tin ở mục “Đăng ký mua” để đội ngũ GlucoScent liên hệ.";
 
 const MEDICAL_REDIRECT =
-  "Mình là trợ lý thông tin sản phẩm nên không thể đưa ra chẩn đoán hay tư vấn điều trị. Với các câu hỏi về bệnh lý, thuốc hoặc chỉ số đường huyết, bạn nên trao đổi trực tiếp với bác sĩ tại cơ sở y tế. Nếu có dấu hiệu cấp cứu, hãy gọi 115.";
+  "Mình là trợ lý thông tin sản phẩm nên không thể đưa ra chẩn đoán hay tư vấn điều trị. Màu nước trong bồn cầu (kể cả khi phân tích qua ảnh) chỉ là dấu hiệu tầm soát, không cho biết chỉ số đường huyết. Để biết đường huyết, hãy đo bằng máy đo đường huyết hoặc xét nghiệm tại cơ sở y tế; với câu hỏi về bệnh lý hay thuốc, bạn nên trao đổi trực tiếp với bác sĩ. Nếu có dấu hiệu cấp cứu, hãy gọi 115.";
 
 export function normalizeVi(text: string) {
   return text

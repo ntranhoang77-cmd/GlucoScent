@@ -1,0 +1,269 @@
+import { COLOR_SCALE, RESULT_COPY } from "./site";
+
+/**
+ * Đọc màu nước từ ảnh chụp lòng bồn cầu — chạy hoàn toàn trên trình duyệt, ảnh không rời thiết bị.
+ *
+ * 1. Lấy màu trung vị của vùng người dùng chạm (bỏ điểm lóa sáng, điểm quá tối).
+ * 2. Cân bằng trắng theo phần sứ trắng của bồn cầu (tự dò hoặc người dùng chạm) để bớt lệch do đèn và camera.
+ * 3. So với thang 5 mức trong không gian màu CIELAB: chiếu lên đường nối các mức màu → vị trí trên thang.
+ *
+ * Kết quả chỉ là MỨC MÀU tham khảo trên thang (tầm soát cảnh báo sớm ban đầu).
+ * Màu nước không cho biết chỉ số đường huyết, nên module này không bao giờ ước tính con số đường huyết.
+ */
+
+export type RGB = readonly [number, number, number];
+export type Lab = readonly [number, number, number];
+
+export function hexToRgb(hex: string): RGB {
+  const v = Number.parseInt(hex.replace("#", ""), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+export const rgbToCss = ([r, g, b]: RGB) => `rgb(${r} ${g} ${b})`;
+
+const toLinear = (c: number) => {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+
+const toSrgb = (v: number) => {
+  const c = v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+  return Math.round(Math.min(1, Math.max(0, c)) * 255);
+};
+
+const labF = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+
+/** sRGB (0–255) → CIELAB (chuẩn trắng D65). */
+export function rgbToLab(rgb: RGB): Lab {
+  const r = toLinear(rgb[0]);
+  const g = toLinear(rgb[1]);
+  const b = toLinear(rgb[2]);
+  const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
+  const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+  const z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883;
+  const fx = labF(x);
+  const fy = labF(y);
+  const fz = labF(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+/** Màu trắng của thang (mức 0): nước trong trên nền sứ trắng. */
+export const SCALE_WHITE = hexToRgb(COLOR_SCALE[0].hex);
+
+/** Cân bằng trắng: nhân từng kênh (tuyến tính) sao cho màu sứ trắng trong ảnh trở về màu trắng của thang. */
+export function whiteBalance(color: RGB, white: RGB, target: RGB = SCALE_WHITE): RGB {
+  const channel = (i: 0 | 1 | 2) =>
+    toSrgb((toLinear(color[i]) * toLinear(target[i])) / Math.max(toLinear(white[i]), 1e-4));
+  return [channel(0), channel(1), channel(2)];
+}
+
+/**
+ * Độ sáng (L*) bị giảm trọng số khi so màu: bóng đổ trong lòng bồn làm nước trông tối hơn
+ * nhưng không làm đổi sắc độ. Sắc xanh (a*, b*) mới là tín hiệu chính.
+ */
+const L_WEIGHT = 0.5;
+const weighted = (lab: Lab): Lab => [lab[0] * L_WEIGHT, lab[1], lab[2]];
+const SCALE_POINTS = COLOR_SCALE.map((c) => weighted(rgbToLab(hexToRgb(c.hex))));
+export const MAX_LEVEL = COLOR_SCALE.length - 1;
+
+export type ScaleMatch = {
+  /** Vị trí liên tục trên thang, 0 (trắng/trong) → 4 (xanh biển đậm). */
+  position: number;
+  /** Khoảng cách tới thang (càng nhỏ càng khớp). */
+  distance: number;
+};
+
+/** Chiếu màu lên đường gấp khúc nối 5 mức màu của thang (trong không gian Lab có trọng số). */
+export function matchScale(lab: Lab): ScaleMatch {
+  const p = weighted(lab);
+  let best: ScaleMatch = { position: 0, distance: Number.POSITIVE_INFINITY };
+  for (let i = 0; i < SCALE_POINTS.length - 1; i++) {
+    const a = SCALE_POINTS[i];
+    const b = SCALE_POINTS[i + 1];
+    const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+    const len2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2;
+    const u = Math.min(1, Math.max(0, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / len2));
+    const distance = Math.hypot(ap[0] - u * ab[0], ap[1] - u * ab[1], ap[2] - u * ab[2]);
+    if (distance < best.distance) best = { position: i + u, distance };
+  }
+  return best;
+}
+
+const median = (values: number[]) => {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((x, y) => x - y);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+};
+
+export type RegionSample = {
+  /** Màu trung vị của vùng (sRGB). */
+  color: RGB;
+  /** Số điểm ảnh được dùng / tổng số điểm ảnh trong vùng. */
+  used: number;
+  total: number;
+  /** Tỉ lệ điểm lóa sáng bị loại (0–1). */
+  glare: number;
+  /** Độ không đồng đều: chênh lệch màu (ΔE) trung vị so với màu trung vị. */
+  spread: number;
+};
+
+/** Màu trung vị trong hình tròn bán kính `radius` quanh (cx, cy) của dữ liệu RGBA. */
+export function sampleRegion(
+  data: ArrayLike<number>,
+  width: number,
+  height: number,
+  cx: number,
+  cy: number,
+  radius: number,
+): RegionSample | null {
+  const r = Math.max(1, radius);
+  const rs: number[] = [];
+  const gs: number[] = [];
+  const bs: number[] = [];
+  let total = 0;
+  let glare = 0;
+  for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(height - 1, Math.ceil(cy + r)); y++) {
+    for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(width - 1, Math.ceil(cx + r)); x++) {
+      if ((x - cx) ** 2 + (y - cy) ** 2 > r * r) continue;
+      total++;
+      const i = (y * width + x) * 4;
+      const R = data[i];
+      const G = data[i + 1];
+      const B = data[i + 2];
+      const max = Math.max(R, G, B);
+      if (max >= 250 && Math.min(R, G, B) >= 228) {
+        glare++; // ánh phản chiếu / cháy sáng
+        continue;
+      }
+      if (max < 10) continue; // quá tối, không còn thông tin màu
+      rs.push(R);
+      gs.push(G);
+      bs.push(B);
+    }
+  }
+  if (!total || !rs.length) return total ? { color: [255, 255, 255], used: 0, total, glare: glare / total, spread: 0 } : null;
+
+  const color: RGB = [Math.round(median(rs)), Math.round(median(gs)), Math.round(median(bs))];
+  const center = rgbToLab(color);
+  const stride = Math.max(1, Math.floor(rs.length / 600));
+  const deltas: number[] = [];
+  for (let k = 0; k < rs.length; k += stride) {
+    const lab = rgbToLab([rs[k], gs[k], bs[k]]);
+    deltas.push(Math.hypot(lab[0] - center[0], lab[1] - center[1], lab[2] - center[2]));
+  }
+  return { color, used: rs.length, total, glare: glare / total, spread: median(deltas) };
+}
+
+/**
+ * Tự dò màu sứ trắng: những điểm sáng nhất, gần như không màu (hoặc hơi ấm do đèn vàng) trong ảnh.
+ * Bỏ qua điểm ngả xanh để không nhầm nước xanh nhạt là sứ trắng. Không tìm được → null.
+ */
+export function estimateWhite(data: ArrayLike<number>, width: number, height: number): RGB | null {
+  const step = Math.max(1, Math.floor(Math.sqrt((width * height) / 40_000)));
+  const candidates: Array<[number, number, number, number]> = [];
+  let samples = 0;
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
+      samples++;
+      const i = (y * width + x) * 4;
+      const R = data[i];
+      const G = data[i + 1];
+      const B = data[i + 2];
+      const max = Math.max(R, G, B);
+      const min = Math.min(R, G, B);
+      if (max >= 252 || max < 100) continue;
+      if ((max - min) / max > 0.3) continue;
+      if (B > R && (B - R) / max > 0.08) continue; // ngả xanh: có thể là nước đổi màu
+      candidates.push([R + G + B, R, G, B]);
+    }
+  }
+  if (candidates.length < Math.max(30, samples * 0.01)) return null;
+  candidates.sort((p, q) => q[0] - p[0]);
+  const top = candidates.slice(0, Math.max(10, Math.round(candidates.length * 0.1)));
+  const white: RGB = [
+    Math.round(median(top.map((c) => c[1]))),
+    Math.round(median(top.map((c) => c[2]))),
+    Math.round(median(top.map((c) => c[3]))),
+  ];
+  return Math.max(...white) >= 110 ? white : null;
+}
+
+export type ReadingNote = "noWhite" | "glare" | "uneven" | "dark" | "yellow" | "reddish" | "offScale";
+export type Confidence = "high" | "medium" | "low";
+
+export type ColorReading = {
+  /** Mức trên thang 0–4 (khớp COLOR_SCALE). */
+  level: number;
+  /** Vị trí liên tục 0–4 để hiển thị trên thanh màu. */
+  position: number;
+  distance: number;
+  /** Màu nước sau cân bằng trắng. */
+  corrected: RGB;
+  notes: ReadingNote[];
+  confidence: Confidence;
+};
+
+export function readWaterColor(sample: RegionSample, white: RGB | null): ColorReading {
+  const corrected = white ? whiteBalance(sample.color, white) : sample.color;
+  const lab = rgbToLab(corrected);
+  const match = matchScale(lab);
+  const [, a, b] = lab;
+
+  const notes: ReadingNote[] = [];
+  if (!white) notes.push("noWhite");
+  if (sample.glare > 0.35 || sample.used < 12) notes.push("glare");
+  if (sample.spread > 10) notes.push("uneven");
+  if (lab[0] < 15 || (white && rgbToLab(white)[0] < 40)) notes.push("dark");
+  // Sắc đỏ/hồng/tím: thang chỉ có các sắc xanh nên đây là dấu hiệu nhiễu màu (thực phẩm, phẩm màu…).
+  const reddish = a > 10;
+  // Hơi vàng nhưng không ngả xanh lá: màu nước tiểu thông thường, không có phản ứng xanh.
+  const yellow = !reddish && b > 8 && a > -5;
+  if (reddish) notes.push("reddish");
+  if (yellow) notes.push("yellow");
+  if (!reddish && !yellow && match.distance > 20) notes.push("offScale");
+
+  const position = yellow ? 0 : Math.min(MAX_LEVEL, Math.max(0, match.position));
+  const level = Math.round(position);
+
+  const serious = notes.filter((n) => n === "reddish" || n === "offScale" || n === "dark" || n === "glare").length;
+  const minor = notes.filter((n) => n === "noWhite" || n === "uneven").length + (!yellow && match.distance > 12 ? 1 : 0);
+  const confidence: Confidence = serious > 0 || minor >= 2 ? "low" : minor === 1 ? "medium" : "high";
+
+  return { level, position, distance: match.distance, corrected, notes, confidence };
+}
+
+export const NOTE_TEXT: Record<ReadingNote, string> = {
+  noWhite:
+    "Ảnh chưa có vùng sứ trắng rõ ràng để cân bằng màu — hãy chạm thêm vào phần sứ trắng (ngoài vùng nước) để kết quả sát hơn.",
+  glare: "Vùng chạm bị lóa sáng — hãy chạm vào chỗ nước không có ánh phản chiếu, hoặc chụp lại và tắt đèn flash.",
+  uneven: "Màu trong vùng chạm không đều — hãy chạm vào giữa vùng nước, tránh thành bồn và bóng đổ.",
+  dark: "Ảnh hơi tối — hãy bật đèn phòng rồi chụp lại.",
+  yellow: "Nước hơi ngả vàng (thường do màu nước tiểu), không thấy sắc xanh.",
+  reddish:
+    "Nước có sắc đỏ/tím — có thể do thực phẩm, đồ uống hoặc phẩm màu (như thanh long đỏ, củ dền) và dễ làm sai kết quả. Hãy xem phần lưu ý và đọc lại ở lần sau.",
+  offScale: "Màu nước không khớp rõ với thang màu — hãy đối chiếu trực tiếp với thẻ màu trong hộp.",
+};
+
+export const CONFIDENCE_TEXT: Record<Confidence, string> = { high: "cao", medium: "trung bình", low: "thấp" };
+
+/** Câu trả lời của trợ lý cho kết quả đọc màu (định dạng RichText: dòng "- " và **đậm**). */
+export function describeReading(reading: ColorReading) {
+  const scale = COLOR_SCALE[reading.level];
+  const changed = reading.level > 0;
+  const lines = [
+    `**Kết quả đọc màu từ ảnh: mức ${reading.level}/${MAX_LEVEL} · ${scale.name}** (${scale.intensity.toLowerCase()}).`,
+    `- ${changed ? RESULT_COPY.changed.body : RESULT_COPY.normal.body}`,
+    ...(changed
+      ? [
+          "- Màu nước không cho biết chỉ số đường huyết. Để biết đường huyết, hãy đo bằng máy đo đường huyết hoặc xét nghiệm tại cơ sở y tế.",
+        ]
+      : []),
+    ...reading.notes.map((n) => `- ${NOTE_TEXT[n]}`),
+    `- Độ tin cậy của ảnh: **${CONFIDENCE_TEXT[reading.confidence]}**.`,
+    "",
+    "Kết quả chỉ mang tính tham khảo để tầm soát cảnh báo sớm ban đầu, không thay thế xét nghiệm hay chẩn đoán. Ảnh được phân tích ngay trên máy của bạn, không tải lên máy chủ.",
+  ];
+  return lines.join("\n");
+}

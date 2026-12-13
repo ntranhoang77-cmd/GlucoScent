@@ -1,7 +1,8 @@
-import { Clock3, Leaf, Syringe, Wallet } from "lucide-react";
+import { Activity, Clock3, Syringe, Wallet } from "lucide-react";
 import type { ComponentType } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
+import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 
 const ITEMS: Array<{
   title: string;
@@ -20,20 +21,20 @@ const ITEMS: Array<{
   {
     title: "Không thao tác",
     lead: "Tự động 24/7 trong két nước",
-    body: "Thả một viên mỗi tháng, mọi thứ diễn ra tự động sau mỗi lần xả.",
+    body: "Thả một viên vào két nước, mọi thứ diễn ra tự động sau mỗi lần xả.",
     icon: Clock3,
   },
   {
     title: "Không tốn kém",
-    lead: "~80.000 VNĐ/tháng cho ~400–500 lần xả",
-    body: "Chỉ khoảng 160–200 đồng cho mỗi lần theo dõi sức khỏe.",
+    lead: `Chỉ ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả`,
+    body: `Một viên khoảng ${formatVnd(SITE.pricePerMonth)} dùng được lên tới ${SITE.flushesPerTablet} lần xả.`,
     icon: Wallet,
   },
   {
-    title: "Thân thiện môi trường",
-    lead: "Tự tiêu sinh học trong 30 ngày",
-    body: "Zero Medical Waste — không để lại que thử, kim chích hay rác thải y tế.",
-    icon: Leaf,
+    title: "Không gián đoạn",
+    lead: "Theo dõi liên tục mỗi ngày",
+    body: `Mỗi lần xả là một lần theo dõi — lên tới ${SITE.flushesPerTablet} lần cho mỗi viên. Zalo OA nhắc thay viên kịp thời để không bỏ lỡ.`,
+    icon: Activity,
   },
 ];
 
@@ -42,7 +43,7 @@ export function FourNo() {
     <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
       <SectionHeading
         eyebrow="Điểm nổi bật"
-        title={<>Giải pháp “4 KHÔNG” &amp; bền vững</>}
+        title={<>Giải pháp “4 KHÔNG”</>}
         description="Thiết kế để việc theo dõi sức khỏe hòa vào sinh hoạt thường ngày của cả gia đình — không thêm một thao tác nào."
       />
       <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

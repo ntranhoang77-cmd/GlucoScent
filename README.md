@@ -19,7 +19,7 @@ Các lệnh khác:
 | Lệnh | Việc làm |
 |---|---|
 | `npm run typecheck` | Kiểm tra kiểu TypeScript |
-| `npm test` | Chạy unit test (Vitest): kiểm tra dữ liệu đăng ký, trợ lý ngoại tuyến, giới hạn tần suất, webhook, vòng đời 30 ngày, quy tắc nội dung |
+| `npm test` | Chạy unit test (Vitest): kiểm tra dữ liệu đăng ký, trợ lý ngoại tuyến, giới hạn tần suất, webhook, vòng đời viên nén theo lần xả, phân tích màu ảnh, quy tắc nội dung |
 | `npm run export:csv` | Xuất `data/registrations.jsonl` ra `data/registrations.csv` (mở bằng Excel/Google Sheets) |
 
 GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → build mỗi khi đẩy code hoặc mở pull request.
@@ -29,7 +29,7 @@ GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → b
 | Đường dẫn | Nội dung |
 |---|---|
 | `/` | Trang chủ: Hero kèm viên nén 3D, số liệu có trích nguồn, "4 KHÔNG", xem nhanh 4 bước, thành tích và đối tác |
-| `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động, hướng dẫn 4 bước trên bồn cầu 3D, vòng đời 30 ngày (thanh trượt tương tác), lưu ý quan trọng |
+| `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động, hướng dẫn 4 bước trên bồn cầu 3D, vòng đời viên nén theo lần xả (thanh trượt tương tác), lưu ý quan trọng |
 | `/hoi-dap-dang-ky` | Trợ lý GlucoScent AI, câu hỏi thường gặp, form đặt trước |
 | `/chinh-sach-bao-mat` | Chính sách bảo mật (ngôn ngữ dễ hiểu), liên kết từ ô đồng ý của form và chân trang |
 | `/api/chat` | Trợ lý AI: dùng Claude khi có thông tin đăng nhập, không có thì dùng kho kiến thức |

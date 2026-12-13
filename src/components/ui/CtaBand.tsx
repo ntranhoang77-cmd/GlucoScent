@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BellRing, MessageCircleQuestion } from "lucide-react";
 import { Reveal } from "./Reveal";
-import { SITE, formatVnd } from "@/lib/site";
+import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 
 export function CtaBand({ variant = "order" }: { variant?: "order" | "ask" }) {
   return (
@@ -28,8 +28,8 @@ export function CtaBand({ variant = "order" }: { variant?: "order" | "ask" }) {
                 : "Còn thắc mắc? Trợ lý AI luôn sẵn sàng giải đáp."}
             </h2>
             <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-sky-100/90">
-              Chỉ {formatVnd(SITE.pricePerMonth)}/tháng cho khoảng 400–500 lần xả. Đăng ký để được nhắc thay viên
-              mới mỗi 30 ngày, không lo bỏ lỡ.
+              Chỉ {formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả — một viên dùng lên tới {SITE.flushesPerTablet} lần xả. Đăng
+              ký để được nhắc thay viên kịp thời, theo dõi không gián đoạn.
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">

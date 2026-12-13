@@ -7,7 +7,7 @@ const PHASES = [
   {
     icon: Waves,
     title: "Hòa tan ổn định trong két nước",
-    text: "Viên nén nằm yên ở góc két và tan dần đều, đủ dùng cho khoảng 30 ngày — tương đương 400–500 lần xả.",
+    text: "Viên nén nằm yên ở góc két và tan dần đều qua từng lần xả — dùng được lên tới 500 lần xả.",
     when: "Liên tục 24/7",
   },
   {

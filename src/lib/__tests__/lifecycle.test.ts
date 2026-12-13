@@ -1,24 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { COST_PER_DAY, CYCLE_DAYS, STAGES, flushRange, stageOf } from "@/lib/lifecycle";
+import { COST_PER_FLUSH, MAX_FLUSHES, STAGES, clampFlushes, remainingShare, stageOf } from "@/lib/lifecycle";
+import { PRICE_PER_FLUSH, SITE } from "@/lib/site";
 
-describe("vòng đời 30 ngày", () => {
-  it("ước tính số lần xả khớp 400–500 lần cho cả chu kỳ", () => {
-    expect(flushRange(0)).toEqual({ min: 0, max: 0 });
-    expect(flushRange(CYCLE_DAYS)).toEqual({ min: 400, max: 500 });
-    expect(flushRange(15)).toEqual({ min: 200, max: 250 });
-    expect(flushRange(99)).toEqual(flushRange(CYCLE_DAYS));
+describe("vòng đời viên nén (theo lần xả)", () => {
+  it("mỗi viên dùng lên tới 500 lần xả, chỉ 160đ/lần", () => {
+    expect(MAX_FLUSHES).toBe(500);
+    expect(PRICE_PER_FLUSH).toBe(160);
+    expect(COST_PER_FLUSH * MAX_FLUSHES).toBe(SITE.pricePerMonth);
   });
 
-  it("mỗi ngày thuộc đúng một giai đoạn, phủ kín 0–30", () => {
-    for (let day = 0; day <= CYCLE_DAYS; day++) {
-      expect(STAGES.filter((s) => day >= s.from && day <= s.to)).toHaveLength(1);
+  it("mỗi lần xả thuộc đúng một giai đoạn, phủ kín 0–500", () => {
+    for (let n = 0; n <= MAX_FLUSHES; n++) {
+      expect(STAGES.filter((s) => n >= s.from && n <= s.to)).toHaveLength(1);
     }
     expect(stageOf(0).id).toBe("start");
-    expect(stageOf(28).id).toBe("reminder");
-    expect(stageOf(30).id).toBe("dissolved");
+    expect(stageOf(250).id).toBe("active");
+    expect(stageOf(470).id).toBe("reminder");
+    expect(stageOf(MAX_FLUSHES).id).toBe("dissolved");
+    expect(stageOf(9999).id).toBe("dissolved");
   });
 
-  it("chi phí trung bình mỗi ngày từ giá ~80.000đ/tháng", () => {
-    expect(COST_PER_DAY).toBe(2700);
+  it("viên tan đều: phần còn lại giảm tuyến tính", () => {
+    expect(remainingShare(0)).toBe(1);
+    expect(remainingShare(250)).toBe(0.5);
+    expect(remainingShare(MAX_FLUSHES)).toBe(0);
+    expect(clampFlushes(-5)).toBe(0);
+  });
+
+  it("không còn mốc theo ngày trong nội dung vòng đời", () => {
+    for (const s of STAGES) expect(`${s.when} ${s.title} ${s.text}`).not.toMatch(/\d+\s*ngày|tháng/);
   });
 });

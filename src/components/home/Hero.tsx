@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Box, Leaf, ShieldCheck, Sparkles } from "lucide-react";
 import { TabletViewer } from "@/components/three/TabletViewer";
 import { Badge } from "@/components/ui/Section";
-import { SITE, formatVnd } from "@/lib/site";
+import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -60,10 +60,13 @@ export function Hero() {
             </Link>
             <Link
               href="/hoi-dap-dang-ky#dang-ky"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white px-6 text-[15px] font-semibold text-brand shadow-sm transition hover:border-sky-300"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-200/80 bg-white px-6 py-2 text-[15px] font-semibold text-brand shadow-sm transition hover:border-sky-300"
             >
-              Đặt trước bộ trải nghiệm ({formatVnd(SITE.pricePerMonth)}/tháng)
-              <ArrowRight className="h-4 w-4" aria-hidden />
+              <span className="text-center">
+                Đặt trước bộ trải nghiệm{" "}
+                <span className="whitespace-nowrap">(chỉ {formatVnd(PRICE_PER_FLUSH)}/lần xả)</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
             </Link>
           </motion.div>
 
@@ -83,7 +86,7 @@ export function Hero() {
             </li>
             <li className="flex items-center gap-2">
               <Leaf className="h-4 w-4 text-accent" aria-hidden />
-              Tự tiêu sinh học trong 30 ngày
+              Tự tiêu sinh học
             </li>
           </motion.ul>
         </div>
@@ -101,12 +104,12 @@ export function Hero() {
             </div>
           </div>
           <div className="pointer-events-none absolute -left-3 bottom-20 hidden rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-sm backdrop-blur sm:block lg:-left-6">
-            <p className="text-xs text-slate-500">Mỗi viên dùng</p>
-            <p className="text-lg font-bold text-ink">~30 ngày</p>
+            <p className="text-xs text-slate-500">Chỉ</p>
+            <p className="text-lg font-bold text-ink">{formatVnd(PRICE_PER_FLUSH)}/lần xả</p>
           </div>
           <div className="pointer-events-none absolute -right-3 top-8 hidden rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3 shadow-sm backdrop-blur sm:block lg:-right-5">
-            <p className="text-xs text-slate-500">Tương đương</p>
-            <p className="text-lg font-bold text-ink">400–500 lần xả</p>
+            <p className="text-xs text-slate-500">Mỗi viên dùng</p>
+            <p className="text-lg font-bold text-ink">Lên tới {SITE.flushesPerTablet} lần xả</p>
           </div>
         </motion.div>
       </div>

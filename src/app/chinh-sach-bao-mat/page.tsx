@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 const UPDATED = "12/2026";
 
 const HIGHLIGHTS = [
-  { icon: EyeOff, title: "Không thu thập kết quả màu", text: "Kết quả quan sát tại nhà chỉ bạn nhìn thấy." },
+  { icon: EyeOff, title: "Không thu thập kết quả màu", text: "Kết quả quan sát và ảnh đọc màu chỉ nằm trên máy của bạn." },
   { icon: Lock, title: "Không bán dữ liệu", text: "Không chia sẻ cho bên thứ ba để quảng cáo." },
   { icon: UserCheck, title: "Bạn làm chủ thông tin", text: "Xem, sửa hoặc yêu cầu xóa bất kỳ lúc nào." },
 ];
@@ -93,6 +93,12 @@ export default function PrivacyPage() {
               của bạn và tự xóa khi bạn đóng thẻ hoặc bấm “Cuộc trò chuyện mới”.
             </p>
             <p>
+              <strong>Khi bạn dùng tính năng đọc màu từ ảnh:</strong> ảnh được xử lý ngay trên trình duyệt của bạn để so màu
+              với thang màu. Ảnh không được tải lên máy chủ của GlucoScent, không gửi cho bên thứ ba và không được lưu lại;
+              khi bạn đóng khung đọc màu, ảnh được xóa khỏi bộ nhớ của trang. Kết quả (mức màu) chỉ hiện trong khung trò
+              chuyện trên máy của bạn và không được gửi kèm câu hỏi tới trợ lý AI.
+            </p>
+            <p>
               <strong>Thông tin kỹ thuật:</strong> địa chỉ IP được dùng tạm thời trong bộ nhớ máy chủ để chống gửi tự động
               (spam) và không được lưu cùng đơn đăng ký.
             </p>
@@ -104,7 +110,10 @@ export default function PrivacyPage() {
 
           <Block id="khong-thu-thap" title="2. Những gì chúng tôi không thu thập" icon={EyeOff}>
             <ul>
-              <li>Kết quả quan sát màu nước tại nhà của bạn — website không yêu cầu và không ghi nhận.</li>
+              <li>
+                Kết quả quan sát màu nước tại nhà của bạn (kể cả ảnh bạn dùng để đọc màu) — website không yêu cầu và không ghi
+                nhận.
+              </li>
               <li>Cookie quảng cáo hay công cụ theo dõi hành vi của bên thứ ba.</li>
               <li>Thông tin thanh toán: website hiện chỉ nhận đăng ký đặt trước, không thu tiền trực tuyến.</li>
             </ul>

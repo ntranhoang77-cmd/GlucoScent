@@ -8,15 +8,17 @@ import { COLOR_SCALE } from "@/lib/site";
  * Phông Plus Jakarta Sans tĩnh (OFL) để hiển thị đúng dấu tiếng Việt.
  */
 
-const FONT_DIR = join(process.cwd(), "src/assets/fonts");
+const ASSET_DIR = join(process.cwd(), "src/assets");
 
-let fonts: Promise<[Buffer, Buffer]> | null = null;
-const loadFonts = () =>
-  (fonts ??= Promise.all([
-    readFile(join(FONT_DIR, "PlusJakartaSans-ExtraBold.ttf")),
-    readFile(join(FONT_DIR, "PlusJakartaSans-SemiBold.ttf")),
+let assets: Promise<[Buffer, Buffer, string]> | null = null;
+const loadAssets = () =>
+  (assets ??= Promise.all([
+    readFile(join(ASSET_DIR, "fonts/PlusJakartaSans-ExtraBold.ttf")),
+    readFile(join(ASSET_DIR, "fonts/PlusJakartaSans-SemiBold.ttf")),
+    readFile(join(ASSET_DIR, "brand/logo-mark.png")).then((png) => `data:image/png;base64,${png.toString("base64")}`),
   ]));
 
+/** Viên nén nhìn nghiêng, tỉ lệ theo thông số Ø60 × 25 mm, lõi Ø20 mm. */
 function TabletArt() {
   return (
     <svg width="400" height="360" viewBox="0 0 400 360">
@@ -35,16 +37,16 @@ function TabletArt() {
           <stop offset="1" stopColor="#EEF2F6" />
         </linearGradient>
       </defs>
-      <ellipse cx="200" cy="312" rx="170" ry="30" fill="url(#shadow)" />
-      <path d="M40 130 v120 c0 40 72 66 160 66 s160 -26 160 -66 V130" fill="url(#side)" stroke="#DBE3EC" strokeWidth="2" />
+      <ellipse cx="200" cy="290" rx="170" ry="30" fill="url(#shadow)" />
+      <path d="M40 130 v96 c0 40 72 66 160 66 s160 -26 160 -66 V130" fill="url(#side)" stroke="#DBE3EC" strokeWidth="2" />
       <ellipse cx="200" cy="130" rx="160" ry="66" fill="#F6F8FA" stroke="#DBE3EC" strokeWidth="2" />
-      <ellipse cx="200" cy="130" rx="54" ry="22" fill="url(#core)" />
+      <ellipse cx="200" cy="130" rx="53" ry="22" fill="url(#core)" />
     </svg>
   );
 }
 
 export async function renderOgImage({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
-  const [extraBold, semiBold] = await loadFonts();
+  const [extraBold, semiBold, logoMark] = await loadAssets();
 
   return new ImageResponse(
     (
@@ -61,11 +63,8 @@ export async function renderOgImage({ eyebrow, title, subtitle }: { eyebrow: str
       >
         <div style={{ display: "flex", flexDirection: "column", width: 660, height: "100%" }}>
           <div style={{ display: "flex", alignItems: "center" }}>
-            <svg width="56" height="56" viewBox="0 0 32 32">
-              <rect width="32" height="32" rx="9" fill="#0B4F8A" />
-              <path d="M22.2 10.6a8 8 0 1 0 1.8 5.4h-6.6" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              <circle cx="23.4" cy="8.6" r="1.9" fill="#7DD3FC" />
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element -- ảnh trong ImageResponse */}
+            <img src={logoMark} width={64} height={64} alt="" style={{ borderRadius: 999 }} />
             <div style={{ display: "flex", marginLeft: 16, fontSize: 34, fontWeight: 800, color: "#0F172A", letterSpacing: -0.5 }}>
               Gluco<span style={{ color: "#0B4F8A" }}>Scent</span>
             </div>

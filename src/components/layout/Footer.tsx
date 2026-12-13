@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
-import { Logo } from "./Logo";
+import { LogoBadge } from "./Logo";
 import { MEDICAL_DISCLAIMER, SITE } from "@/lib/site";
 
 const COLUMNS = [
@@ -37,7 +37,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)]">
           <div className="max-w-sm">
-            <Logo />
+            <LogoBadge />
             <p className="mt-4 text-[15px] leading-relaxed text-ink-soft">
               Giải pháp Passive Health-Tech giúp gia đình Việt tầm soát sớm dấu hiệu đường trong nước
               tiểu ngay trong sinh hoạt hằng ngày.

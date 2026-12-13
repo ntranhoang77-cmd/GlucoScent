@@ -18,7 +18,7 @@ export function GuidePreview() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             eyebrow="Hướng dẫn sử dụng"
-            title="Chỉ 4 bước, một lần mỗi tháng."
+            title="Chỉ 4 bước, theo dõi tới 500 lần xả."
             description="Sau khi thả viên nén, việc theo dõi diễn ra tự động mỗi ngày. Xem mô phỏng 3D tương tác để hiểu rõ từng bước."
           />
           <Reveal>

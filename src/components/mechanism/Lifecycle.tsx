@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { ArrowRight, BellRing, Droplets, Leaf, PackageOpen, Pause, Play, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { COST_PER_DAY, CYCLE_DAYS, FLUSHES, STAGES, flushRange, stageOf, type StageId } from "@/lib/lifecycle";
+import { COST_PER_FLUSH, FLUSH_STEP, MAX_FLUSHES, STAGES, remainingShare, stageOf, type StageId } from "@/lib/lifecycle";
 import { SITE, formatVnd } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -15,18 +15,18 @@ const STAGE_ICONS: Record<StageId, LucideIcon> = {
   dissolved: Leaf,
 };
 
-/** Minh họa két nước nhìn nghiêng, viên nén nhỏ dần theo ngày. */
-function TankIllustration({ day, animate }: { day: number; animate: boolean }) {
-  const t = day / CYCLE_DAYS;
-  const gone = day >= CYCLE_DAYS;
+/** Minh họa két nước nhìn nghiêng, viên nén nhỏ dần đều theo số lần xả. */
+function TankIllustration({ flushes, animate }: { flushes: number; animate: boolean }) {
+  const t = flushes / MAX_FLUSHES;
+  const gone = flushes >= MAX_FLUSHES;
   const sx = 0.3 + 0.7 * Math.pow(1 - t, 0.75);
   const sy = 0.18 + 0.82 * Math.pow(1 - t, 0.85);
-  // Viên nén: tâm đáy (112, 222), bán kính 58 × 16, cao 56 (tỉ lệ lõi 24/72 = 1/3).
+  // Viên nén: tâm đáy (112, 222), bán kính 58 × 16, cao 44 (tỉ lệ cao/đường kính 25/60, lõi 20/60 = 1/3).
   const cx = 112;
   const by = 222;
   const rx = 58;
   const ry = 16;
-  const h = 56;
+  const h = 44;
   const top = by - h;
 
   return (
@@ -34,7 +34,7 @@ function TankIllustration({ day, animate }: { day: number; animate: boolean }) {
       <title id="lifecycle-svg-title">
         {gone
           ? "Minh họa két nước: viên nén đã tự tiêu hết"
-          : `Minh họa két nước: viên nén ở góc két, ngày ${day} trên ${CYCLE_DAYS}`}
+          : `Minh họa két nước: viên nén ở góc két, lần xả thứ ${flushes} trên ${MAX_FLUSHES}`}
       </title>
       <defs>
         <linearGradient id="lc-water" x1="0" y1="0" x2="0" y2="1">
@@ -98,7 +98,7 @@ function TankIllustration({ day, animate }: { day: number; animate: boolean }) {
       </g>
 
       {/* Bọt nhỏ khi viên đang tan */}
-      {animate && !gone && day > 0 && (
+      {animate && !gone && flushes > 0 && (
         <g fill="#ffffff" stroke="#bae6fd">
           {[
             [92, 0],
@@ -122,36 +122,38 @@ function TankIllustration({ day, animate }: { day: number; animate: boolean }) {
 }
 
 export function Lifecycle() {
-  const [day, setDay] = useState(0);
+  const [flushes, setFlushes] = useState(0);
   const [playing, setPlaying] = useState(false);
   const reduceMotion = useReducedMotion() ?? false;
   const sliderId = useId();
-  const stage = stageOf(day);
-  const flushes = flushRange(day);
-  const pct = (day / CYCLE_DAYS) * 100;
+  const stage = stageOf(flushes);
+  const pct = (flushes / MAX_FLUSHES) * 100;
+  const remainingPct = Math.round(remainingShare(flushes) * 100);
 
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setInterval(() => setDay((d) => Math.min(CYCLE_DAYS, d + 1)), reduceMotion ? 260 : 170);
+    const timer = window.setInterval(
+      () => setFlushes((n) => Math.min(MAX_FLUSHES, n + FLUSH_STEP)),
+      reduceMotion ? 260 : 170,
+    );
     return () => window.clearInterval(timer);
   }, [playing, reduceMotion]);
 
-  // Dừng tua khi tới cuối chu kỳ.
+  // Dừng tua khi viên đã tan hết.
   useEffect(() => {
-    if (day >= CYCLE_DAYS) setPlaying(false);
-  }, [day]);
+    if (flushes >= MAX_FLUSHES) setPlaying(false);
+  }, [flushes]);
 
   const togglePlay = () => {
     if (playing) return setPlaying(false);
-    if (day >= CYCLE_DAYS) setDay(0);
+    if (flushes >= MAX_FLUSHES) setFlushes(0);
     setPlaying(true);
   };
 
-  const flushText = day === 0 ? "0" : `~${flushes.min}–${flushes.max}`;
   const valueText =
-    day === 0
+    flushes === 0
       ? "Bắt đầu: thả viên mới"
-      : `Ngày ${day} trên ${CYCLE_DAYS}, khoảng ${flushes.min} đến ${flushes.max} lần xả, ${stage.title.toLowerCase()}`;
+      : `Lần xả thứ ${flushes} trên ${MAX_FLUSHES}, viên nén còn khoảng ${remainingPct}%, ${stage.title.toLowerCase()}`;
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
@@ -159,7 +161,7 @@ export function Lifecycle() {
       <div className="flex flex-col rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface to-white p-4 shadow-sm sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-sm">
-            <span className="tabular-nums">{day === 0 ? "Bắt đầu" : `Ngày ${day}/${CYCLE_DAYS}`}</span>
+            <span className="tabular-nums">{flushes === 0 ? "Bắt đầu" : `Lần xả ${flushes}/${MAX_FLUSHES}`}</span>
           </span>
           <span className="rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200/80">
             Hình ảnh minh họa
@@ -167,8 +169,8 @@ export function Lifecycle() {
         </div>
 
         <div className="relative mx-auto my-3 aspect-[360/260] w-full max-w-[520px] lg:my-auto lg:py-4">
-          <TankIllustration day={day} animate={!reduceMotion} />
-          {day >= CYCLE_DAYS && (
+          <TankIllustration flushes={flushes} animate={!reduceMotion} />
+          {flushes >= MAX_FLUSHES && (
             <div className="absolute inset-x-0 bottom-[12%] flex justify-center px-4">
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm">
                 <Leaf className="h-4 w-4" aria-hidden />
@@ -183,13 +185,13 @@ export function Lifecycle() {
             type="button"
             onClick={togglePlay}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep"
-            aria-label={playing ? "Tạm dừng tua nhanh" : "Tua nhanh 30 ngày"}
+            aria-label={playing ? "Tạm dừng tua nhanh" : `Tua nhanh ${MAX_FLUSHES} lần xả`}
           >
             {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
           </button>
           <div className="min-w-0 flex-1">
             <label htmlFor={sliderId} className="sr-only">
-              Số ngày sử dụng viên nén
+              Số lần xả đã dùng
             </label>
             <div className="relative h-11">
               <div aria-hidden className="absolute inset-x-[15px] top-1/2 h-2 -translate-y-1/2 rounded-full bg-slate-200">
@@ -199,12 +201,12 @@ export function Lifecycle() {
                 id={sliderId}
                 type="range"
                 min={0}
-                max={CYCLE_DAYS}
-                step={1}
-                value={day}
+                max={MAX_FLUSHES}
+                step={FLUSH_STEP}
+                value={flushes}
                 onChange={(e) => {
                   setPlaying(false);
-                  setDay(Number(e.target.value));
+                  setFlushes(Number(e.target.value));
                 }}
                 aria-valuetext={valueText}
                 className="scale-range relative"
@@ -212,8 +214,8 @@ export function Lifecycle() {
             </div>
             <div aria-hidden className="flex justify-between px-[3px] text-[11px] font-medium text-slate-500">
               <span>Bắt đầu</span>
-              <span>Ngày 15</span>
-              <span>Ngày 30</span>
+              <span>{MAX_FLUSHES / 2} lần xả</span>
+              <span>{MAX_FLUSHES} lần xả</span>
             </div>
           </div>
         </div>
@@ -223,14 +225,16 @@ export function Lifecycle() {
       <div>
         <dl className="grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-ink-soft">Lần xả ước tính</dt>
-            <dd className="mt-1 whitespace-nowrap text-xl font-extrabold tabular-nums tracking-tight text-brand sm:text-2xl">{flushText}</dd>
+            <dt className="text-xs font-medium text-ink-soft">Số lần xả</dt>
+            <dd className="mt-1 whitespace-nowrap text-xl font-extrabold tabular-nums tracking-tight text-brand sm:text-2xl">
+              {flushes}
+              <span className="text-sm font-semibold text-ink-soft">/{MAX_FLUSHES}</span>
+            </dd>
           </div>
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-ink-soft">Chi phí trung bình</dt>
-            <dd className="mt-1 whitespace-nowrap text-xl font-extrabold tracking-tight text-brand sm:text-2xl">
-              ≈ {formatVnd(COST_PER_DAY)}
-              <span className="text-sm font-semibold text-ink-soft">/ngày</span>
+            <dt className="text-xs font-medium text-ink-soft">Viên nén còn lại</dt>
+            <dd className="mt-1 whitespace-nowrap text-xl font-extrabold tabular-nums tracking-tight text-brand sm:text-2xl">
+              ~{remainingPct}%
             </dd>
           </div>
         </dl>
@@ -245,7 +249,7 @@ export function Lifecycle() {
                   type="button"
                   onClick={() => {
                     setPlaying(false);
-                    setDay(s.from);
+                    setFlushes(s.from);
                   }}
                   aria-current={active ? "step" : undefined}
                   className={cn(
@@ -277,8 +281,8 @@ export function Lifecycle() {
         </ol>
 
         <p className="mt-4 text-xs leading-relaxed text-slate-500">
-          Số lần xả ước tính theo mức trung bình {FLUSHES.min}–{FLUSHES.max} lần cho mỗi viên; thực tế tùy thói quen sinh hoạt
-          của gia đình. Chi phí tính theo giá khoảng {formatVnd(SITE.pricePerMonth)}/tháng.
+          Mỗi viên dùng được lên tới {MAX_FLUSHES} lần xả; thời gian dùng thực tế tùy số lần xả của gia đình. Chi phí chỉ{" "}
+          {formatVnd(COST_PER_FLUSH)} cho mỗi lần xả (khoảng {formatVnd(SITE.pricePerMonth)} một viên).
         </p>
         <Link
           href="/hoi-dap-dang-ky#dang-ky"

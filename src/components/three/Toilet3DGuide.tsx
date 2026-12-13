@@ -9,7 +9,7 @@ import { COLOR_SCALE } from "@/lib/site";
 import { CanvasShell } from "./CanvasShell";
 import { LabelProjector, SceneLabelLayer, type LabelAnchor } from "./sceneLabels";
 import { StudioLights } from "./StudioLights";
-import { createTabletGeometry } from "./tabletGeometry";
+import { TABLET_DIMENSIONS, createTabletGeometry } from "./tabletGeometry";
 import {
   TIMELINE,
   easeIn,
@@ -49,7 +49,7 @@ const C = TOILET.cistern;
 const INNER_FLOOR = -C.h / 2 + 0.1;
 const WATER_FULL = 2.2;
 const TABLET_SCALE = 0.125; // 1 unit viên nén = 10 mm; cảnh = 10 cm → 0.1 (phóng nhẹ ×1.25 để dễ quan sát)
-const TABLET_HALF_H = 1.9 * TABLET_SCALE;
+const TABLET_HALF_H = (TABLET_DIMENSIONS.height / 2) * TABLET_SCALE;
 const TABLET_REST = new THREE.Vector3(1.2, INNER_FLOOR + TABLET_HALF_H, 0.1);
 const TABLET_START_Y = 2.35;
 const BUBBLE_COUNT = 18;

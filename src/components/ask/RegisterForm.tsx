@@ -362,7 +362,7 @@ export function RegisterForm() {
                 <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
                 <span>
                   <span className="block text-[15px] font-semibold text-ink">Nhắc lịch thay viên qua Zalo OA</span>
-                  <span className="mt-0.5 block text-[13px] text-ink-soft">Nhận nhắc nhở mỗi 30 ngày để không bỏ lỡ chu kỳ.</span>
+                  <span className="mt-0.5 block text-[13px] text-ink-soft">Nhắc thay viên kịp thời để việc theo dõi không bị gián đoạn.</span>
                 </span>
               </span>
               <input

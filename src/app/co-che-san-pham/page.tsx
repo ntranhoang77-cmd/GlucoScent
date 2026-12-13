@@ -7,6 +7,7 @@ import { UsageGuide } from "@/components/mechanism/UsageGuide";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/Section";
+import { PRICE_PER_FLUSH, formatVnd } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Cơ chế sản phẩm & Hướng dẫn 3D",
@@ -27,7 +28,7 @@ const SUB_NAV = [
   { href: "#san-pham", label: "Sản phẩm 3D" },
   { href: "#co-che", label: "Cách hoạt động" },
   { href: "#huong-dan", label: "Hướng dẫn 4 bước" },
-  { href: "#vong-doi", label: "Vòng đời 30 ngày" },
+  { href: "#vong-doi", label: "Vòng đời viên nén" },
   { href: "#luu-y", label: "Lưu ý" },
 ];
 
@@ -42,7 +43,7 @@ export default function MechanismPage() {
         aside={
           <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80 text-center">
             {[
-              ["1 viên", "mỗi tháng"],
+              [formatVnd(PRICE_PER_FLUSH), "mỗi lần xả"],
               ["20–30s", "đọc kết quả"],
               ["5 mức", "cột màu"],
             ].map(([value, label]) => (
@@ -74,9 +75,9 @@ export default function MechanismPage() {
       <section id="vong-doi" className="border-t border-slate-200/80">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
           <SectionHeading
-            eyebrow="Vòng đời 30 ngày"
-            title="Một viên cho cả tháng — rồi tự tan."
-            description="Kéo thanh trượt hoặc bấm tua nhanh để xem một chu kỳ sử dụng: từ lúc thả viên mới, hoạt động sau mỗi lần xả, nhắc thay viên qua Zalo OA đến khi viên nén tự tiêu sinh học."
+            eyebrow="Vòng đời viên nén"
+            title="Lên tới 500 lần xả — rồi tự tan."
+            description="Kéo thanh trượt hoặc bấm tua nhanh để xem vòng đời một viên: từ lúc thả viên mới, tan dần đều qua từng lần xả, nhắc thay viên qua Zalo OA đến khi viên nén tự tiêu sinh học."
           />
           <div className="mt-10">
             <Lifecycle />

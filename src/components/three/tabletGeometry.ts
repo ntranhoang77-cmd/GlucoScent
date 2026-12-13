@@ -1,26 +1,21 @@
 import * as THREE from "three";
 import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-/** Quy đổi: 1 unit = 10 mm. */
-export const TABLET_SPEC = {
-  outerDiameterMm: 72,
-  innerDiameterMm: 24,
-  heightMm: 38,
-  bevelMm: 2.5,
-  weightG: 200,
-} as const;
+import { TABLET_SPEC } from "@/lib/tablet";
 
+export { TABLET_SPEC };
+
+/** Quy đổi: 1 unit = 10 mm. */
 export const TABLET_DIMENSIONS = {
-  outerRadius: TABLET_SPEC.outerDiameterMm / 20, // 3.6
-  innerRadius: TABLET_SPEC.innerDiameterMm / 20, // 1.2
-  height: TABLET_SPEC.heightMm / 10, // 3.8
-  bevel: TABLET_SPEC.bevelMm / 10, // 0.25
+  outerRadius: TABLET_SPEC.outerDiameterMm / 20, // 3.0
+  innerRadius: TABLET_SPEC.innerDiameterMm / 20, // 1.0
+  height: TABLET_SPEC.heightMm / 10, // 2.5
+  bevel: TABLET_SPEC.bevelMm / 10, // 0.2
 } as const;
 
 /**
  * Viên nén hình trụ rỗng lõi dựng bằng ExtrudeGeometry: hình tròn ngoài khoét lỗ tròn đồng tâm,
- * vát cạnh bo tròn. Kích thước tổng thể (kể cả phần vát) khớp chính xác thông số:
- * Ø ngoài 72 mm, Ø lõi 24 mm, cao 38 mm, bo 2.5 mm.
+ * vát cạnh bo tròn. Kích thước tổng thể (kể cả phần vát) khớp chính xác TABLET_SPEC.
  */
 export function createTabletGeometry(scale = 1) {
   const { outerRadius, innerRadius, height, bevel } = TABLET_DIMENSIONS;

@@ -20,7 +20,7 @@ export function HomeJsonLd() {
     "@id": `${SITE.url}/#organization`,
     name: SITE.name,
     url: SITE.url,
-    logo: `${SITE.url}/apple-icon`,
+    logo: `${SITE.url}/brand/logo-full.png`,
     award: AWARDS.map((a) => `${a.title} – ${a.event}`),
     ...(hasRealZalo ? { sameAs: [SITE.zaloOaUrl] } : {}),
   };

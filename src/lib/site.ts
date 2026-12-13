@@ -9,7 +9,10 @@ export const SITE = {
   tagline: "Phát hiện sớm, an tâm mỗi ngày.",
   description:
     "GlucoScent — viên nén sinh học thả két nước bồn cầu, hỗ trợ tầm soát cảnh báo sớm ban đầu dấu hiệu đường trong nước tiểu ngay tại nhà. Không lấy máu, không thao tác phức tạp.",
+  /** Giá mỗi viên (gói theo tháng: mỗi tháng 1 viên). */
   pricePerMonth: 80_000,
+  /** Mỗi viên dùng được lên tới 500 lần xả. */
+  flushesPerTablet: 500,
   /** Đặt NEXT_PUBLIC_ZALO_OA_URL = đường dẫn Zalo Official Account thật của GlucoScent. */
   zaloOaUrl: process.env.NEXT_PUBLIC_ZALO_OA_URL || "https://zalo.me/",
   /**
@@ -18,6 +21,9 @@ export const SITE = {
    */
   url: siteUrl(),
 };
+
+/** Chi phí cho mỗi lần xả: 80.000đ ÷ 500 lần = 160đ. */
+export const PRICE_PER_FLUSH = Math.round(SITE.pricePerMonth / SITE.flushesPerTablet);
 
 export const NAV_LINKS = [
   { href: "/", label: "Trang chủ" },

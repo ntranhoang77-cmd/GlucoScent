@@ -7,12 +7,12 @@ import { FaqJsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
-import { SITE, formatVnd } from "@/lib/site";
+import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Hỏi đáp AI & Đăng ký mua",
   description:
-    "Hỏi trợ lý GlucoScent AI về cách dùng, cách đọc màu, lưu ý sử dụng và đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
+    "Hỏi trợ lý GlucoScent AI về cách dùng, đọc màu nước từ ảnh, lưu ý sử dụng và đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
   alternates: { canonical: "/hoi-dap-dang-ky" },
   openGraph: {
     type: "website",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     siteName: "GlucoScent",
     url: "/hoi-dap-dang-ky",
     title: "Hỏi đáp AI & Đăng ký mua · GlucoScent",
-    description: "Hỏi trợ lý GlucoScent AI về cách dùng, cách đọc màu, lưu ý sử dụng và đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
+    description: "Hỏi trợ lý GlucoScent AI về cách dùng, đọc màu nước từ ảnh, lưu ý sử dụng và đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
   },
 };
 
@@ -31,12 +31,12 @@ const SUB_NAV = [
 ];
 
 const KIT = [
-  { icon: Package, title: "Viên nén GlucoScent", text: "Mỗi viên dùng ~30 ngày, ~400–500 lần xả." },
+  { icon: Package, title: "Viên nén GlucoScent", text: `Mỗi viên dùng lên tới ${SITE.flushesPerTablet} lần xả — chỉ ${formatVnd(PRICE_PER_FLUSH)}/lần xả.` },
   { icon: Palette, title: "Thẻ cột màu đối chiếu", text: "5 mức màu để so sánh nhanh bằng mắt thường." },
 ];
 
 const ZALO_BENEFITS = [
-  { icon: CalendarClock, text: "Nhắc thay viên mới sau mỗi chu kỳ ~30 ngày" },
+  { icon: CalendarClock, text: "Nhắc thay viên mới kịp thời, theo dõi không gián đoạn" },
   { icon: Sparkles, text: "Mẹo đọc màu nhanh và lưu ý để kết quả chính xác" },
   { icon: MessageCircle, text: "Kênh hỗ trợ khi bạn cần tư vấn thêm" },
 ];
@@ -56,7 +56,7 @@ export default function AskAndRegisterPage() {
         <SectionHeading
           eyebrow="Trợ lý GlucoScent AI"
           title="Hỏi nhanh, đáp rõ — bằng tiếng Việt."
-          description="Trợ lý trả lời dựa trên thông tin chính thức của sản phẩm. Với các vấn đề về bệnh lý hay điều trị, hãy trao đổi trực tiếp với bác sĩ."
+          description="Trợ lý trả lời dựa trên thông tin chính thức của sản phẩm và có thể đọc màu nước từ ảnh bạn chụp (xử lý ngay trên máy của bạn). Với các vấn đề về bệnh lý hay điều trị, hãy trao đổi trực tiếp với bác sĩ."
         />
         <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <Reveal>
@@ -74,7 +74,7 @@ export default function AskAndRegisterPage() {
             <SectionHeading
               eyebrow="Đăng ký mua"
               title="Đặt trước bộ trải nghiệm GlucoScent."
-              description={`Chỉ ${formatVnd(SITE.pricePerMonth)}/tháng. Chọn số tháng phù hợp, đội ngũ GlucoScent sẽ liên hệ xác nhận đơn đặt trước.`}
+              description={`Chỉ ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả (${formatVnd(SITE.pricePerMonth)}/tháng). Chọn số tháng phù hợp, đội ngũ GlucoScent sẽ liên hệ xác nhận đơn đặt trước.`}
             />
             <Reveal delay={0.06} className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6">
               <p className="text-sm font-semibold text-ink">Trong mỗi hộp</p>

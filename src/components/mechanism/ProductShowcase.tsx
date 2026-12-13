@@ -2,15 +2,17 @@ import { CircleDot, Droplet, Recycle } from "lucide-react";
 import { TabletViewer } from "@/components/three/TabletViewer";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
+import { PRICE_PER_FLUSH, formatVnd } from "@/lib/site";
+import { TABLET_SPEC } from "@/lib/tablet";
 
 const SPECS = [
   { label: "Hình dạng", value: "Trụ tròn rỗng lõi" },
-  { label: "Đường kính ngoài", value: "72 mm" },
-  { label: "Đường kính lõi rỗng", value: "24 mm" },
-  { label: "Chiều cao", value: "38 mm" },
-  { label: "Khối lượng", value: "200 g" },
-  { label: "Thời gian sử dụng", value: "~30 ngày / viên" },
-  { label: "Số lần xả tương ứng", value: "~400–500 lần" },
+  { label: "Đường kính ngoài", value: `${TABLET_SPEC.outerDiameterMm} mm` },
+  { label: "Đường kính lõi rỗng", value: `${TABLET_SPEC.innerDiameterMm} mm` },
+  { label: "Chiều cao", value: `${TABLET_SPEC.heightMm} mm` },
+  { label: "Khối lượng", value: `~${TABLET_SPEC.weightG} g` },
+  { label: "Số lần xả", value: `Lên tới ${TABLET_SPEC.maxFlushes} lần` },
+  { label: "Chi phí mỗi lần xả", value: `Chỉ ${formatVnd(PRICE_PER_FLUSH)}` },
   { label: "Màu sắc", value: "Trắng tinh khiết" },
 ];
 
@@ -18,7 +20,7 @@ const NOTES = [
   {
     icon: CircleDot,
     title: "Lõi rỗng, tan đều",
-    text: "Nước tiếp xúc cả mặt trong lẫn mặt ngoài để viên nén tan đều theo thời gian.",
+    text: "Nước tiếp xúc cả mặt trong lẫn mặt ngoài để viên nén tan đều qua từng lần xả.",
   },
   {
     icon: Droplet,
@@ -28,7 +30,7 @@ const NOTES = [
   {
     icon: Recycle,
     title: "Tự tiêu sinh học",
-    text: "Tự tiêu sinh học trong khoảng 30 ngày, không để lại rác thải y tế.",
+    text: "Viên nén tan hết sau khi dùng, không để lại que thử hay rác thải y tế.",
   },
 ];
 

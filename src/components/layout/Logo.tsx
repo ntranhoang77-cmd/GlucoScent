@@ -1,27 +1,45 @@
 import { cn } from "@/lib/cn";
 
-/** Chữ G cách điệu: vòng tròn rỗng lõi (gợi viên nén nhìn từ trên) + giọt chỉ thị màu. */
+/**
+ * Logo GlucoScent. Ảnh gốc do GlucoScent cung cấp (public/brand):
+ * - logo-mark: biểu tượng chữ G trên nền tròn (dùng ở cỡ nhỏ: thanh menu, ảnh đại diện trợ lý)
+ * - logo-full: logo tròn đầy đủ có tên và khẩu hiệu (dùng ở cỡ lớn: chân trang)
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("h-8 w-8", className)}>
-      <rect width="32" height="32" rx="9" fill="#0B4F8A" />
-      <path
-        d="M22.2 10.6a8 8 0 1 0 1.8 5.4h-6.6"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="23.4" cy="8.6" r="1.9" fill="#7DD3FC" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh nhỏ, không cần tối ưu ảnh
+    <img
+      src="/brand/logo-mark.webp"
+      alt=""
+      width={160}
+      height={160}
+      decoding="async"
+      draggable={false}
+      className={cn("shrink-0 select-none rounded-full", className ?? "h-9 w-9")}
+    />
+  );
+}
+
+export function LogoBadge({ className }: { className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh nhỏ, không cần tối ưu ảnh
+    <img
+      src="/brand/logo-full.webp"
+      alt="GlucoScent — Phát hiện sớm, an tâm mỗi ngày"
+      width={320}
+      height={320}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className={cn("select-none rounded-full", className ?? "h-24 w-24")}
+    />
   );
 }
 
 export function Logo({ className, light = false }: { className?: string; light?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <LogoMark />
+      <LogoMark className="h-10 w-10" />
       <span
         className={cn(
           "text-[1.15rem] font-bold tracking-tight",

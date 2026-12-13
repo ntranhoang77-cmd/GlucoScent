@@ -48,8 +48,8 @@ const DIMENSION_LINES: Vec3[][] = [
   [[0, H + 0.03, 0], [0, H + 1.25, 0]],
 ];
 
-/** Vị trí camera mặc định, khoảng cách tới tâm & góc nhìn dọc (độ). */
-const CAMERA_POSITION: Vec3 = [0, 3.2, 21.5];
+/** Vị trí camera mặc định (tỉ lệ theo bán kính viên nén để viên luôn chiếm cỡ khung như nhau), góc nhìn dọc (độ). */
+const CAMERA_POSITION: Vec3 = [0, 0.89 * R, 5.97 * R];
 const CAMERA_DISTANCE = Math.hypot(...CAMERA_POSITION);
 const CAMERA_FOV = 34;
 /** Biên ngang xa nhất của nhãn thông số (đơn vị cảnh) + bề rộng ước tính của nhãn (px). */
@@ -71,7 +71,7 @@ const LABELS: Array<{ position: Vec3; text: string; sub: string; align: "center"
   { position: [0, DIM_Y - 0.55, 0], text: `Ø ${TABLET_SPEC.outerDiameterMm} mm`, sub: "Đường kính ngoài", align: "center" },
   { position: [DIM_X + 0.45, 0, 0], text: `${TABLET_SPEC.heightMm} mm`, sub: "Chiều cao", align: "left" },
   { position: [0, H + 1.55, 0], text: `Ø ${TABLET_SPEC.innerDiameterMm} mm`, sub: "Lõi rỗng", align: "center" },
-  { position: [-R - 0.3, H + 0.9, 0], text: `${TABLET_SPEC.weightG} g`, sub: "Khối lượng", align: "right" },
+  { position: [-R - 0.3, H + 0.9, 0], text: `~${TABLET_SPEC.weightG} g`, sub: "Khối lượng", align: "right" },
 ];
 
 function TouchScrollFix() {
@@ -180,7 +180,7 @@ function TabletScene({
                 envMapIntensity={0.75}
               />
             </mesh>
-            <mesh geometry={emboss} position={[0, H + 0.012, 2.4]}>
+            <mesh geometry={emboss} position={[0, H + 0.012, (R + r) / 2]}>
               <meshPhysicalMaterial color="#F3F6F9" roughness={0.6} metalness={0.02} envMapIntensity={0.75} />
             </mesh>
           </group>
@@ -206,7 +206,7 @@ function TabletScene({
           </group>
         </group>
       </Float>
-      <ContactShadows position={[0, -3.6, 0]} opacity={0.3} scale={16} blur={2.8} far={6} resolution={512} color="#0b2a4a" />
+      <ContactShadows position={[0, -H - 1.7, 0]} opacity={0.3} scale={16} blur={2.8} far={6} resolution={512} color="#0b2a4a" />
       <OrbitControls
         makeDefault
         enableZoom={false}
@@ -248,7 +248,7 @@ type Props = {
   defaultShowSpecs?: boolean;
 };
 
-/** Mô hình 3D viên nén GlucoScent: trụ rỗng lõi Ø72 × 38 mm, lõi Ø24 mm, 200 g. */
+/** Mô hình 3D viên nén GlucoScent: trụ rỗng lõi, kích thước theo TABLET_SPEC (src/lib/tablet.ts). */
 export default function GlucoScentTablet3D({ className, defaultShowSpecs = false }: Props) {
   const [showSpecs, setShowSpecs] = useState(defaultShowSpecs);
   const labelEls = useRef<Array<HTMLElement | null>>([]);
@@ -277,7 +277,7 @@ export default function GlucoScentTablet3D({ className, defaultShowSpecs = false
 
       <p className="sr-only">
         Thông số: đường kính ngoài {TABLET_SPEC.outerDiameterMm} mm, lõi rỗng {TABLET_SPEC.innerDiameterMm} mm,
-        chiều cao {TABLET_SPEC.heightMm} mm, khối lượng {TABLET_SPEC.weightG} g.
+        chiều cao {TABLET_SPEC.heightMm} mm, khối lượng khoảng {TABLET_SPEC.weightG} g.
       </p>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 p-3 sm:p-4">

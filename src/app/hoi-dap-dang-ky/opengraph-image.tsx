@@ -8,6 +8,6 @@ export default function Image() {
   return renderOgImage({
     eyebrow: "Hỏi đáp AI & Đăng ký",
     title: "Đặt trước bộ trải nghiệm GlucoScent.",
-    subtitle: "Chỉ 80.000đ/tháng · Nhắc lịch thay viên qua Zalo OA · Trợ lý AI giải đáp 24/7.",
+    subtitle: "Chỉ 160đ/lần xả · Nhắc lịch thay viên qua Zalo OA · Trợ lý AI giải đáp 24/7.",
   });
 }

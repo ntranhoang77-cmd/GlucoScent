@@ -1,14 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight, Bot, MessageSquarePlus, ShieldCheck, Square } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Bot, Camera, MessageSquarePlus, ShieldCheck, Square } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { LogoMark } from "@/components/layout/Logo";
-import { GREETING, answerOffline, suggestedActions, type KnowledgeAction } from "@/lib/knowledge";
+import { PhotoAnalyzer } from "@/components/ask/PhotoAnalyzer";
+import { ScaleStrip } from "@/components/ask/ScaleStrip";
+import { MAX_LEVEL, describeReading, rgbToCss, type ColorReading, type RGB } from "@/lib/colorAnalysis";
+import { GREETING, PHOTO_RESULT_ACTIONS, answerOffline, suggestedActions, type KnowledgeAction } from "@/lib/knowledge";
 import { RichText } from "@/lib/RichText";
 import { cn } from "@/lib/cn";
 
-type ChatMessage = { id: string; role: "user" | "assistant"; content: string; actions?: KnowledgeAction[] };
+/** Kết quả đọc màu từ ảnh gắn với câu trả lời (chỉ mức màu và màu đại diện — không giữ ảnh). */
+type PhotoReading = { level: number; position: number; color: RGB };
+type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  actions?: KnowledgeAction[];
+  /** Tin nhắn tạo ngay trên máy (đọc màu từ ảnh) — không gửi tới máy chủ AI. */
+  local?: boolean;
+  reading?: PhotoReading;
+};
 type Mode = "unknown" | "claude" | "offline";
 
 const SUGGESTIONS = [
@@ -34,6 +47,24 @@ function isAction(value: unknown): value is KnowledgeAction {
   return typeof href === "string" && href.startsWith("/") && typeof label === "string";
 }
 
+const isByte = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 255;
+
+function isReading(value: unknown): value is PhotoReading {
+  if (!value || typeof value !== "object") return false;
+  const { level, position, color } = value as Record<string, unknown>;
+  return (
+    Number.isInteger(level) &&
+    (level as number) >= 0 &&
+    (level as number) <= MAX_LEVEL &&
+    typeof position === "number" &&
+    position >= 0 &&
+    position <= MAX_LEVEL &&
+    Array.isArray(color) &&
+    color.length === 3 &&
+    color.every(isByte)
+  );
+}
+
 function loadConversation(): ChatMessage[] | null {
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
@@ -43,9 +74,16 @@ function loadConversation(): ChatMessage[] | null {
     const messages: ChatMessage[] = [];
     for (const item of data) {
       if (!item || typeof item !== "object") continue;
-      const { id, role, content, actions } = item as Record<string, unknown>;
+      const { id, role, content, actions, local, reading } = item as Record<string, unknown>;
       if (typeof id !== "string" || (role !== "user" && role !== "assistant") || typeof content !== "string" || !content) continue;
-      messages.push({ id, role, content, actions: Array.isArray(actions) ? actions.filter(isAction).slice(0, 3) : undefined });
+      messages.push({
+        id,
+        role,
+        content,
+        actions: Array.isArray(actions) ? actions.filter(isAction).slice(0, 3) : undefined,
+        local: local === true || undefined,
+        reading: isReading(reading) ? reading : undefined,
+      });
     }
     return messages.some((m) => m.role === "user") ? messages : null;
   } catch {
@@ -69,6 +107,7 @@ export function AIChat() {
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<Mode>("unknown");
   const [restored, setRestored] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -102,7 +141,8 @@ export function AIChat() {
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: question };
     const assistantId = nextId();
     const history = [...messages, userMsg]
-      .filter((m) => m.id !== "greeting" && m.content)
+      // Kết quả đọc màu từ ảnh chỉ nằm trên máy của bạn, không gửi kèm câu hỏi.
+      .filter((m) => m.id !== "greeting" && m.content && !m.local)
       .map(({ role, content }) => ({ role, content }));
 
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: "assistant", content: "" }]);
@@ -158,6 +198,21 @@ export function AIChat() {
       setBusy(false);
       abortRef.current = null;
     }
+  }
+
+  function addPhotoResult(reading: ColorReading) {
+    setMessages((prev) => [
+      ...prev,
+      { id: nextId(), role: "user", content: "Đọc màu nước từ ảnh", local: true },
+      {
+        id: nextId(),
+        role: "assistant",
+        content: describeReading(reading),
+        local: true,
+        reading: { level: reading.level, position: Math.round(reading.position * 100) / 100, color: reading.corrected },
+        actions: PHOTO_RESULT_ACTIONS,
+      },
+    ]);
   }
 
   function startNewConversation() {
@@ -239,9 +294,24 @@ export function AIChat() {
                     ))}
                   </span>
                 ) : m.role === "assistant" ? (
-                  <RichText text={m.content} />
+                  <>
+                    {m.reading && (
+                      <div className="mb-3 flex items-center gap-3 rounded-xl border border-slate-200/80 bg-surface p-2.5">
+                        <span
+                          aria-hidden
+                          className="h-10 w-10 shrink-0 rounded-lg shadow-inner ring-1 ring-slate-300/70"
+                          style={{ backgroundColor: rgbToCss(m.reading.color) }}
+                        />
+                        <ScaleStrip position={m.reading.position} className="min-w-0 flex-1" />
+                      </div>
+                    )}
+                    <RichText text={m.content} />
+                  </>
                 ) : (
-                  <p className="whitespace-pre-wrap">{m.content}</p>
+                  <p className="whitespace-pre-wrap">
+                    {m.local && <Camera className="mr-1.5 inline h-4 w-4 align-[-2px]" aria-hidden />}
+                    {m.content}
+                  </p>
                 )}
               </div>
               {m.actions && m.actions.length > 0 && (
@@ -265,6 +335,15 @@ export function AIChat() {
 
       <div className="border-t border-slate-200/80 bg-white px-4 pb-4 pt-3 sm:px-5">
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-3">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setPhotoOpen(true)}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sky-200 bg-mist px-3.5 py-2 text-[13px] font-semibold text-brand transition hover:border-sky-300 disabled:opacity-50"
+          >
+            <Camera className="h-4 w-4" aria-hidden />
+            Đọc màu từ ảnh
+          </button>
           {SUGGESTIONS.map((s) => (
             <button
               key={s}
@@ -277,7 +356,17 @@ export function AIChat() {
             </button>
           ))}
         </div>
-        <form onSubmit={onSubmit} className="flex items-end gap-2 rounded-2xl border border-slate-200/80 bg-surface p-1.5 focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-100">
+        <form onSubmit={onSubmit} className="flex items-end gap-1.5 rounded-2xl border border-slate-200/80 bg-surface p-1.5 focus-within:border-sky-300 focus-within:ring-4 focus-within:ring-sky-100">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setPhotoOpen(true)}
+            aria-label="Đọc màu nước từ ảnh"
+            title="Đọc màu nước từ ảnh"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-soft transition hover:bg-white hover:text-brand disabled:opacity-50"
+          >
+            <Camera className="h-5 w-5" aria-hidden />
+          </button>
           <label htmlFor="chat-input" className="sr-only">
             Nhập câu hỏi cho trợ lý GlucoScent
           </label>
@@ -289,8 +378,8 @@ export function AIChat() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
             maxLength={1000}
-            placeholder="Nhập câu hỏi về GlucoScent…"
-            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-ink outline-none placeholder:text-slate-500"
+            placeholder="Nhập câu hỏi của bạn…"
+            className="max-h-32 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2.5 text-base text-ink outline-none placeholder:text-slate-500"
           />
           {busy ? (
             <button
@@ -317,6 +406,8 @@ export function AIChat() {
           Trợ lý AI chỉ cung cấp thông tin sản phẩm, không đưa ra chẩn đoán y khoa.
         </p>
       </div>
+
+      {photoOpen && <PhotoAnalyzer onClose={() => setPhotoOpen(false)} onResult={addPhotoResult} />}
     </div>
   );
 }

@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { answerOffline, knowledgeAsContext } from "@/lib/knowledge";
 import { MAX_BODY_CHARS, parseChatBody } from "@/lib/chatInput";
 import { clientIp, createRateLimiter } from "@/lib/rateLimit";
+import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
+import { TABLET_SPEC } from "@/lib/tablet";
 
 /**
  * Trợ lý GlucoScent AI.
@@ -28,9 +30,11 @@ Quy tắc nội dung bắt buộc:
 - Với câu hỏi ngoài chủ đề GlucoScent và sức khỏe liên quan, lịch sự từ chối và quay lại chủ đề sản phẩm.
 
 Thông tin sản phẩm:
-- Viên nén trắng, hình trụ rỗng lõi: đường kính ngoài 72 mm, lõi rỗng 24 mm, cao 38 mm, khối lượng 200 g.
-- Mỗi viên dùng ~30 ngày (~400–500 lần xả), tự tiêu sinh học trong 30 ngày, Zero Medical Waste.
-- Giá bộ trải nghiệm: khoảng 80.000đ/tháng. Đặt trước tại mục "Đăng ký mua" trên trang Hỏi đáp & Đăng ký; có thể chọn nhắc lịch thay viên qua Zalo OA.
+- Viên nén trắng, hình trụ rỗng lõi: đường kính ngoài ${TABLET_SPEC.outerDiameterMm} mm, lõi rỗng ${TABLET_SPEC.innerDiameterMm} mm, cao ${TABLET_SPEC.heightMm} mm, khối lượng khoảng ${TABLET_SPEC.weightG} g.
+- Mỗi viên dùng được lên tới ${SITE.flushesPerTablet} lần xả, tan dần đều qua từng lần xả; tự tiêu sinh học, Zero Medical Waste. Không nêu số ngày hay số tháng sử dụng cố định cho một viên: thời gian dùng tùy số lần xả của gia đình.
+- Giá: khoảng ${formatVnd(SITE.pricePerMonth)} mỗi viên (gói theo tháng: 1, 3 hoặc 6 tháng, mỗi tháng 1 viên), tức chỉ khoảng ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả. Đặt trước tại mục "Đăng ký mua" trên trang Hỏi đáp & Đăng ký; có thể chọn nhắc lịch thay viên qua Zalo OA để việc theo dõi không bị gián đoạn.
+- Khẩu hiệu: "Phát hiện sớm, an tâm mỗi ngày". Giải pháp "4 KHÔNG": không lấy máu, không thao tác, không tốn kém, không gián đoạn.
+- Phân tích ảnh: trong khung trò chuyện có nút máy ảnh. Người dùng chụp/chọn ảnh lòng bồn cầu và chạm vào vùng nước; trình duyệt so màu với thang 5 mức ngay trên thiết bị (ảnh không tải lên máy chủ) và hiển thị mức màu tham khảo. KHÔNG suy ra hay ước tính chỉ số đường huyết từ màu nước hay từ ảnh: đường thường chỉ xuất hiện trong nước tiểu khi đường huyết đã tăng vượt ngưỡng lọc của thận, nên màu nước không cho biết con số đường huyết. Khi màu chuyển xanh, khuyên người dùng đo bằng máy đo đường huyết hoặc xét nghiệm tại cơ sở y tế.
 - Cột màu đối chiếu 5 mức trong hộp: Trắng/Trong (bình thường) → Xanh nhạt → Xanh vừa → Xanh dương → Xanh biển đậm.
 - Thành tích: Finalist Track 3 MedTech & Digital Health – Vinmec Innovation Challenge 2026 (VAMIM 2026); Top 100 TECHFEST Việt Nam 2026; Judges' Special Award – Tokyo Global Innovation Challenge (TGIC 2026); Á Quân CYE Junior Vietnam 2026; Top 5 Social Innovation Launch 2026. Đồng hành & ươm tạo: Trung tâm FIIS (ĐH Ngoại thương), Vườn ươm APEC, CTCP Dược phẩm Huy Hoàng.
 

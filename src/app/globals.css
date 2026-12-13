@@ -204,3 +204,8 @@ body {
     animation: none;
   }
 }
+
+/* Khóa cuộn trang phía sau khi mở hộp thoại (ví dụ: đọc màu từ ảnh). */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
