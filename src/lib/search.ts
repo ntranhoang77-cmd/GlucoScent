@@ -224,6 +224,8 @@ export type Hit<T> = {
   score: number;
   /** Tỉ lệ từ lạ (không có trong kho kiến thức) của câu hỏi, 0–1. */
   strange: number;
+  /** Tỉ lệ từ của câu hỏi mà riêng mục này không nhắc tới, 0–1 ("triệu chứng bệnh sởi" so với mục về tiểu đường). */
+  missing: number;
 };
 
 type Weighted = { accented: string | null; w: number };
@@ -271,11 +273,13 @@ export function createSearch<T extends Searchable>(entries: readonly T[]) {
       .map(({ entry, answer, phrases, bag }) => {
         let covered = 0;
         let explained = 0;
+        let missed = 0;
         for (const [key, t] of asked) {
           if (bag.has(key)) covered += t.w;
           else {
             const forms = answer.get(key);
             if (forms && (!t.accented || forms.has(t.accented) || forms.has(null))) explained += FROM_ANSWER * t.w;
+            else if (!key.includes(" ")) missed += t.w;
           }
         }
         let best = 0;
@@ -287,7 +291,7 @@ export function createSearch<T extends Searchable>(entries: readonly T[]) {
           }
           if (shared) best = Math.max(best, Math.sqrt((shared / size) * Math.min(1, shared / (total - explained))));
         }
-        return { entry, score: (0.75 * best + 0.25 * ((covered + explained) / total)) * (1 - 0.4 * strange), strange };
+        return { entry, score: (0.75 * best + 0.25 * ((covered + explained) / total)) * (1 - 0.4 * strange), strange, missing: missed / total };
       })
       .filter((h) => h.score > 0.05)
       .sort((x, y) => y.score - x.score)

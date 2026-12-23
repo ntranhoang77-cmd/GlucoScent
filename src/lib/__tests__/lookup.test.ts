@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const page = (title: string, extract: string, index = 1) => ({ title, index, extract, fullurl: `https://vi.wikipedia.org/wiki/${encodeURIComponent(title)}` });
-const PARIS = page("Paris", "Paris (phiên âm: Pa-ri) là thủ đô và là thành phố lớn nhất của Pháp, nằm bên dòng sông Seine ở miền Bắc nước này.");
-const LYON = page("Lyon", "Lyon là thành phố ở miền đông nam nước Pháp, nằm nơi hai dòng sông gặp nhau và nổi tiếng về ẩm thực.", 2);
+const page = (title: string, extract: string) => ({ title, extract, fullurl: `https://vi.wikipedia.org/wiki/${encodeURIComponent(title)}` });
 const JAPAN = page(
   "Nhật Bản",
   "Nhật Bản (日本) là một đảo quốc ở vùng Đông Á. Quốc gia này nằm bên rìa phía đông của Biển Nhật Bản. Dân số Nhật Bản khoảng 123 triệu người, đứng thứ 12 thế giới. Câu này bị cắt dở...",
@@ -21,6 +19,7 @@ function serve(...replies: Array<() => Response>) {
   });
 }
 const pages = (...list: unknown[]) => () => Response.json({ query: { pages: list } });
+const titles = (...list: string[]) => () => Response.json({ query: { search: list.map((title) => ({ title })) } });
 const load = () => import("@/lib/lookup");
 
 beforeEach(() => {
@@ -76,10 +75,10 @@ describe("tra cứu câu hỏi chung", () => {
 
     vi.resetModules();
     urls.length = 0;
-    serve(pages(missing("Einstein")), pages(page("Danh sách phát minh của Einstein", EINSTEIN.extract), { ...LYON, index: 2 }, { ...EINSTEIN, index: 3 }));
+    serve(pages(missing("Einstein")), titles("Danh sách phát minh của Einstein", "Lyon", "Bảo tàng Albert Einstein", "Albert Einstein"), pages(EINSTEIN));
     ({ lookUpTopic } = await load());
     expect((await lookUpTopic("Einstein là ai?"))?.source.label).toBe("Wikipedia – Albert Einstein");
-    expect(urls[1].searchParams.get("gsrsearch")).toBe("Einstein");
+    expect(urls[1].searchParams.get("srsearch")).toBe("Einstein");
   });
 
   it("chi tiết không có trong phần giới thiệu thì nói rõ", async () => {
@@ -97,15 +96,23 @@ describe("tra cứu câu hỏi chung", () => {
   });
 
   it("không có bài đúng tên thì không trả lời", async () => {
-    serve(pages(missing("Xe đạp")), pages(LYON, PARIS));
+    serve(pages(missing("Xe đạp")), titles("Lyon", "Paris"));
     const { lookUpTopic } = await load();
     expect(await lookUpTopic("Ai phát minh ra xe đạp?")).toBeNull();
   });
 
-  it("dịch vụ lỗi: bỏ qua và nghỉ một lúc", async () => {
-    serve(() => new Response("", { status: 503 }), pages(JAPAN));
-    const { lookUpTopic } = await load();
+  it("lỗi lẻ tẻ thì bỏ qua, bị từ chối hoặc lỗi liên tiếp thì nghỉ một lúc", async () => {
+    const fail = (status: number) => () => new Response("", { status });
+    serve(fail(503), pages(JAPAN));
+    let { lookUpTopic } = await load();
     const at = Date.now();
+    expect(await lookUpTopic("Dân số Nhật Bản?", undefined, at)).toBeNull();
+    expect((await lookUpTopic("Dân số Nhật Bản?", undefined, at + 1000))?.text).toContain("123 triệu");
+
+    vi.resetModules();
+    urls.length = 0;
+    serve(fail(429), pages(JAPAN));
+    ({ lookUpTopic } = await load());
     expect(await lookUpTopic("Dân số Nhật Bản?", undefined, at)).toBeNull();
     expect(await lookUpTopic("Dân số Nhật Bản?", undefined, at + 1000)).toBeNull();
     expect(urls).toHaveLength(1);

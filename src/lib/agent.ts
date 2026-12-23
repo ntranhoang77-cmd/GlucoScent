@@ -302,9 +302,12 @@ const GUESS = 0.24;
 /** Vế câu là một câu hỏi thật sự, không phải phần kể thêm. */
 const ASKING = / (gi|nao|sao|khong|may|bao nhieu|dau|chua|bao lau|cach|gia|duoc|khi nao|the nao|tai sao) /;
 
-type Match = { entry: KnowledgeEntry; score: number; strange: number };
+type Match = { entry: KnowledgeEntry; score: number; strange: number; missing: number };
 
 const DISEASE = / (tieu duong|dai thao duong|duong huyet|dai duong|benh nay|(?:type|tuyp|tip|loai) [12]) /;
+
+/** Câu hỏi có nhắc tới bệnh tiểu đường ("đại dương" bỏ dấu cũng thành "dai duong" nên phải loại ra). */
+const aboutDisease = (question: string, q: string) => DISEASE.test(q) && !/đại dương/iu.test(question.normalize("NFC"));
 
 const PRODUCT = / (glucoscent|san pham|vien|vien nen|bon cau|toilet|ket nuoc|nuoc xanh|mau nuoc|shop|don hang|giao hang|ship|dat mua|dat hang|lan xa) /;
 /** "Mẹ bầu có dùng được không?": dùng gì không nói rõ thì hiểu là dùng GlucoScent. */
@@ -313,7 +316,7 @@ const USE_IT = / (dung|xai|su dung) (duoc |on )?(khong|chua) /;
 /** Kết quả tìm kiếm; `usable` = đủ rõ để trả lời thẳng (mục về bệnh thì câu hỏi phải nhắc tới bệnh). */
 function search(question: string): Array<Match & { usable: boolean; onTopic: boolean }> {
   const q = ` ${normalizeVi(expandShorthand(question))} `;
-  const disease = DISEASE.test(q);
+  const disease = aboutDisease(question, q);
   const product = PRODUCT.test(q) || (!disease && USE_IT.test(q));
   const prior = (e: KnowledgeEntry) => (product === disease ? 1 : product === !e.topic ? 1.04 : 0.86);
   return findEntries(question, 8)
@@ -327,7 +330,7 @@ function search(question: string): Array<Match & { usable: boolean; onTopic: boo
 
 function isClear(hits: Match[], top: Match & { onTopic?: boolean }) {
   // Câu không nhắc gì tới bệnh hay sản phẩm thì phải khớp rõ hơn hẳn ("cách nấu phở bò" không phải câu hỏi về ăn kiêng).
-  if (!top.onTopic) return top.score * (1 - top.strange) >= SURE;
+  if (!top.onTopic) return top.score * (1 - top.strange) >= SURE && top.missing <= 0.3;
   const second = hits.find((h) => h.entry.id !== top.entry.id)?.score ?? 0;
   return top.score >= SURE || (top.score >= LIKELY && top.strange <= 0.4 && top.score - second >= 0.03);
 }
@@ -470,7 +473,7 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
       use(answerWith(found.map((h) => h.entry)));
     } else {
       // Về tiểu đường hay sản phẩm mà không chắc thì hỏi lại, không lấy thông tin ngoài.
-      lookup = !DISEASE.test(q) && !PRODUCT.test(q);
+      lookup = !aboutDisease(question, q) && !PRODUCT.test(q);
       use(unsure(q, close));
     }
   }

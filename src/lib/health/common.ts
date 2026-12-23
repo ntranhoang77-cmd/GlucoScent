@@ -39,7 +39,7 @@ export const COMMON: HealthEntry[] = [
       "Tiểu buốt, tiểu rắt, buồn tiểu gấp mà mỗi lần ra ít, nước tiểu đục, đau bụng dưới thường gợi ý **nhiễm trùng đường tiểu**.\n- Nên đi khám và xét nghiệm nước tiểu, vì bệnh này thường cần thuốc theo đơn.\n- Uống đủ nước, không nhịn tiểu.\n- **Khám ngay** nếu có sốt, ớn lạnh, đau lưng hoặc hông, nôn, tiểu ra máu, hoặc bạn đang mang thai.\nNgười tiểu đường dễ bị hơn, nhất là khi đường huyết cao kéo dài.",
     ask: ["đi tiểu bị buốt và rát", "tiểu rát", "tiểu buốt là bị gì", "tiểu rắt tiểu buốt phải làm sao", "nhiễm trùng đường tiểu", "nhiễm trùng tiểu", "viêm đường tiết niệu", "viêm bàng quang", "đi tiểu bị đau rát", "tiểu ra máu là bệnh gì", "nước tiểu đục là bị gì", "tiểu lắt nhắt"],
     sources: ["uti"],
-    anchor: ["tieu buot", "tieu rat", "dai buot", "dai rat", "duong tieu", "tiet nieu", "bang quang", "ra mau", "nuoc tieu duc", "tieu duc", "tieu lat nhat", "dau rat", "tieu dau"],
+    anchor: ["buot", "tieu buot", "tieu rat", "dai buot", "dai rat", "duong tieu", "tiet nieu", "bang quang", "ra mau", "nuoc tieu duc", "tieu duc", "tieu lat nhat", "dau rat", "tieu dau"],
     next: ["urine-color", "night-urine", "kidney-stones"],
     doctor: true,
   },

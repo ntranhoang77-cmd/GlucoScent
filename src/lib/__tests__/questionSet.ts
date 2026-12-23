@@ -230,4 +230,9 @@ export const OUTSIDE: string[] = [
   "viết giúp mình một bài thơ",
   "tuyển Việt Nam đá mấy giờ",
   "cách sửa điện thoại bị treo",
+  "triệu chứng của bệnh sởi là gì",
+  "nguyên nhân gây bệnh lao",
+  "bệnh vảy nến có lây không",
+  "đại dương lớn nhất thế giới",
+  "nhật bản có bao nhiêu dân",
 ];

@@ -10,15 +10,18 @@ import { expandShorthand, normalizeVi, toWords, type Word } from "./text";
  * rồi tìm câu nói về chi tiết. Không có bài đúng tên → không trả lời, thay vì đoán.
  */
 const API = "https://vi.wikipedia.org/w/api.php";
-const TIMEOUT_MS = 3000;
+const TIMEOUT_MS = 6000;
 const CACHE_MS = 24 * 60 * 60 * 1000;
 const MAX_CACHED = 300;
 const PAUSE_MS = 2 * 60 * 1000;
+/** Lỗi lẻ tẻ thì bỏ qua; lỗi liên tiếp chừng này lần mới tạm nghỉ. */
+const MAX_FAILURES = 3;
 
 export type Lookup = { text: string; source: Source };
 
 const cache = new Map<string, { at: number; page: Page | null }>();
 let pausedUntil = 0;
+let failures = 0;
 
 /** Chủ đề không tra tự động: thuốc và điều trị (cần bác sĩ), nội dung nhạy cảm, người và việc đang thay đổi. */
 const SKIP =
@@ -32,18 +35,18 @@ const FILLER = word(
 );
 
 /** Chi tiết được hỏi → câu nào trong bài nói về chi tiết đó. */
-const DETAILS: ReadonlyArray<{ ask: RegExp; said: RegExp; dates?: boolean }> = [
-  { ask: word("dân số(?: của)?|có bao nhiêu (?:dân|người)|bao nhiêu dân"), said: /dân số|(?:triệu|tỷ|nghìn) (?:người|dân)|cư dân/iu },
-  { ask: word("diện tích(?: của)?|rộng bao nhiêu"), said: /diện tích|km²|km2|kilômét vuông|km vuông/iu },
-  { ask: word("sinh (?:vào )?(?:năm|ngày) (?:nào|bao nhiêu|mấy)|(?:năm|ngày) sinh(?: của)?|mất (?:vào )?(?:năm|ngày) nào|chết (?:vào )?năm nào|bao nhiêu tuổi|sinh ở đâu|quê (?:quán )?(?:ở )?(?:đâu|của)"), said: /\d{3,4}|sinh|quê/iu, dates: true },
-  { ask: word("thủ đô(?: của)?"), said: /thủ đô/iu },
-  { ask: word("nguồn gốc(?: của)?|xuất xứ(?: của)?|(?:có nguồn gốc |bắt nguồn |xuất xứ )?từ đâu"), said: /nguồn gốc|xuất xứ|bắt nguồn|đầu tiên/iu },
-  { ask: word("(?:được )?(?:thành lập|xây dựng|xây|diễn ra|ra đời|bắt đầu|kết thúc|phát hành|sáng lập|khánh thành)(?: vào)?(?: (?:năm|ngày|lúc|khi) nào| bao giờ)?"), said: /\d{3,4}/u, dates: true },
-  { ask: word("(?:cao|dài|sâu|nặng) (?:bao nhiêu|mấy)(?: mét| km| kg)?|chiều (?:cao|dài)(?: của)?"), said: /\d[\d.,]*\s*(?:m|mét|km|ki-?lô-?mét|kilômét|kg|tấn)(?![\p{L}])/iu },
-  { ask: word("tác giả(?: của)?|(?:do )?ai (?:là người )?(?:viết|sáng tác|vẽ|thành lập|sáng lập|phát minh)(?: ra)?"), said: /tác giả|sáng tác|sáng lập|thành lập|phát minh|của (?:nhà văn|nhạc sĩ|nhà thơ|họa sĩ)|viết/iu },
-  { ask: word("(?:triệu chứng|dấu hiệu|biểu hiện)(?: của)?"), said: /triệu chứng|dấu hiệu|biểu hiện/iu },
-  { ask: word("nguyên nhân(?: gây(?: ra)?| của)?"), said: /nguyên nhân|do |gây/iu },
-  { ask: word("(?:nằm |thuộc |sống )?(?:ở )(?:đâu|nước nào|tỉnh nào|châu lục nào|châu nào)|thuộc (?:nước|tỉnh|châu lục|châu|họ|loài) nào"), said: /nằm|thuộc|tọa lạc|phân bố|ở /iu },
+const DETAILS: ReadonlyArray<{ ask: RegExp; said: readonly RegExp[]; dates?: boolean }> = [
+  { ask: word("dân số(?: của)?|có bao nhiêu (?:dân|người)|bao nhiêu dân"), said: [/dân số[^.]*?\d[\d.,]*\s*(?:triệu|tỷ|nghìn|người)|\d[\d.,]*\s*(?:(?:triệu|tỷ|nghìn)\s*)?(?:người|dân)(?![\p{L}])/iu, /dân số|cư dân/iu] },
+  { ask: word("diện tích(?: của)?|rộng bao nhiêu"), said: [/\d[\d.,]*\s*(?:km²|km2|ki-?lô-?mét vuông|km vuông)/iu, /diện tích/iu] },
+  { ask: word("sinh (?:vào )?(?:năm|ngày) (?:nào|bao nhiêu|mấy)|(?:năm|ngày) sinh(?: của)?|mất (?:vào )?(?:năm|ngày) nào|chết (?:vào )?năm nào|bao nhiêu tuổi|sinh ở đâu|quê (?:quán )?(?:ở )?(?:đâu|của)"), said: [/\d{4}/u, /sinh|quê/iu], dates: true },
+  { ask: word("thủ đô(?: của)?"), said: [/thủ đô/iu] },
+  { ask: word("nguồn gốc(?: của)?|xuất xứ(?: của)?|(?:có nguồn gốc |bắt nguồn |xuất xứ )?từ đâu"), said: [/nguồn gốc|xuất xứ|bắt nguồn/iu, /đầu tiên|từ /iu] },
+  { ask: word("(?:được )?(?:thành lập|xây dựng|xây|diễn ra|ra đời|bắt đầu|kết thúc|phát hành|sáng lập|khánh thành)(?: vào)?(?: (?:năm|ngày|lúc|khi) nào| bao giờ)?"), said: [/(?:thành lập|xây|diễn ra|ra đời|bắt đầu|phát hành|khánh thành|sáng lập)[^.]*\d{3,4}/iu, /\d{3,4}/u], dates: true },
+  { ask: word("(?:cao|dài|sâu|nặng) (?:bao nhiêu|mấy)(?: mét| km| kg)?|chiều (?:cao|dài)(?: của)?"), said: [/(?:cao|dài|sâu|nặng)[^.]*?\d[\d.,]*\s*(?:m|mét|km|ki-?lô-?mét|kg|tấn)(?![\p{L}])/iu, /\d[\d.,]*\s*(?:m|mét|km|ki-?lô-?mét|kg|tấn)(?![\p{L}²2])/iu] },
+  { ask: word("tác giả(?: của)?|(?:do )?ai (?:là người )?(?:viết|sáng tác|vẽ|thành lập|sáng lập|phát minh)(?: ra)?"), said: [/tác giả|sáng tác|sáng lập|thành lập|phát minh|chế tạo|của (?:nhà văn|nhạc sĩ|nhà thơ|họa sĩ)/iu, /viết|của /iu] },
+  { ask: word("(?:triệu chứng|dấu hiệu|biểu hiện)(?: của)?"), said: [/triệu chứng|dấu hiệu|biểu hiện/iu] },
+  { ask: word("nguyên nhân(?: gây(?: ra)?| của)?"), said: [/nguyên nhân/iu, /do |gây/iu] },
+  { ask: word("(?:nằm |thuộc |sống )?(?:ở )(?:đâu|nước nào|tỉnh nào|châu lục nào|châu nào)|thuộc (?:nước|tỉnh|châu lục|châu|họ|loài) nào"), said: [/(?:^| )(?:nằm|thuộc|tọa lạc|phân bố|ở|tại) /iu] },
 ];
 
 const clean = (text: string) =>
@@ -67,24 +70,22 @@ export function canLookUp(question: string) {
   return question.length <= 140 && !SKIP.test(plain) && !PERSONAL.test(plain) && !PERSONAL.test(question) && topicOf(question).thing.length >= 2;
 }
 
-type Page = { title: string; index?: number; missing?: boolean; extract?: string; fullurl?: string; pageprops?: { disambiguation?: string } };
-type Reply = { query?: { pages?: Page[]; normalized?: Array<{ from: string; to: string }>; redirects?: Array<{ from: string; to: string }> } };
+type Page = { title: string; missing?: boolean; extract?: string; fullurl?: string; pageprops?: { disambiguation?: string } };
+type Reply = { query?: { pages?: Page[]; search?: Array<{ title: string }>; normalized?: Array<{ from: string; to: string }>; redirects?: Array<{ from: string; to: string }> } };
 
-const usable = (p: Page) =>
-  !p.missing && Boolean(p.extract && p.extract.length > 60) && Boolean(p.fullurl?.startsWith("https://vi.wikipedia.org/")) && p.pageprops?.disambiguation === undefined && !/^(danh sách|bản mẫu)/iu.test(p.title);
+const usable = (p: Page) => !p.missing && (p.extract?.length ?? 0) > 60 && Boolean(p.fullurl?.startsWith("https://vi.wikipedia.org/")) && p.pageprops?.disambiguation === undefined;
 
 const alike = (a: Word, b: Word) => a.base === b.base && (!a.accented || !b.accented || a.accented === b.accented);
-const titleWords = (title: string) => toWords(title.replace(/\s*\([^)]*\)/g, ""));
 
-/** Bài trong kết quả tìm kiếm có tên chứa đủ các từ được hỏi; ít từ thừa nhất thì đúng nhất. */
-function closest(thing: string, pages: Page[]): Page | undefined {
+/** Tên bài chứa đủ các từ được hỏi; ít từ thừa nhất thì đúng nhất (kết quả tìm kiếm đã xếp theo độ liên quan). */
+function closest(thing: string, titles: string[]): string | undefined {
   const asked = keywords(thing);
   if (!asked.length) return undefined;
-  return pages
-    .filter(usable)
-    .map((page) => ({ page, words: titleWords(page.title) }))
+  return titles
+    .filter((title) => !/^(danh sách|bản mẫu)/iu.test(title))
+    .map((title) => ({ title, words: toWords(title.replace(/\s*\([^)]*\)/g, "")) }))
     .filter(({ words }) => asked.every((w) => words.some((t) => alike(w, t))) && words.length <= toWords(thing).length + 2)
-    .sort((a, b) => a.words.length - b.words.length || (a.page.index ?? 99) - (b.page.index ?? 99))[0]?.page;
+    .sort((a, b) => a.words.length - b.words.length)[0]?.title;
 }
 
 /** Bỏ chú thích trong ngoặc (trừ khi hỏi ngày tháng), tách thành từng câu; bỏ câu cuối bị cắt dở. */
@@ -110,7 +111,7 @@ function passage(sentences: string[], from: number, max = 420) {
 function present(question: string, page: Page): Lookup {
   const { detail } = topicOf(question);
   const sentences = sentencesOf(page.extract ?? "", Boolean(detail?.dates));
-  const at = detail ? sentences.findIndex((s) => detail.said.test(s)) : 0;
+  const at = detail ? (detail.said.map((re) => sentences.findIndex((s) => re.test(s))).find((i) => i >= 0) ?? -1) : 0;
   const text = passage(sentences, Math.max(0, at));
   const notes = [
     ...(at < 0 ? ["Phần giới thiệu chưa nêu đúng chi tiết bạn hỏi, bạn xem bài đầy đủ ở liên kết bên dưới nhé."] : []),
@@ -124,28 +125,20 @@ function present(question: string, page: Page): Lookup {
 const capitalize = (text: string) => text.replace(/(^|\s)(\p{L})/gu, (_, space: string, letter: string) => space + letter.toUpperCase());
 
 async function ask(params: Record<string, string>, signal: AbortSignal): Promise<Reply> {
-  const query = new URLSearchParams({
-    action: "query",
-    format: "json",
-    formatversion: "2",
-    prop: "extracts|info|pageprops",
-    exintro: "1",
-    explaintext: "1",
-    exchars: "1200",
-    inprop: "url",
-    ppprop: "disambiguation",
-    redirects: "1",
-    ...params,
+  const res = await fetch(`${API}?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", ...params })}`, {
+    headers: { "User-Agent": "web-assistant/1.0", Accept: "application/json" },
+    signal,
   });
-  const res = await fetch(`${API}?${query}`, { headers: { "User-Agent": "web-assistant/1.0", Accept: "application/json" }, signal });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as Reply;
 }
 
 /** Bài có đúng tên được hỏi (kể cả tên chuyển hướng: "Einstein" → "Albert Einstein"). */
-async function byTitle(thing: string, signal: AbortSignal): Promise<Page | undefined> {
-  const names = [...new Set([thing, capitalize(thing), thing.replace(/^(?:bệnh|con|cây|quả|trái|nước|thành phố|tỉnh) /iu, "")])];
-  const { query } = await ask({ titles: names.join("|"), exlimit: String(names.length) }, signal);
+async function byTitle(names: string[], signal: AbortSignal): Promise<Page | undefined> {
+  const { query } = await ask(
+    { titles: names.join("|"), redirects: "1", prop: "extracts|info|pageprops", exintro: "1", explaintext: "1", exlimit: String(names.length), inprop: "url", ppprop: "disambiguation" },
+    signal,
+  );
   const moves = [...(query?.normalized ?? []), ...(query?.redirects ?? [])];
   for (const name of names) {
     let title = name;
@@ -156,8 +149,14 @@ async function byTitle(thing: string, signal: AbortSignal): Promise<Page | undef
   return undefined;
 }
 
-const byWords = async (thing: string, signal: AbortSignal) =>
-  closest(thing, (await ask({ generator: "search", gsrsearch: thing, gsrlimit: "10", gsrnamespace: "0", exlimit: "10" }, signal)).query?.pages ?? []);
+async function findPage(thing: string, signal: AbortSignal): Promise<Page | undefined> {
+  const names = [...new Set([thing, capitalize(thing), thing.replace(/^(?:bệnh|con|cây|quả|trái|nước|thành phố|tỉnh|ca sĩ|nhạc sĩ|nhà văn|nhà thơ|cầu thủ) /iu, "")])];
+  const page = await byTitle(names, signal);
+  if (page) return page;
+  const { query } = await ask({ list: "search", srsearch: thing, srlimit: "10", srnamespace: "0", srprop: "" }, signal);
+  const title = closest(thing, query?.search?.map((r) => r.title) ?? []);
+  return title ? byTitle([title], signal) : undefined;
+}
 
 export async function lookUpTopic(question: string, signal?: AbortSignal, now = Date.now()): Promise<Lookup | null> {
   if (now < pausedUntil || !canLookUp(question)) return null;
@@ -169,14 +168,20 @@ export async function lookUpTopic(question: string, signal?: AbortSignal, now = 
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const both = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
-    const page = (await byTitle(thing, both)) ?? (await byWords(thing, both)) ?? null;
+    const page = (await findPage(thing, both)) ?? null;
+    failures = 0;
     if (cache.size >= MAX_CACHED) cache.delete(cache.keys().next().value as string);
     cache.set(key, { at: now, page });
     return page && present(question, page);
   } catch (error) {
     if (!signal?.aborted) {
-      pausedUntil = now + PAUSE_MS;
-      console.warn(`[chat] Chưa tra cứu được (${error instanceof Error ? error.message : "lỗi"}).`);
+      const reason = error instanceof Error ? error.message : "lỗi";
+      failures++;
+      if (failures >= MAX_FAILURES || /HTTP (403|429)/.test(reason)) {
+        failures = 0;
+        pausedUntil = now + PAUSE_MS;
+      }
+      console.warn(`[chat] Chưa tra cứu được (${reason}).`);
     }
     return null;
   }

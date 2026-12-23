@@ -16,7 +16,7 @@ const CASES: Array<[string, RegExp]> = [
   ["Tháp Eiffel cao bao nhiêu mét?", /\d{3}/],
   ["Sông Hương dài bao nhiêu", /km/],
   ["Vitamin D là gì?", /vitamin/i],
-  ["triệu chứng của bệnh sởi là gì", /sốt|ban/i],
+  ["triệu chứng của bệnh sởi là gì", /Sởi[^]*(?:sốt|ban)/i],
   ["Ai viết Số đỏ?", /Vũ Trọng Phụng/],
   ["Đại học Ngoại thương thành lập năm nào?", /19\d\d/],
   ["Hồ Chí Minh sinh năm nào?", /1890/],
@@ -35,7 +35,7 @@ describe.skipIf(!process.env.LIVE_LOOKUP)("chạy thử với dịch vụ thật
     let wrong = 0;
     for (const [question, expected] of CASES) {
       const { lookup, events } = planAnswer([{ role: "user", content: question }]);
-      const found = lookup ? await lookUpTopic(question, undefined, Date.now() + right * 1000) : null;
+      const found = lookup ? await lookUpTopic(question) : null;
       const text = found?.text ?? (lookup ? "" : events.map((e) => (e.type === "text" ? e.text : "")).join(""));
       const ok = expected.test(text);
       if (ok) right++;
