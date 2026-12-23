@@ -7,6 +7,7 @@ import { explainNumbers } from "./health/numbers";
 import { KNOWLEDGE, entryById, findEntries, questionsOf, type KnowledgeEntry } from "./knowledge";
 import { EMERGENCY_TEXT, SITUATIONS, adviceText, isSituation, situationText, type SituationId } from "./medical";
 import { bareIntent } from "./intent";
+import { urgentReply } from "./urgent";
 import { cleanPrefill, type OrderPrefill } from "./orderPrefill";
 import { PLAN_MONTHS, PROVINCES, isPlanMonths } from "./registerSchema";
 import { PRICE_PER_FLUSH, SITE, formatVnd } from "./site";
@@ -233,7 +234,8 @@ const SITUATION_WORDS: Array<[SituationId, readonly string[]]> = [
 function parseSituations(q: string): SituationId[] {
   // "Tôi có bị tiểu đường không?" là câu hỏi, chưa phải là đã có bệnh.
   const asking = / co (bi|mac|phai|benh)?( \w+){0,3} (khong|chua) /.test(q);
-  return SITUATION_WORDS.filter(([id, words]) => has(q, words) && !(id === "diabetes" && asking)).map(([id]) => id);
+  const weeks = / thai (?:duoc |ky )?\d{1,2} (?:tuan|thang) /.test(q);
+  return SITUATION_WORDS.filter(([id, words]) => (has(q, words) && !(id === "diabetes" && asking)) || (id === "pregnant" && weeks)).map(([id]) => id);
 }
 
 /** Mức màu người dùng nêu ("mức 2", "2/4" hoặc tên màu); không rõ → null. */
@@ -551,6 +553,15 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
 
   const { found, close } = matchEntries(question, previous);
   if (has(q, STROKE_OR_HEART)) return only(HEART_TEXT, { type: "suggest", questions: questionsOf(["heart", "blood-pressure"]) });
+  const urgent = urgentReply(q, question);
+  if (urgent) {
+    return only(
+      urgent.text,
+      { type: "actions", actions: [ACTION.doctor] },
+      ...(urgent.sources.length ? [{ type: "sources" as const, sources: urgent.sources }] : []),
+      { type: "suggest", questions: questionsOf(urgent.next) },
+    );
+  }
   if (has(q, EMERGENCY)) {
     const related = found[0]?.entry.sources && found[0].entry.id !== "when-doctor" ? `\n\n${found[0].entry.answer}` : "";
     return only(EMERGENCY_TEXT + related, { type: "actions", actions: [ACTION.doctor] }, ...(related ? [{ type: "sources" as const, sources: found[0].entry.sources ?? [] }] : []));

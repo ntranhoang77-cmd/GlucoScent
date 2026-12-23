@@ -213,7 +213,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "safety",
     question: "Cần lưu ý gì về an toàn khi bảo quản?",
     answer:
-      "Bảo quản viên nén nơi khô ráo, thoáng mát và để xa tầm tay trẻ em. Nên đậy nắp két nước sau khi thả viên. Thông tin thành phần được ghi đầy đủ trên bao bì sản phẩm.",
+      "Viên nén chỉ để trong két nước, **không được ăn hay uống**.\n- Để nơi khô ráo, thoáng mát, xa tầm tay trẻ em và vật nuôi; thả xong thì đậy nắp két nước.\n- Chạm tay vào viên thì rửa lại bằng xà phòng. Da dễ kích ứng nên đeo găng.\n- Lỡ nuốt viên hoặc dính vào mắt: hỏi mình ngay để biết cách sơ cứu, và mang vỏ hộp theo khi đi khám.\nThông tin thành phần được ghi đầy đủ trên bao bì sản phẩm.",
     ask: ["viên nén có độc không", "có an toàn cho trẻ em không", "bảo quản viên nén thế nào", "chó mèo uống nước bồn cầu có sao không", "có hại cho da không", "để viên nén ở đâu", "trẻ nuốt phải viên nén thì sao", "viên nén có mùi không"],
     next: ["ingredients", "environment", "how-to"],
     actions: [ACTION.precautions],

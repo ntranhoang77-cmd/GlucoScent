@@ -30,6 +30,16 @@ export const LIVING: HealthEntry[] = [
     next: ["carbs", "rice", "fruit"],
   },
   {
+    id: "other-medicines",
+    question: "Thuốc cảm, thuốc khác có làm đường huyết thay đổi không?",
+    answer:
+      "Có thể, nên luôn nói với bác sĩ, dược sĩ là bạn có tiểu đường.\n- **Thuốc cảm:** loại có chất thông mũi (pseudoephedrine) có thể làm tăng đường huyết và huyết áp; siro ho thường có đường, hãy hỏi loại không đường.\n- **Thuốc có corticoid** (kể cả thuốc \"gia truyền\" bị trộn thêm) hay làm đường huyết tăng cao.\n- Đang dùng thuốc mới thì đo đường huyết thường xuyên hơn.\nĐừng tự ngưng thuốc bác sĩ đã kê; thấy đường huyết đổi nhiều thì gọi hỏi ngay.",
+    ask: ["uống thuốc cảm có ảnh hưởng đường huyết không", "thuốc nào làm tăng đường huyết", "tiểu đường uống thuốc cảm được không", "tiểu đường uống siro ho được không", "corticoid có làm tăng đường huyết không", "tiểu đường uống kháng sinh được không"],
+    sources: ["coldMedicine"],
+    next: ["sick-day", "medicine-safety", "meter"],
+    doctor: true,
+  },
+  {
     id: "vegetarian",
     question: "Người tiểu đường ăn chay được không?",
     answer:
