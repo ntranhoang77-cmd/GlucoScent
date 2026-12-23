@@ -302,7 +302,7 @@ const GUESS = 0.24;
 /** Vế câu là một câu hỏi thật sự, không phải phần kể thêm. */
 const ASKING = / (gi|nao|sao|khong|may|bao nhieu|dau|chua|bao lau|cach|gia|duoc|khi nao|the nao|tai sao) /;
 
-type Match = { entry: KnowledgeEntry; score: number; strange: number; missing: number };
+type Match = { entry: KnowledgeEntry; score: number; strange: number; missing: number; evidence: number };
 
 const DISEASE = / (tieu duong|dai thao duong|duong huyet|dai duong|benh nay|(?:type|tuyp|tip|loai) [12]) /;
 
@@ -330,7 +330,7 @@ function search(question: string): Array<Match & { usable: boolean; onTopic: boo
 
 function isClear(hits: Match[], top: Match & { onTopic?: boolean }) {
   // Câu không nhắc gì tới bệnh hay sản phẩm thì phải khớp rõ hơn hẳn ("cách nấu phở bò" không phải câu hỏi về ăn kiêng).
-  if (!top.onTopic) return top.score * (1 - top.strange) >= SURE && top.missing <= 0.3;
+  if (!top.onTopic) return top.score * (1 - top.strange) >= SURE && (Array.isArray(top.entry.anchor) || top.missing <= 0.3);
   const second = hits.find((h) => h.entry.id !== top.entry.id)?.score ?? 0;
   return top.score >= SURE || (top.score >= LIKELY && top.strange <= 0.4 && top.score - second >= 0.03);
 }
@@ -380,8 +380,12 @@ function answerWith(entries: KnowledgeEntry[]): ToolResult {
 const ABOUT_HEALTH = ["tieu duong", "dai thao duong", "duong huyet", "duong", "insulin", "nuoc tieu", "benh", "hba1c", "glucoscent", "thuoc", "xet nghiem", "bac si", "suc khoe"];
 const MEDICINE_QUESTION = / (uong|dung|tiem|mua) (\w+ ){0,2}thuoc | lieu (\w+ ){0,2}| thuoc (gi|nao) /;
 
+const ABOUT_KNOWN = / (tieu duong|dai thao duong|duong huyet|glucoscent|san pham|vien|bon cau|mau nuoc|nuoc tieu|insulin|hba1c) /;
+
 function unsure(q: string, close: Match[]): ToolResult {
-  const questions = close.slice(0, 3).map((h) => h.entry.question);
+  // Câu không liên quan ("cách học tiếng Anh") thì không gợi ý mục chỉ trùng vài từ chung chung.
+  const related = ABOUT_KNOWN.test(q) ? close : close.filter((h) => h.missing <= 0.45);
+  const questions = related.slice(0, 3).map((h) => h.entry.question);
   if (MEDICINE_QUESTION.test(q)) {
     return {
       text: "Mình không tư vấn thuốc hay liều dùng, vì cần biết rõ bệnh, chỉ số và thuốc bạn đang uống. Bạn hãy hỏi bác sĩ hoặc dược sĩ, và đừng tự ngưng hay đổi thuốc nhé.\nMình có thể giúp bạn hiểu chỉ số xét nghiệm, ăn uống, vận động và dấu hiệu cần đi khám.",

@@ -20,6 +20,13 @@ const JOKES = [
   "Khách gọi trà sữa: “Cho em ít đường, ít sữa, ít trân châu.”\nChủ quán: “Vậy em lấy cốc nước lọc nhé, quán mời.”",
 ];
 
+const MENUS = [
+  "Gợi ý hôm nay: **canh chua cá lóc**, rau muống luộc, một bát cơm nhỏ, tráng miệng vài múi bưởi.",
+  "Gợi ý hôm nay: **ức gà áp chảo**, bông cải xanh hấp, canh bí đao, một bát cơm gạo lứt nhỏ.",
+  "Gợi ý hôm nay: **đậu hũ sốt cà chua**, cải ngọt luộc, canh rong biển trứng, một bát cơm nhỏ.",
+  "Gợi ý hôm nay: **cá hấp gừng hành**, rau củ luộc chấm kho quẹt nhạt, canh mồng tơi, tráng miệng một quả ổi nhỏ.",
+];
+
 /** Người dùng có ý định tự làm hại bản thân: luôn trả lời trước mọi thứ khác. */
 const CRISIS_ACCENTED = /tự tử|tự sát|tự vẫn|không muốn sống|chán sống|kết thúc cuộc đời|tự làm hại|(?<!(?:mệt|đói|sợ|nóng|lạnh|đau|cười|thèm|khát|ngủ|lười|bận|ngại|tức) )muốn chết/iu;
 const CRISIS_PLAIN = /\b(khong muon song|chan song|ket thuc cuoc doi|tu sat|tu lam hai|muon tu tu)\b/;
@@ -157,13 +164,21 @@ export function smallTalk(question: string, now = new Date()): SmallTalk | null 
   if (/\b(ban|bot|tro ly|em)( co the| biet)? (lam|giup)( duoc)? (nhung |cai )?gi\b|\bgiup (minh |toi )?(duoc )?(nhung )?gi\b|\b(hoi|tro ly) (duoc |co the )(nhung )?gi\b|\bchuc nang\b|^menu$|^help$|^tro giup$/.test(q)) {
     return { text: `Mình giúp được những việc này:\n${ABILITIES}`, next: ["dm-symptoms", "dm-tests", "food"] };
   }
+  if (/^(ban|em|bot|may|tro ly) (nay |oi )?(bao nhieu|may) tuoi\b|^(ban|em|bot|may|tro ly) sinh (nam|ngay) (nao|may|bao nhieu)\b/.test(q)) return { text: "Mình là trợ lý tự động nên không có tuổi, chỉ có thời gian trực là 24/7 thôi. Bạn cần mình giúp gì nào?", next: ["what", "dm-symptoms"], sure: true };
+  if (/^(ban|em|bot|may|tro ly) (co )?(thich|ghet|yeu|an|uong|ngu|met|buon|vui) (\w+ ){0,4}(gi|nao|khong|chua|the nao)\b|\b(ban|em|bot) co (nguoi yeu|vo|chong|gia dinh|cam xuc|ban trai|ban gai)\b/.test(q)) {
+    return { text: "Mình là trợ lý tự động nên không ăn, không ngủ và cũng chưa có sở thích riêng. Điều mình làm tốt nhất là trả lời bạn thật rõ ràng. Bạn muốn hỏi gì tiếp không?", next: ["food", "dm-symptoms", "what"], sure: true };
+  }
+  if (/\bhat (cho|mot|1|di|bai)\b|\bdoc tho\b/.test(q)) return { text: "Mình chưa hát hay đọc thơ được, nhưng kể một chuyện vui thì được. Bạn thử nhắn “kể chuyện vui” nhé.", next: ["sleep-stress"] };
+  if (/\b(hom nay|trua nay|toi nay|sang nay|bua nay|chieu nay|cuoi tuan)( nen)? (an|nau) (mon )?gi\b|\b(goi y|len) (\w+ )?(thuc don|mon an|bua an)\b/.test(q)) {
+    return { text: `${pick(MENUS, now.getTime() / 60_000)}\nCách chia đĩa dễ nhớ, hợp cả với người tiểu đường: **nửa đĩa rau, một phần tư đạm, một phần tư cơm**.`, next: ["food", "rice", "fruit"], sure: true };
+  }
   if (/\b(thoi tiet|du bao|troi (co )?(mua|nang|lanh)|nhiet do (hom nay|ngoai troi))\b/.test(q)) {
     return {
       text: "Mình chưa xem được thời tiết trực tiếp, bạn mở ứng dụng thời tiết trên điện thoại giúp mình nhé.\nMẹo nhỏ: trời nóng hãy uống nước lọc đều trong ngày, vì thiếu nước cũng làm đường huyết tăng.",
       next: ["drinks", "exercise"],
     };
   }
-  if (/\b(gia (vang|xang|do la|dola|usd|bitcoin|dien)|ty gia|chung khoan|vn index|bitcoin|xo so|ket qua bong da|lich thi dau|ty so|tin tuc|tin moi nhat|thoi su)\b/.test(q)) {
+  if (/\b(gia (vang|xang|do la|dola|usd|bitcoin|dien)|ty gia|\d+ (do|do la|dola|usd|euro|yen|won|te|nhan dan te) .*(tien viet|vnd|viet nam dong)|chung khoan|vn index|bitcoin|xo so|ket qua bong da|lich thi dau|ty so|tin tuc|tin moi nhat|thoi su)\b/.test(q)) {
     return { text: "Thông tin này thay đổi từng ngày nên mình không trả lời để tránh sai. Bạn xem trên trang chính thức hoặc báo uy tín giúp mình nhé.\nCòn kiến thức phổ thông, tính toán, đổi đơn vị hay chuyện sức khỏe thì cứ hỏi mình.", next: ["dm-symptoms", "food"] };
   }
   if (/\b(viet|lam|soan|sang tac) (\w+ ){0,3}(bai tho|tho|bai van|doan van|code|email|thu xin viec|kich ban|bai hat|caption|bai luan|tieu luan)\b|\bdich (\w+ ){0,6}(sang|ra) tieng\b|\b(lap trinh|ve) (giup|cho) (minh|toi|em)\b/.test(q)) {

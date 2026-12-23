@@ -158,14 +158,26 @@ function convert(q: string): NumberAnswer | null {
   };
 }
 
+const bmiLevel = (bmi: number) => (bmi < 18.5 ? "**thiếu cân** (dưới 18,5)" : bmi < 23 ? "**bình thường** (18,5–22,9)" : bmi < 25 ? "**thừa cân** (23–24,9)" : "**béo phì** (từ 25)");
+
 function readBody(q: string): NumberAnswer | null {
+  const given = num(q.match(/\bbmi (?:cua (?:minh|toi|em) )?(?:la |= ?|khoang |tam )?(\d{2}(?:[.,]\d)?)(?![\d.,]*\s*(?:kg|cm|m)\b)/)?.[1] ?? "0");
+  if (given >= 11 && given <= 60) {
+    return {
+      text: `**BMI ${vi(given)}** xếp loại ${bmiLevel(given)} theo thang cho người châu Á trưởng thành.\n${given >= 23 ? "Giảm 5–7% cân nặng và vận động đều đã giúp giảm rõ nguy cơ tiểu đường type 2. Bạn cũng nên hỏi bác sĩ về xét nghiệm đường huyết." : given < 18.5 ? "Nếu sụt cân không rõ lý do, bạn nên đi khám." : "Bạn giữ mức này bằng ăn uống cân bằng và vận động đều nhé."}\nBMI không phân biệt cơ và mỡ, và không dùng cho trẻ em hay người đang mang thai.`,
+      label: "Đã đối chiếu thang BMI",
+      sources: ["bmi", "prediabetes"],
+      next: ["weight", "exercise", "dm-risk"],
+      doctor: false,
+    };
+  }
   const height =
     q.match(/\b([12])\s*m\s*(\d{1,2})\b/)?.slice(1, 3).join("|") ?? q.match(/\b([12])[.,](\d{1,2})\s*m\b/)?.slice(1, 3).join("|") ?? null;
   const cm = height ? Number(height[0]) * 100 + Number(height.slice(2).padEnd(2, "0")) : Number(q.match(/\b(1\d{2}|2[0-2]\d)\s*cm\b/)?.[1] ?? q.match(/\bcao\s*(1\d{2})\b/)?.[1] ?? 0);
   const kg = num(q.match(/\b(\d{2,3}(?:[.,]\d)?)\s*(?:kg|kilogam|ky|ki|can)\b/)?.[1] ?? q.match(/\bnang\s*(\d{2,3}(?:[.,]\d)?)\b/)?.[1] ?? "0");
   if (cm >= 120 && cm <= 220 && kg >= 25 && kg <= 250) {
     const bmi = kg / (cm / 100) ** 2;
-    const level = bmi < 18.5 ? "**thiếu cân** (dưới 18,5)" : bmi < 23 ? "**bình thường** (18,5–22,9)" : bmi < 25 ? "**thừa cân** (23–24,9)" : "**béo phì** (từ 25)";
+    const level = bmiLevel(bmi);
     const top = 22.9 * (cm / 100) ** 2;
     return {
       text: `Cao ${cm} cm, nặng ${vi(kg, kg % 1 ? 1 : 0)} kg: **BMI ${vi(bmi)}**, xếp loại ${level} theo thang cho người châu Á trưởng thành.\n${

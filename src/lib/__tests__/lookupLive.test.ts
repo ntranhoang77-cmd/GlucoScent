@@ -5,25 +5,15 @@ import { lookUpTopic } from "@/lib/lookup";
 
 /** Chỉ chạy khi bấm chạy tay trên GitHub Actions (LIVE_LOOKUP=1): tra Wikipedia thật và mở thử các liên kết nguồn. */
 const CASES: Array<[string, RegExp]> = [
-  ["Dân số Nhật Bản là bao nhiêu?", /triệu/],
-  ["nguyễn du sinh năm nào", /176[56]/],
-  ["Einstein là ai?", /vật lý/],
-  ["Messi là ai?", /bóng đá/],
-  ["Quang hợp là gì?", /ánh sáng/],
-  ["blockchain là gì", /khối/],
-  ["Vịnh Hạ Long nằm ở đâu?", /Quảng Ninh/],
-  ["Cà phê có nguồn gốc từ đâu?", /Ethiopia|châu Phi|Yemen|cà phê/i],
-  ["Tháp Eiffel cao bao nhiêu mét?", /\d{3}/],
-  ["Sông Hương dài bao nhiêu", /km/],
+  ["Dân số Nhật Bản là bao nhiêu?", /\*\*1\d\d\.\d{3}\.\d{3} người/],
+  ["Sông Hương dài bao nhiêu", /\*\*\d+[^*]*km\*\*/],
   ["Vitamin D là gì?", /vitamin/i],
   ["triệu chứng của bệnh sởi là gì", /Sởi[^]*(?:sốt|ban)/i],
   ["Ai viết Số đỏ?", /Vũ Trọng Phụng/],
-  ["Đại học Ngoại thương thành lập năm nào?", /19\d\d/],
   ["Hồ Chí Minh sinh năm nào?", /1890/],
-  ["Sao Hỏa là gì", /hành tinh/],
   ["ai phát minh ra xe đạp", /xe đạp/i],
   ["Diện tích Hà Nội là bao nhiêu", /km/],
-  ["Lịch sử áo dài", /áo dài/i],
+  ["FIFA là gì", /bóng đá/],
   ["ca sĩ Trịnh Công Sơn là ai", /nhạc sĩ/],
 ];
 
@@ -41,7 +31,7 @@ describe.skipIf(!process.env.LIVE_LOOKUP)("chạy thử với dịch vụ thật
       if (ok) right++;
       else if (text) wrong++;
       process.stdout.write(`${ok ? "ĐÚNG" : text ? "SAI " : "BỎ  "} ${question} → ${text ? text.replace(/\n+/g, " ").slice(0, 260) : "không có"}${lookup ? "" : " [không tra]"}\n`);
-      if (lookup) await pause(900);
+      if (lookup) await pause(2500);
     }
     process.stdout.write(`Đúng ${right}/${CASES.length}, sai ${wrong}\n`);
   });

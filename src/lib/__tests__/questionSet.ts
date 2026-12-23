@@ -212,6 +212,18 @@ export const QUESTIONS: Array<[string, string]> = [
   ["làm sao biết bị đột quỵ", "stroke"],
   ["người lớn ngủ mấy tiếng là đủ", "sleep-need"],
   ["bị tiêu chảy uống gì", "diarrhea"],
+  ["đau lưng thì nên làm gì", "back-pain"],
+  ["tụt huyết áp uống gì cho đỡ", "low-bp"],
+  ["bị phỏng bô xe máy bôi gì", "burn"],
+  ["chảy máu mũi hoài không cầm", "nosebleed"],
+  ["viêm gan siêu vi b có lây qua ăn uống không", "hepatitis-b"],
+  ["bị đau mắt đỏ mấy ngày khỏi", "pink-eye"],
+  ["cách giảm đau bụng kinh", "period-pain"],
+  ["khám sức khỏe tổng quát có cần nhịn ăn", "general-checkup"],
+  ["dấu hiệu của ung thư", "cancer"],
+  ["mặt nhiều mụn phải làm sao", "skin"],
+  ["tóc rụng nhiều quá", "hair-loss"],
+  ["người gầy ăn gì để tăng cân", "gain-weight"],
 ];
 
 /** Câu hỏi ngoài kho kiến thức: không được trả lời bừa bằng một mục có sẵn. */
@@ -222,7 +234,6 @@ export const OUTSIDE: string[] = [
   "sông nào dài nhất thế giới",
   "Python là ngôn ngữ gì",
   "con mèo sống được bao lâu",
-  "đau lưng thì nên làm gì",
   "núi Everest cao bao nhiêu mét",
   "Truyện Kiều do ai viết",
   "làm sao để học giỏi tiếng Anh",
@@ -235,4 +246,7 @@ export const OUTSIDE: string[] = [
   "bệnh vảy nến có lây không",
   "đại dương lớn nhất thế giới",
   "nhật bản có bao nhiêu dân",
+  "cách học tiếng anh nhanh",
+  "nên mua điện thoại nào",
+  "cách luộc trứng lòng đào",
 ];

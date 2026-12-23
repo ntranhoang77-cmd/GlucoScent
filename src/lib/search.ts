@@ -226,6 +226,8 @@ export type Hit<T> = {
   strange: number;
   /** Tỉ lệ từ của câu hỏi mà riêng mục này không nhắc tới, 0–1 ("triệu chứng bệnh sởi" so với mục về tiểu đường). */
   missing: number;
+  /** Tổng độ nặng của các từ có nghĩa khớp với mục này; câu toàn từ chung chung ("hôm nay ăn gì") thì rất nhỏ. */
+  evidence: number;
 };
 
 type Weighted = { accented: string | null; w: number };
@@ -266,6 +268,7 @@ export function createSearch<T extends Searchable>(entries: readonly T[]) {
     const asked = weighAll(grams(text));
     const total = sumOf(asked);
     if (!total) return [];
+    const alone = [...asked].reduce((sum, [key, t]) => (key.includes(" ") ? sum : sum + t.w), 0);
     // Càng nhiều từ lạ thì càng có khả năng là câu hỏi ngoài kho kiến thức.
     const strange = [...asked].reduce((sum, [key, t]) => (asks.has(key) || answers.has(key) || key.includes(" ") ? sum : sum + t.w), 0) / total;
 
@@ -274,9 +277,12 @@ export function createSearch<T extends Searchable>(entries: readonly T[]) {
         let covered = 0;
         let explained = 0;
         let missed = 0;
+        let evidence = 0;
         for (const [key, t] of asked) {
-          if (bag.has(key)) covered += t.w;
-          else {
+          if (bag.has(key)) {
+            covered += t.w;
+            if (!key.includes(" ")) evidence += t.w;
+          } else {
             const forms = answer.get(key);
             if (forms && (!t.accented || forms.has(t.accented) || forms.has(null))) explained += FROM_ANSWER * t.w;
             else if (!key.includes(" ")) missed += t.w;
@@ -291,7 +297,7 @@ export function createSearch<T extends Searchable>(entries: readonly T[]) {
           }
           if (shared) best = Math.max(best, Math.sqrt((shared / size) * Math.min(1, shared / (total - explained))));
         }
-        return { entry, score: (0.75 * best + 0.25 * ((covered + explained) / total)) * (1 - 0.4 * strange), strange, missing: missed / total };
+        return { entry, score: (0.75 * best + 0.25 * ((covered + explained) / total)) * (1 - 0.4 * strange), strange, missing: missed / alone, evidence };
       })
       .filter((h) => h.score > 0.05)
       .sort((x, y) => y.score - x.score)

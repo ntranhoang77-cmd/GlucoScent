@@ -90,7 +90,7 @@ export default function PrivacyPage() {
               <strong>Khi bạn trò chuyện với trợ lý AI:</strong> nội dung câu hỏi được gửi tới máy chủ để tạo câu trả lời.
               Khi trợ lý dùng dịch vụ AI của bên thứ ba (Claude của Anthropic, có thể kết nối qua Vercel AI Gateway), câu hỏi
               được chuyển tới các nhà cung cấp này chỉ để tạo câu trả lời. Với một số câu hỏi chung ngoài chủ đề sức khỏe và
-              sản phẩm, máy chủ có thể tra cứu trên Wikipedia: chỉ vài từ khóa của câu hỏi được gửi đi, không kèm thông tin
+              sản phẩm, máy chủ có thể tra cứu trên Wikipedia và Wikidata: chỉ vài từ khóa của câu hỏi được gửi đi, không kèm thông tin
               về bạn. Website không lưu lịch sử trò chuyện trên máy chủ; hội thoại chỉ được giữ tạm trên trình duyệt của bạn
               và tự xóa khi bạn đóng thẻ hoặc bấm “Hỏi mới”.
             </p>

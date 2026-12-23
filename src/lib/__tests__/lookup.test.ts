@@ -59,7 +59,7 @@ describe("tra cứu câu hỏi chung", () => {
     expect(urls[0].searchParams.get("titles")).toBe("Nhật Bản");
     expect(headers[0]).toEqual({ "User-Agent": "web-assistant/1.0", Accept: "application/json" });
     expect(found?.text).toMatch(/^\*\*Nhật Bản\*\*\nDân số Nhật Bản khoảng 123 triệu người, đứng thứ 12 thế giới\.\n/);
-    expect(found?.source.href).toContain("https://vi.wikipedia.org/wiki/");
+    expect(found?.sources[0].href).toContain("https://vi.wikipedia.org/wiki/");
   });
 
   it("hỏi năm sinh thì giữ phần ngày tháng trong ngoặc", async () => {
@@ -71,14 +71,33 @@ describe("tra cứu câu hỏi chung", () => {
   it("theo tên chuyển hướng, không có thì tìm bài có tên gần nhất", async () => {
     serve(() => Response.json({ query: { redirects: [{ from: "Einstein", to: "Albert Einstein" }], pages: [EINSTEIN] } }));
     let { lookUpTopic } = await load();
-    expect((await lookUpTopic("Einstein là ai?"))?.source.label).toBe("Wikipedia – Albert Einstein");
+    expect((await lookUpTopic("Einstein là ai?"))?.sources[0].label).toBe("Wikipedia – Albert Einstein");
 
     vi.resetModules();
     urls.length = 0;
     serve(pages(missing("Einstein")), titles("Danh sách phát minh của Einstein", "Lyon", "Bảo tàng Albert Einstein", "Albert Einstein"), pages(EINSTEIN));
     ({ lookUpTopic } = await load());
-    expect((await lookUpTopic("Einstein là ai?"))?.source.label).toBe("Wikipedia – Albert Einstein");
+    expect((await lookUpTopic("Einstein là ai?"))?.sources[0].label).toBe("Wikipedia – Albert Einstein");
     expect(urls[1].searchParams.get("srsearch")).toBe("Einstein");
+  });
+
+  it("phần giới thiệu không ghi con số thì lấy số mới nhất trên Wikidata", async () => {
+    const river = { ...page("Sông Hương", "Sông Hương là con sông nổi tiếng chảy qua trung tâm thành phố Huế, miền Trung Việt Nam."), pageprops: { wikibase_item: "Q1138600" } };
+    const claim = (amount: string, year: string, rank = "normal", unit = "http://www.wikidata.org/entity/Q828224") => ({
+      rank,
+      mainsnak: { datavalue: { value: { amount, unit } } },
+      qualifiers: { P585: [{ datavalue: { value: { time: `+${year}-01-01T00:00:00Z` } } }] },
+    });
+    serve(pages(river), () => Response.json({ claims: { P2043: [claim("+30", "2001"), claim("+80", "2015"), claim("+999", "2020", "deprecated")] } }));
+    const { lookUpTopic } = await load();
+    const found = await lookUpTopic("Sông Hương dài bao nhiêu?");
+    expect(found?.text).toContain("Chiều dài: khoảng **80 km** (số liệu năm 2015).");
+    expect(found?.sources.map((s) => s.label)).toEqual(["Wikidata – Sông Hương", "Wikipedia – Sông Hương"]);
+    expect(urls[1].searchParams.get("entity")).toBe("Q1138600");
+
+    vi.resetModules();
+    serve(pages(river), () => new Response("", { status: 500 }));
+    expect((await (await load()).lookUpTopic("Sông Hương dài bao nhiêu?"))?.text).toContain("chưa nêu đúng chi tiết");
   });
 
   it("chi tiết không có trong phần giới thiệu thì nói rõ", async () => {

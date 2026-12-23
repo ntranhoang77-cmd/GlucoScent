@@ -157,4 +157,126 @@ export const COMMON: HealthEntry[] = [
     anchor: ["tieu chay", "di ngoai", "ngo doc", "oresol"],
     next: ["water-need", "sick-day", "fever"],
   },
+  {
+    id: "low-bp",
+    question: "Huyết áp thấp thì nên làm gì?",
+    answer:
+      "Huyết áp thường được coi là thấp khi dưới **90/60 mmHg**. Nếu bạn vẫn khỏe thì có thể không cần điều trị.\n- Khi choáng: ngồi hoặc nằm xuống ngay, kê cao chân, uống nước.\n- Hằng ngày: uống đủ nước, ăn đúng bữa, đứng dậy từ từ, tránh rượu bia.\n- **Đi khám** nếu hay choáng, ngất, mờ mắt, hoặc mới đổi thuốc huyết áp.\n**Gọi 115** nếu tụt huyết áp kèm vã mồ hôi lạnh, lơ mơ, khó thở, đau ngực hoặc chảy máu nhiều. Người tiểu đường thấy choáng nên đo thêm đường huyết.",
+    ask: ["huyết áp thấp phải làm sao", "tụt huyết áp nên làm gì", "huyết áp thấp nên ăn gì", "huyết áp thấp có nguy hiểm không", "huyết áp 90/60 có thấp không", "bị tụt huyết áp uống gì"],
+    sources: ["lowPressure"],
+    anchor: ["huyet ap thap", "tut huyet ap", "ha huyet ap", "thap huyet ap"],
+    next: ["blood-pressure", "low-sugar", "water-need"],
+    doctor: true,
+  },
+  {
+    id: "burn",
+    question: "Bị bỏng thì sơ cứu thế nào?",
+    answer:
+      "- **Xả nước mát** (không phải nước đá) lên chỗ bỏng ít nhất **10–20 phút**, càng sớm càng tốt.\n- Tháo nhẫn, đồng hồ, quần áo quanh vết bỏng, trừ phần đã dính vào da.\n- Che bằng gạc sạch, không dính. **Không** bôi kem đánh răng, nước mắm, mỡ, đá lạnh; không chọc vỡ bọng nước.\n**Đến bệnh viện ngay** nếu vết bỏng lớn hơn bàn tay, sâu, ở mặt, tay, chân, vùng kín, do điện hoặc hóa chất, hoặc người bị bỏng là trẻ nhỏ. Người tiểu đường bị bỏng ở chân nên đi khám dù vết nhỏ.",
+    ask: ["bị bỏng nước sôi thì làm gì", "sơ cứu bỏng", "bỏng bô xe máy", "bị phỏng phải làm sao", "bỏng dầu ăn bôi gì", "bị bỏng tay"],
+    sources: ["burn"],
+    anchor: ["bong nuoc soi", "bi bong", "so cuu bong", "bong bo", "bi phong", "bong dau", "vet bong", "bong tay"],
+    next: ["foot"],
+    doctor: true,
+  },
+  {
+    id: "nosebleed",
+    question: "Chảy máu cam thì làm gì?",
+    answer:
+      "- Ngồi thẳng, **hơi cúi về phía trước**, không ngửa cổ.\n- Bóp chặt phần mềm của mũi liên tục **10–15 phút**, thở bằng miệng, không thả ra xem giữa chừng.\n- Sau đó tránh xì mũi, ngoáy mũi, bê nặng trong vài giờ.\n**Đi khám ngay** nếu máu chảy quá 20–30 phút, chảy nhiều, sau chấn thương đầu, hoặc bạn đang dùng thuốc chống đông. Hay chảy máu cam cũng nên đi kiểm tra huyết áp.",
+    ask: ["chảy máu cam nên làm gì", "chảy máu mũi phải làm sao", "hay bị chảy máu cam", "trẻ bị chảy máu cam", "cách cầm máu mũi"],
+    sources: ["nosebleed"],
+    anchor: ["mau cam", "mau mui"],
+    next: ["blood-pressure", "headache"],
+  },
+  {
+    id: "back-pain",
+    question: "Đau lưng nên làm gì?",
+    answer:
+      "Đa số đau lưng tự đỡ trong vài tuần.\n- Vẫn **đi lại nhẹ nhàng**, không nằm lì nhiều ngày; chườm ấm; đổi tư thế mỗi 30–60 phút khi ngồi lâu.\n- Nằm nghiêng kẹp gối giữa hai chân, hoặc nằm ngửa kê gối dưới khoeo.\n- Khi đỡ đau, tập cơ bụng và lưng; bê đồ bằng cách ngồi xuống, giữ lưng thẳng.\n**Đi khám ngay** nếu tê hoặc yếu chân, bí tiểu, mất kiểm soát đại tiểu tiện, sốt, sụt cân, hoặc đau sau té ngã.",
+    ask: ["đau lưng nên nằm thế nào", "đau lưng phải làm sao", "đau thắt lưng", "đau lưng là bệnh gì", "ngồi nhiều bị đau lưng", "thoát vị đĩa đệm nên làm gì", "mỏi lưng"],
+    sources: ["backPain"],
+    anchor: ["dau lung", "that lung", "dia dem", "moi lung"],
+    next: ["kidney-stones", "exercise"],
+  },
+  {
+    id: "hepatitis-b",
+    question: "Viêm gan B lây qua đường nào?",
+    answer:
+      "Viêm gan B lây qua **máu, quan hệ tình dục và từ mẹ sang con khi sinh**; dùng chung kim tiêm, dao cạo, bàn chải cũng có thể lây.\nBệnh **không lây** khi ăn uống chung, ôm, bắt tay, ho hay hắt hơi.\n- Phòng tốt nhất là **tiêm vắc xin** và xét nghiệm để biết mình đã có miễn dịch chưa.\n- Người đang mang virus cần khám định kỳ để theo dõi gan, kể cả khi thấy khỏe.\n- Mẹ bầu có viêm gan B cần báo bác sĩ để bé được tiêm ngay sau sinh.",
+    ask: ["viêm gan b có lây không", "viêm gan siêu vi b", "viêm gan b có chữa được không", "viêm gan b lây như thế nào", "bị viêm gan b nên làm gì", "viêm gan b ăn chung có lây không"],
+    sources: ["hepatitisB"],
+    anchor: ["viem gan"],
+    next: ["fatty-liver", "vaccines", "alcohol"],
+  },
+  {
+    id: "pink-eye",
+    question: "Đau mắt đỏ có lây không, nên làm gì?",
+    answer:
+      "Đau mắt đỏ do virus hoặc vi khuẩn **rất dễ lây** qua tay, khăn, gối, đồ dùng chung (không lây do nhìn nhau); loại do dị ứng thì không lây.\n- Rửa tay thường xuyên, không dụi mắt, dùng khăn riêng, tạm ngưng kính áp tròng.\n- Lau ghèn bằng gạc sạch, chườm mát. Đừng tự mua thuốc nhỏ mắt có corticoid.\n**Đi khám** nếu đau nhiều, nhìn mờ, sợ ánh sáng, ghèn vàng xanh nhiều, không đỡ sau vài ngày, hoặc bị ở trẻ sơ sinh.",
+    ask: ["đau mắt đỏ phải làm sao", "đau mắt đỏ mấy ngày thì khỏi", "bị đau mắt đỏ nhỏ thuốc gì", "viêm kết mạc", "mắt đỏ có ghèn"],
+    sources: ["pinkEye"],
+    anchor: ["mat do", "ket mac", "do mat"],
+    next: ["eyes", "cold"],
+  },
+  {
+    id: "period-pain",
+    question: "Đau bụng kinh thì làm sao cho đỡ?",
+    answer:
+      "- **Chườm ấm** bụng dưới hoặc tắm nước ấm.\n- Vận động nhẹ, đi bộ, giãn cơ; ngủ đủ, uống nước ấm; bớt rượu bia, thuốc lá.\n- Có thể hỏi dược sĩ về thuốc giảm đau phù hợp với bạn.\n**Đi khám** nếu đau dữ dội hoặc ngày càng nặng, ra máu rất nhiều, kèm sốt, chậm kinh, hoặc cơn đau mới xuất hiện sau tuổi 25.",
+    ask: ["đau bụng kinh phải làm sao", "đau bụng kinh uống gì", "đau bụng đến tháng", "cách giảm đau bụng kinh", "đau bụng ngày đèn đỏ"],
+    sources: ["periodPain"],
+    anchor: ["bung kinh", "den thang", "den do", "hanh kinh", "kinh nguyet"],
+    next: ["anemia", "sleep-need"],
+  },
+  {
+    id: "general-checkup",
+    question: "Khám sức khỏe tổng quát gồm những gì?",
+    answer:
+      "Thường có:\n- Đo chiều cao, cân nặng, **huyết áp**, khám tổng quát.\n- Xét nghiệm máu: công thức máu, **đường huyết**, mỡ máu, chức năng gan, thận.\n- Xét nghiệm nước tiểu, X-quang phổi, siêu âm bụng, điện tim (tùy tuổi).\n- Tầm soát ung thư theo tuổi và giới, ví dụ vú, cổ tử cung, đại tràng.\nNgười lớn nên khám khoảng **mỗi năm một lần**, hoặc dày hơn nếu có bệnh nền. Nhớ nhịn ăn ít nhất 8 giờ nếu có thử đường huyết lúc đói, và mang theo kết quả cũ.",
+    ask: ["khám tổng quát gồm những gì", "khám sức khỏe định kỳ gồm gì", "bao lâu khám tổng quát một lần", "khám tổng quát có cần nhịn ăn không", "gói khám sức khỏe"],
+    sources: ["generalCheckup"],
+    anchor: ["tong quat", "kham suc khoe"],
+    next: ["screening", "fasting-test", "lipids"],
+  },
+  {
+    id: "cancer",
+    question: "Ung thư có chữa được không?",
+    answer:
+      "**Nhiều loại ung thư chữa được nếu phát hiện sớm**; kết quả tùy loại, giai đoạn và sức khỏe mỗi người, nên chỉ bác sĩ điều trị mới trả lời được cho từng trường hợp.\n- **Nên đi khám** khi: nổi cục bất thường, chảy máu bất thường, vết loét lâu lành, ho kéo dài, thay đổi thói quen đại tiểu tiện, sụt cân không rõ lý do.\n- **Giảm nguy cơ:** không hút thuốc, hạn chế rượu bia, giữ cân nặng, vận động, tiêm vắc xin viêm gan B và HPV, tầm soát theo tuổi.\nĐừng bỏ điều trị để theo bài thuốc truyền miệng.",
+    ask: ["ung thư là gì", "dấu hiệu ung thư", "ung thư có di truyền không", "làm sao để phòng ung thư", "ung thư giai đoạn cuối", "tầm soát ung thư"],
+    sources: ["cancer"],
+    anchor: ["ung thu", "buou ac", "khoi u"],
+    next: ["general-checkup", "smoking"],
+  },
+  {
+    id: "skin",
+    question: "Làm sao để da khỏe, bớt mụn?",
+    answer:
+      "- Rửa mặt nhẹ nhàng **2 lần mỗi ngày**, tẩy trang kỹ, không nặn mụn.\n- Chọn sản phẩm ghi “không gây mụn”, dùng **kem chống nắng** hằng ngày.\n- Ngủ đủ, uống đủ nước, ăn nhiều rau, trái cây ít ngọt, bớt đồ ngọt và đồ chiên.\n**Đi khám da liễu** nếu mụn viêm nhiều, đau, để lại sẹo; đừng tự dùng kem trộn hoặc thuốc có corticoid. Da khô, ngứa, hay nhiễm trùng, vết thương lâu lành cũng có thể là dấu hiệu nên kiểm tra đường huyết.",
+    ask: ["cách trị mụn", "ăn gì để đẹp da", "bị nổi mụn phải làm sao", "da mặt nhiều mụn", "làm sao cho da đẹp", "chăm sóc da mặt", "da khô phải làm sao"],
+    sources: ["acne"],
+    anchor: ["mun", "dep da", "da dep", "da mat", "cho da", "da kho", "lan da"],
+    next: ["dm-symptoms", "water-need", "sleep-need"],
+  },
+  {
+    id: "hair-loss",
+    question: "Rụng tóc nhiều là bị gì?",
+    answer:
+      "Rụng khoảng 50–100 sợi mỗi ngày là bình thường. Rụng nhiều hơn có thể do **căng thẳng, sau sinh, sau sốt cao, giảm cân nhanh, thiếu sắt hoặc thiếu đạm**, bệnh tuyến giáp, một số thuốc hoặc do di truyền.\n- Ăn đủ thịt, cá, trứng, đậu, rau xanh; ngủ đủ; tránh buộc chặt, uốn nhuộm liên tục.\n- **Đi khám** nếu rụng thành mảng, ngứa đỏ da đầu, rụng đột ngột nhiều, hoặc kéo dài vài tháng.",
+    ask: ["rụng tóc nhiều là thiếu chất gì", "rụng tóc phải làm sao", "tóc rụng nhiều sau sinh", "cách giảm rụng tóc", "hói đầu"],
+    sources: ["hairLoss"],
+    anchor: ["rung toc", "toc rung", "hoi dau"],
+    next: ["anemia", "sleep-stress"],
+  },
+  {
+    id: "gain-weight",
+    question: "Người gầy muốn tăng cân thì ăn thế nào?",
+    answer:
+      "- Ăn **3 bữa chính và 2–3 bữa phụ**: sữa chua, trứng, các loại hạt, bơ, sữa.\n- Mỗi bữa đủ đạm (thịt, cá, trứng, đậu), cơm và rau; tránh tăng cân bằng nước ngọt, đồ chiên.\n- Tập sức mạnh 2–3 buổi mỗi tuần để tăng cơ thay vì tăng mỡ, ngủ đủ.\n- Tăng từ từ, khoảng 0,25–0,5 kg mỗi tuần.\n**Đi khám** nếu bạn sụt cân không rõ lý do, ăn nhiều vẫn gầy đi hoặc khát và tiểu nhiều, vì có thể liên quan tới tiểu đường hay tuyến giáp.",
+    ask: ["làm sao để tăng cân", "ăn gì để tăng cân", "gầy quá muốn mập lên", "cách tăng cân nhanh", "người gầy ăn gì cho mập", "ăn hoài không mập"],
+    sources: ["gainWeight"],
+    anchor: ["tang can", "map len", "cho map", "khong map", "beo len", "len can"],
+    next: ["bmi", "protein", "dm-symptoms"],
+  },
 ];

@@ -367,6 +367,7 @@ export const BASICS: HealthEntry[] = [
       "Ốm làm đường huyết dễ tăng, kể cả khi bạn ăn ít.\n- **Vẫn dùng insulin và thuốc như thường lệ**, trừ khi bác sĩ dặn khác.\n- Đo đường huyết khoảng 4 giờ một lần và ghi lại.\n- Uống nhiều nước lọc; cố ăn nhẹ như bình thường.\n**Gọi bác sĩ hoặc đi cấp cứu** nếu nôn hoặc tiêu chảy không giữ được nước, khó thở, lơ mơ, đường huyết trên 240 mg/dL (13,3 mmol/L) kéo dài hoặc dưới 70 mg/dL.",
     ask: ["tiểu đường bị cảm cúm", "tiểu đường bị sốt", "tiểu đường bị tiêu chảy", "bị ốm có uống thuốc tiểu đường không", "tiểu đường mắc covid"],
     sources: ["sick"],
+    anchor: ["tieu duong", "dai thao duong", "duong huyet", "insulin", "do duong", "duong"],
     next: ["high-sugar", "low-sugar", "medicine-safety"],
     doctor: true,
   },

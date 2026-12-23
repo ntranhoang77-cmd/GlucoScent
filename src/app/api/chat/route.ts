@@ -184,7 +184,7 @@ async function answerOffline(turns: ChatTurn[], signal: AbortSignal, ip: string)
   const { events, lookup } = planAnswer(turns);
   if (!lookup || isLookupLimited(ip)) return events;
   const found = await lookUpTopic(turns[turns.length - 1].content, signal);
-  return found ? [{ type: "step", label: "Đã tra cứu Wikipedia" }, { type: "text", text: found.text }, { type: "sources", sources: [found.source] }] : events;
+  return found ? [{ type: "step", label: "Đã tra cứu Wikipedia" }, { type: "text", text: found.text }, { type: "sources", sources: found.sources }] : events;
 }
 
 /** Bộ trả lời tại chỗ, phát chữ dần cho dễ đọc. */
