@@ -2,9 +2,11 @@ import { ACTION, type KnowledgeAction } from "./assistant";
 import type { ChatTurn } from "./chatInput";
 import { followUp } from "./followUp";
 import { SOURCES, type Source } from "./health";
+import { COMMON } from "./health/common";
 import { explainNumbers } from "./health/numbers";
 import { KNOWLEDGE, entryById, findEntries, questionsOf, type KnowledgeEntry } from "./knowledge";
 import { EMERGENCY_TEXT, SITUATIONS, adviceText, isSituation, situationText, type SituationId } from "./medical";
+import { bareIntent } from "./intent";
 import { cleanPrefill, type OrderPrefill } from "./orderPrefill";
 import { PLAN_MONTHS, PROVINCES, isPlanMonths } from "./registerSchema";
 import { PRICE_PER_FLUSH, SITE, formatVnd } from "./site";
@@ -297,6 +299,17 @@ function parseOrder(text: string, asked: string): OrderPrefill | null {
   return cleanPrefill({ phone, months, name, address, province: PROVINCE_ALIASES.find(([, words]) => has(q, words))?.[0] });
 }
 
+/** Vừa mở đơn xong, người dùng nhắn tiếp họ tên, số điện thoại, địa chỉ: gộp với câu đặt hàng trước đó. */
+function continueOrder(turns: readonly ChatTurn[]): OrderPrefill | null {
+  const said = turns.filter((t) => t.role === "user").slice(-4).map((t) => t.content);
+  const now = said.at(-1) ?? "";
+  if (now.includes("?") || now.length > 200 || !/(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)|(?<!\p{L})(?:tên|địa chỉ|mình là|tôi là|em là)(?!\p{L})/iu.test(now)) return null;
+  const start = said.findIndex((text) => parseOrder(text, ` ${normalizeVi(expandShorthand(text))} `));
+  if (start < 0 || start === said.length - 1) return null;
+  const all = said.slice(start).join("; ");
+  return parseOrder(all, ` ${normalizeVi(expandShorthand(all))} `);
+}
+
 /** Mức màu và tình huống đã nhắc ở vài câu hỏi trước, để hiểu các câu hỏi nối tiếp. */
 function recall(turns: readonly ChatTurn[]) {
   const recent = turns.filter((t) => t.role === "user").slice(-3).reverse();
@@ -389,6 +402,13 @@ function matchByWords(question: string, previous?: string): { found: Match[]; cl
     if (distinct.length === 1 && distinct[0].score > (top?.score ?? 0)) top = distinct[0];
   }
 
+  // "Thế còn tập thể dục?" khi đang nói về tiểu đường: hỏi về tập thể dục cho người tiểu đường.
+  const other = previous && question.match(/^(?:(?:thế|vậy|à|rồi)\s+)*còn\s+(.{2,40}?)(?:\s+thì (?:sao|thế nào))?\s*[?.!]*$/iu)?.[1];
+  if (other && !COMMON_IDS.has(search(previous)[0]?.entry.id ?? "")) {
+    const about = search(`tiểu đường ${other}`).find((h) => h.usable);
+    if (about && about.score >= SURE && about.score > (top?.score ?? 0)) return { found: [about], close: hits };
+  }
+
   // Câu nối tiếp ngắn ("còn trái cây thì sao?"): ghép với câu hỏi trước rồi tìm lại.
   if (previous && (top?.score ?? 0) < 0.56 && question.trim().split(/\s+/).length <= 9) {
     const joined = search(`${previous} ${question}`);
@@ -401,12 +421,66 @@ function matchByWords(question: string, previous?: string): { found: Match[]; cl
   return top && isClear(hits, top) ? { found: [top], close: hits } : { found: [], close: hits.filter((h) => h.score >= GUESS) };
 }
 
+/** Mục tự nói đủ ăn gì, làm gì cho đúng tình huống đó; không chuyển sang lời khuyên chung. */
+/** Bệnh thường gặp ngoài tiểu đường. */
+const COMMON_IDS = new Set(COMMON.map((e) => e.id));
+const SELF_CONTAINED = new Set(["blood-pressure", "low-sugar", "high-sugar", "dka", "sick-day", "gdm", "plan-pregnancy", "children", "kidney"]);
+const NEEDS_TEST = new Set(["dm-symptoms", "self-check", "dm-risk", "screening", "dm-tests", "a1c", "targets", "urine-sugar", "ants"]);
+const BASICS = new Set(["dm-what", "dm-types", "dm-type1", "dm-type2", "dm-cause", "dm-symptoms", "dm-risk", "prediabetes"]);
+
+/** Chuyện đang nói ở các lượt trước: một mục kiến thức, một chỉ số, hoặc một mức màu nước. */
+function contextOf(turns: readonly ChatTurn[]): { entry?: KnowledgeEntry; numbers?: boolean; level?: boolean } | null {
+  for (const { content } of turns.slice(0, -1).filter((t) => t.role === "user").slice(-4).reverse()) {
+    if (bareIntent(normalizeVi(expandShorthand(content)))) continue;
+    const numbers = readNumbers(content);
+    if (numbers) {
+      const about = /huyết áp/iu.test(numbers.text) ? "blood-pressure" : /hạ đường huyết/iu.test(numbers.text) ? "low-sugar" : /BMI|vòng eo/iu.test(numbers.text) ? "weight" : "";
+      return about ? { entry: entryById(about) } : { numbers: true };
+    }
+    if (parseLevel(content) !== null) return { level: true };
+    const entry = matchEntries(content).found[0]?.entry;
+    if (entry) return { entry };
+  }
+  return null;
+}
+
+/** Trả lời câu hỏi trống chủ đề theo chuyện đang nói. */
+function answerInContext(q: string, turns: readonly ChatTurn[]): ToolResult | null {
+  const intent = bareIntent(q);
+  if (!intent) return null;
+  const context = contextOf(turns);
+  const topic = context?.entry;
+  // Bệnh thường gặp: mỗi mục đã có sẵn "khi nào đi khám", nên chỉ lấy đúng phần được hỏi.
+  if (topic && COMMON_IDS.has(topic.id)) {
+    const wanted = intent === "doctor" || intent === "danger" ? /khám|115|cấp cứu|bệnh viện/iu : intent === "medicine" ? /thuốc|dược sĩ/iu : /./u;
+    const lines = topic.answer.split("\n");
+    const some = lines.filter((line) => wanted.test(line));
+    const note = intent === "medicine" ? "\nMình không kê thuốc được. Bạn hỏi dược sĩ hoặc bác sĩ, nhớ nói bệnh nền và thuốc đang dùng nhé." : "";
+    return answerWith([{ ...topic, answer: `**${topic.question}**\n${(some.length ? some : lines).join("\n")}${note}` }]);
+  }
+  const byIntent = () => {
+    if (intent === "doctor") return "when-doctor";
+    if (topic && (SELF_CONTAINED.has(topic.id) || (topic.id === "weight" && intent !== "cure"))) return topic.id;
+    if (intent === "cure") return "cure";
+    if (!context || context.level || (topic && !topic.sources)) return null;
+    if (intent === "medicine") return "medicines";
+    if (intent === "eat") return "food";
+    if (intent === "todo") return context.numbers || NEEDS_TEST.has(topic?.id ?? "") ? "clinic" : null;
+    return topic && BASICS.has(topic.id) ? "complications" : null;
+  };
+  const entry = entryById(byIntent() ?? "");
+  return entry ? answerWith([entry]) : null;
+}
+
+/** Câu trả lời mở đầu bằng "Có", "Không", "Được" phải kèm câu hỏi, để không ai hiểu nhầm là đang nói về chuyện khác. */
+const YES_NO = /^\**(?:Có|Không|Được|Nên|Chưa|Thường là|Tốt nhất)(?!\p{L})/u;
+
 function answerWith(entries: KnowledgeEntry[]): ToolResult {
   const sources = entries.flatMap((e) => e.sources ?? []);
   const actions = entries.length > 1 ? entries.flatMap((e) => e.actions?.slice(0, 1) ?? []) : (entries[0].actions ?? []);
   const next = questionsOf([...new Set(entries.flatMap((e) => e.next))].filter((id) => !entries.some((e) => e.id === id)));
   return {
-    text: entries.length > 1 ? entries.map((e) => `**${e.question}**\n${e.answer}`).join("\n\n") : entries[0].answer,
+    text: entries.length > 1 ? entries.map((e) => `**${e.question}**\n${e.answer}`).join("\n\n") : `${YES_NO.test(entries[0].answer) ? `**${entries[0].question}**\n` : ""}${entries[0].answer}`,
     events: [
       ...(actions.length ? [{ type: "actions" as const, actions }] : []),
       ...(sources.length ? [{ type: "sources" as const, sources }] : []),
@@ -493,8 +567,11 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
   const talk = smallTalk(question, now);
   if (talk?.sure && !numbers) return only(talk.text, ...(talk.next ? [{ type: "suggest" as const, questions: questionsOf(talk.next) }] : []));
 
-  const order = parseOrder(question, q);
+  const order = parseOrder(question, q) ?? continueOrder(turns);
   if (order) use(prefillOrder(order));
+
+  const inContext = order || numbers ? null : answerInContext(q, turns);
+  if (inContext) return { events: [{ type: "text", text: inContext.text }, ...inContext.events], lookup: false, question };
 
   const before = recall(turns.slice(0, -1));
   const situations = parseSituations(q);

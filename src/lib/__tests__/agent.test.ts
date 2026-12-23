@@ -17,7 +17,7 @@ describe("trợ lý trả lời tại chỗ", () => {
     const text = textOf(ask("Nước xanh nhạt, mình đang mang thai thì sao?"));
     expect(text).toContain("Mức 1/4");
     expect(text).toContain("chưa có nghĩa là tiểu đường thai kỳ");
-    expect(textOf(ask("Đang mang bầu dùng được không?"))).toMatch(/^Được\./);
+    expect(textOf(ask("Đang mang bầu dùng được không?"))).toMatch(/\nĐược\./);
   });
 
   it("nhớ mức màu đã nêu ở câu trước", () => {
