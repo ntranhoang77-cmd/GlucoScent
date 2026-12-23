@@ -69,10 +69,10 @@ export const COMMON: HealthEntry[] = [
     id: "cold",
     question: "Cảm cúm nên làm gì, có cần kháng sinh không?",
     answer:
-      "Cảm lạnh và cúm do **virus** nên **kháng sinh không có tác dụng**. Cảm lạnh thường tự đỡ trong 7–10 ngày.\n- Nghỉ ngơi, uống đủ nước, súc họng nước muối, rửa tay, đeo khẩu trang.\n- **Đi khám** nếu khó thở, đau ngực, sốt cao quá 3 ngày, đỡ rồi lại nặng lên; người già, trẻ nhỏ, mẹ bầu, người có bệnh nền nên khám sớm.\n- Vắc xin cúm mỗi năm giúp phòng bệnh.\nNgười tiểu đường bị cảm nên đo đường huyết thường xuyên hơn, vì bệnh có thể làm đường huyết tăng.",
-    ask: ["cảm cúm mấy ngày thì hết", "cảm cúm bao lâu thì khỏi", "bị cảm nên làm gì", "cảm cúm uống gì cho nhanh khỏi", "cảm lạnh bao lâu thì khỏi", "bị cúm có cần uống kháng sinh không", "ho sổ mũi phải làm sao", "đau họng nên làm gì", "bị cảm cúm", "phân biệt cảm lạnh và cúm"],
+      "Cảm lạnh và cúm do **virus** nên **kháng sinh không có tác dụng**. Cảm lạnh thường tự đỡ trong 7–10 ngày.\n- Nghỉ ngơi, uống đủ nước, súc họng nước muối, nghẹt mũi thì rửa mũi bằng nước muối sinh lý và kê cao gối, rửa tay, đeo khẩu trang.\n- **Đi khám** nếu khó thở, đau ngực, sốt cao quá 3 ngày, đỡ rồi lại nặng lên; người già, trẻ nhỏ, mẹ bầu, người có bệnh nền nên khám sớm.\n- Vắc xin cúm mỗi năm giúp phòng bệnh.\nNgười tiểu đường bị cảm nên đo đường huyết thường xuyên hơn, vì bệnh có thể làm đường huyết tăng.",
+    ask: ["cảm cúm mấy ngày thì hết", "cảm cúm bao lâu thì khỏi", "bị cảm nên làm gì", "cảm cúm uống gì cho nhanh khỏi", "cảm lạnh bao lâu thì khỏi", "bị cúm có cần uống kháng sinh không", "ho sổ mũi phải làm sao", "nghẹt mũi khó ngủ", "đau họng nên làm gì", "bị cảm cúm", "phân biệt cảm lạnh và cúm"],
     sources: ["cold"],
-    anchor: ["cam cum", "cam lanh", "bi cam", "cum", "so mui", "dau hong", "ho khan", "bi ho", "khang sinh"],
+    anchor: ["cam cum", "cam lanh", "bi cam", "cum", "so mui", "nghet mui", "dau hong", "ho khan", "bi ho", "khang sinh"],
     next: ["fever", "sick-day", "vaccines"],
   },
   {
@@ -278,5 +278,139 @@ export const COMMON: HealthEntry[] = [
     sources: ["gainWeight"],
     anchor: ["tang can", "map len", "cho map", "khong map", "beo len", "len can"],
     next: ["bmi", "protein", "dm-symptoms"],
+  },
+  {
+    id: "toothache",
+    question: "Đau răng thì làm gì cho đỡ?",
+    answer:
+      "- Súc miệng nước muối ấm, dùng chỉ nha khoa lấy thức ăn kẹt, chườm lạnh ngoài má khoảng 15 phút.\n- Tránh đồ quá nóng, quá lạnh, quá ngọt. Có thể hỏi dược sĩ về thuốc giảm đau; **đừng** đặt thuốc trực tiếp lên nướu.\n**Đi khám nha sĩ** nếu đau quá 1–2 ngày. **Đi khám ngay** nếu sưng mặt, sốt, khó há miệng, khó nuốt hoặc khó thở.\nNgười tiểu đường dễ viêm nướu hơn, nên khám răng định kỳ.",
+    ask: ["đau răng phải làm sao", "nhức răng uống gì", "sâu răng đau quá", "cách giảm đau răng tại nhà", "mọc răng khôn bị đau", "sưng nướu răng"],
+    sources: ["toothache"],
+    anchor: ["dau rang", "nhuc rang", "sau rang", "rang khon", "e buot rang"],
+    next: ["teeth", "fever"],
+  },
+  {
+    id: "constipation",
+    question: "Bị táo bón nên ăn gì, làm gì?",
+    answer:
+      "- Tăng **chất xơ** từ từ: rau, trái cây ăn cả vỏ, yến mạch, các loại đậu.\n- Uống đủ nước, vận động mỗi ngày, đi vệ sinh đúng giờ và đừng nhịn. Kê chân lên ghế thấp khi ngồi sẽ dễ đi hơn.\n**Đi khám** nếu kéo dài vài tuần, có máu trong phân, đau bụng nhiều, nôn, hoặc sụt cân không rõ lý do.",
+    ask: ["bị táo bón nên ăn gì", "táo bón phải làm sao", "cách trị táo bón", "lâu ngày không đi ngoài được", "trẻ bị táo bón", "bà bầu bị táo bón"],
+    sources: ["constipation"],
+    anchor: ["tao bon", "khong di ngoai duoc", "kho di ngoai"],
+    next: ["water-need", "carbs", "exercise"],
+  },
+  {
+    id: "motion-sickness",
+    question: "Say xe thì làm sao cho đỡ?",
+    answer:
+      "- Ngồi ghế trước hoặc gần cửa sổ, **nhìn xa về phía trước**, không đọc sách hay xem điện thoại.\n- Trước khi đi ăn nhẹ, tránh ăn quá no và rượu bia; trên xe hít khí thoáng, nhắm mắt nghỉ, có thể ngậm gừng.\n- Thuốc say xe cần dùng **trước khi khởi hành** và hay gây buồn ngủ: hỏi dược sĩ trước, đừng lái xe sau khi uống.",
+    ask: ["say xe phải làm sao", "cách chống say xe", "say tàu xe uống gì", "đi xe hay bị ói", "say sóng"],
+    sources: ["motionSickness"],
+    anchor: ["say xe", "say tau", "say song", "say may bay", "di xe hay bi"],
+    next: ["travel", "headache"],
+  },
+  {
+    id: "hives",
+    question: "Bị dị ứng, nổi mề đay thì làm gì?",
+    answer:
+      "**Gọi 115 ngay** nếu sưng môi, lưỡi, mặt, khó thở, khàn tiếng, choáng váng: có thể là phản vệ.\nNếu chỉ ngứa và nổi mẩn:\n- Ngưng và tránh thứ nghi gây dị ứng (thức ăn, thuốc, mỹ phẩm…).\n- Mặc đồ thoáng, chườm mát, hạn chế gãi, tránh tắm nước nóng.\n- Có thể hỏi dược sĩ về thuốc chống dị ứng.\n**Đi khám** nếu lan rộng, kéo dài quá vài ngày hoặc hay tái lại. Nếu nghi do thuốc đang uống, hãy báo bác sĩ.",
+    ask: ["bị dị ứng nổi mề đay", "nổi mẩn ngứa khắp người", "dị ứng hải sản phải làm sao", "nổi mề đay kiêng gì", "dị ứng thời tiết", "dị ứng thuốc"],
+    sources: ["hives"],
+    anchor: ["di ung", "me day", "man ngua", "noi man"],
+    next: ["medicine-safety", "skin"],
+  },
+  {
+    id: "bites",
+    question: "Bị muỗi, ong, côn trùng đốt thì làm gì?",
+    answer:
+      "- Rửa sạch bằng nước và xà phòng, chườm lạnh, hạn chế gãi để khỏi nhiễm trùng.\n- Ong đốt: gạt bỏ ngòi ra càng sớm càng tốt. Còn ngứa thì hỏi dược sĩ về kem bôi.\n**Gọi 115** nếu khó thở, sưng mặt hoặc cổ, choáng, hoặc bị đốt rất nhiều nốt.\n**Đi khám** nếu chỗ đốt sưng nóng đỏ lan rộng, có mủ, hoặc sốt cao những ngày sau đó, vì có thể là sốt xuất huyết.",
+    ask: ["bị muỗi đốt ngứa quá", "ong đốt phải làm sao", "kiến ba khoang đốt", "côn trùng cắn bôi gì", "bị ong chích"],
+    sources: ["bites"],
+    anchor: ["muoi dot", "muoi can", "muoi chich", "ong dot", "ong chich", "con trung", "ba khoang", "kien can"],
+    next: ["dengue", "hives"],
+  },
+  {
+    id: "snake-bite",
+    question: "Bị rắn cắn thì sơ cứu thế nào?",
+    answer:
+      "**Gọi 115 và đến bệnh viện ngay**, kể cả khi chưa thấy đau nhiều.\n- Rời xa con rắn, giữ người bị cắn bình tĩnh và **nằm yên**, hạn chế cử động chỗ bị cắn.\n- Tháo nhẫn, đồng hồ, quần áo chật quanh vết cắn.\n- **Không** rạch da, hút nọc, chườm đá, đắp lá hay buộc garô.\n- Nhớ màu sắc, hình dạng con rắn hoặc chụp từ xa để báo bác sĩ, đừng cố bắt.",
+    ask: ["bị rắn cắn thì làm sao", "rắn độc cắn", "rắn lục cắn", "sơ cứu rắn cắn"],
+    sources: ["snakebite"],
+    anchor: ["ran can", "ran doc", "ran luc", "ran ho"],
+    next: ["when-doctor"],
+    doctor: true,
+  },
+  {
+    id: "choking",
+    question: "Hóc xương, hóc dị vật thì làm gì?",
+    answer:
+      "**Gọi 115 ngay** nếu không thở, không nói được hoặc tím tái. Trong lúc chờ, với người lớn và trẻ trên 1 tuổi: vỗ mạnh **5 cái** giữa hai bả vai, rồi ép bụng **5 cái**, lặp lại đến khi dị vật ra.\nNếu vẫn thở và nói bình thường mà vướng xương cá:\n- Ngừng ăn, **đừng** nuốt cơm nắm, chuối hay móc họng, vì xương có thể đâm sâu hơn.\n- Đến cơ sở tai mũi họng để gắp, nhất là khi đau nhiều, nuốt vướng, chảy máu.",
+    ask: ["hóc xương cá", "mắc xương cá phải làm sao", "hóc dị vật", "trẻ bị hóc", "nghẹn thức ăn không thở được"],
+    sources: ["choking"],
+    anchor: ["hoc xuong", "mac xuong", "hoc di vat", "bi hoc", "bi nghen", "nghen thuc an"],
+    next: ["when-doctor"],
+    doctor: true,
+  },
+  {
+    id: "fracture",
+    question: "Nghi gãy xương, bong gân thì làm gì?",
+    answer:
+      "- **Không nắn lại xương.** Giữ yên chỗ bị thương, nẹp tạm bằng vật cứng và khăn.\n- Chườm lạnh qua khăn 15–20 phút; có chảy máu thì ép gạc sạch.\n- Đến bệnh viện chụp phim nếu đau nhiều, biến dạng, không cử động hay không đứng được.\n**Gọi 115** nếu xương lòi ra ngoài, nghi chấn thương đầu, cổ, lưng, chảy máu nhiều, hoặc ngón tay, ngón chân tím lạnh, mất cảm giác.",
+    ask: ["gãy tay phải làm gì", "gãy chân", "bong gân mắt cá chân", "bị trật khớp", "té ngã sưng tay", "sơ cứu gãy xương"],
+    sources: ["fracture"],
+    anchor: ["gay tay", "gay chan", "gay xuong", "bong gan", "trat khop", "sai khop", "trat chan"],
+    next: ["when-doctor", "back-pain"],
+    doctor: true,
+  },
+  {
+    id: "cramps",
+    question: "Hay bị chuột rút thì làm sao?",
+    answer:
+      "- Khi đang rút: duỗi thẳng chân, kéo mũi chân về phía mình, xoa bóp nhẹ, chườm ấm.\n- Phòng: uống đủ nước, giãn cơ trước khi ngủ, khởi động trước khi tập.\n**Đi khám** nếu bị thường xuyên, kèm yếu cơ, một bên bắp chân sưng nóng đỏ, hoặc mới dùng thuốc nào đó.\nNếu chân còn **tê, châm chích kéo dài**, bạn nên kiểm tra đường huyết, vì đó có thể là dấu hiệu tổn thương thần kinh do tiểu đường.",
+    ask: ["sao hay bị chuột rút", "chuột rút ban đêm", "bị vọp bẻ phải làm sao", "chuột rút thiếu chất gì", "chuột rút bắp chân"],
+    sources: ["cramps"],
+    anchor: ["chuot rut", "vop be"],
+    next: ["nerve", "water-need"],
+  },
+  {
+    id: "snoring",
+    question: "Ngáy to có phải là bệnh không?",
+    answer:
+      "Thỉnh thoảng ngáy thì thường không đáng lo. Nằm nghiêng, giảm cân nếu thừa cân, bỏ thuốc lá, tránh rượu bia trước khi ngủ sẽ đỡ hơn.\n**Nên đi khám** nếu ngáy to gần như mỗi đêm, có lúc ngừng thở hoặc giật mình vì ngạt, sáng đau đầu, ban ngày buồn ngủ. Đó có thể là **ngưng thở khi ngủ**, hay gặp ở người thừa cân, tăng huyết áp và tiểu đường type 2.",
+    ask: ["ngáy to có phải bệnh không", "cách hết ngáy ngủ", "chồng ngáy to", "ngủ ngáy nhiều", "ngưng thở khi ngủ"],
+    sources: ["snoring"],
+    anchor: ["ngay to", "ngay ngu", "ngu ngay", "ngung tho", "het ngay", "tieng ngay"],
+    next: ["sleep-need", "weight", "blood-pressure"],
+  },
+  {
+    id: "depression",
+    question: "Trầm cảm là gì, khi nào nên đi khám?",
+    answer:
+      "Trầm cảm là **bệnh, không phải yếu đuối**, và điều trị được. Dấu hiệu thường gặp: buồn hoặc mất hứng thú gần như cả ngày, kéo dài **từ 2 tuần**, kèm mất ngủ hoặc ngủ nhiều, mệt, khó tập trung, ăn uống thay đổi, thấy mình vô dụng.\n- Kể với người bạn tin, giữ giờ ngủ, vận động nhẹ mỗi ngày.\n- **Nên khám chuyên khoa tâm thần hoặc tâm lý** nếu kéo dài từ 2 tuần hoặc ảnh hưởng tới sinh hoạt.\nNếu có ý nghĩ tự làm hại mình, hãy **gọi 115** hoặc đến bệnh viện gần nhất, và đừng ở một mình.",
+    ask: ["trầm cảm là gì", "dấu hiệu trầm cảm", "trầm cảm sau sinh", "buồn chán kéo dài không muốn làm gì", "làm sao để hết trầm cảm", "rối loạn lo âu là gì"],
+    sources: ["depression"],
+    anchor: ["tram cam", "buon chan", "lo au"],
+    next: ["sleep-stress", "worry"],
+    doctor: true,
+  },
+  {
+    id: "picky-eater",
+    question: "Trẻ biếng ăn phải làm sao?",
+    answer:
+      "- Cho ăn đúng bữa, cả nhà ăn cùng, phần nhỏ; **không ép**, không vừa ăn vừa xem điện thoại.\n- Món mới cứ thử lại nhiều lần, trẻ thường cần thời gian để quen.\n- Hạn chế sữa, nước ngọt, bánh kẹo sát bữa ăn.\n**Đi khám** nếu trẻ sụt cân, lâu không tăng cân, mệt lả, nôn nhiều. Trẻ **khát nhiều, tiểu nhiều, sụt cân nhanh** cần thử đường huyết ngay.",
+    ask: ["trẻ biếng ăn phải làm sao", "bé không chịu ăn", "con lười ăn", "trẻ chậm tăng cân", "làm sao để bé ăn ngon"],
+    sources: ["pickyEater"],
+    anchor: ["bieng an", "khong chiu an", "luoi an", "be an", "cham tang can"],
+    next: ["children", "general-checkup"],
+  },
+  {
+    id: "pregnancy-food",
+    question: "Mẹ bầu nên ăn gì, tránh gì?",
+    answer:
+      "- Ăn đa dạng: đạm nấu chín kỹ (thịt, cá, trứng, đậu), rau, trái cây, sữa tiệt trùng, cơm vừa phải.\n- Bổ sung **axit folic, sắt, canxi** theo hướng dẫn của bác sĩ.\n- **Tránh** rượu bia, thuốc lá, đồ sống hoặc tái, sữa chưa tiệt trùng, cá nhiều thủy ngân (cá kiếm, cá mập); cà phê dưới 200 mg caffeine mỗi ngày.\n- Đi khám thai đúng lịch và thử đường huyết thai kỳ ở **tuần 24–28**.",
+    ask: ["bầu ăn gì tốt cho con", "bà bầu nên ăn gì", "mang thai kiêng ăn gì", "bà bầu uống cà phê được không", "có thai 3 tháng đầu nên ăn gì", "dinh dưỡng cho mẹ bầu"],
+    sources: ["pregnancyFood"],
+    anchor: ["bau an", "bau nen an", "bau uong", "thai an", "thai kieng", "me bau", "mang thai nen an", "thang dau"],
+    next: ["gdm", "pregnancy", "anemia"],
   },
 ];

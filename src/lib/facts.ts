@@ -204,6 +204,7 @@ const FACTS: ReadonlyArray<readonly [string, string]> = [
   ["may thang|bao nhieu thang|khi nao & moc rang", "Trẻ thường mọc răng sữa đầu tiên khoảng **6 tháng tuổi** (sớm hoặc muộn vài tháng vẫn bình thường) và đủ **20 răng sữa** lúc chừng 2,5–3 tuổi."],
   ["vitamin c & co trong|thuc pham|co nhieu|trai cay|rau", "Vitamin C có nhiều trong **ổi, ớt chuông, kiwi, cam, quýt, đu đủ, dâu, bông cải xanh**. Ăn đủ rau và trái cây thường đã đủ. Lưu ý: uống vitamin C liều cao có thể làm màu nước GlucoScent bị sai (âm tính giả)."],
   // Lịch sử, văn hóa
+  ["ho chi minh|bac ho & sinh|ngay sinh|sinh nhat & nam|ngay|khi nao|bao gio|sinh nhat & !thanh pho|tp", "Chủ tịch **Hồ Chí Minh** sinh ngày **19/5/1890** tại Nghệ An, mất ngày **2/9/1969**."],
   ["dien bien phu & khi nao|nam nao|ngay nao|bao gio", "Chiến dịch Điện Biên Phủ diễn ra từ **13/3 đến 7/5/1954** và kết thúc thắng lợi ngày 7/5/1954."],
   ["quoc ca & viet nam|nuoc ta|la bai gi|ai sang tac|cua ai", "Quốc ca Việt Nam là bài **Tiến quân ca** của nhạc sĩ **Văn Cao**."],
   ["ha noi & ten cu|ten goi cu|ten xua|ngay xua ten ; thang long la gi|thang long la o dau", "Hà Nội xưa có tên **Thăng Long**, do vua Lý Thái Tổ đặt khi dời đô năm 1010. Tên Hà Nội có từ năm 1831."],

@@ -78,7 +78,26 @@ export function calculate(expression: string): number | null {
   return at === tokens.length && Number.isFinite(result) ? Math.round(result * 1e6) / 1e6 : null;
 }
 
+/** "căn bậc hai của 144", "5 bình phương", "2 mũ 10". */
+function readPower(question: string): string | null {
+  const q = plainVi(question).replace(/(\d)[.,](?=\d{3}(?!\d))/g, "$1");
+  const root = q.match(/\bcan (?:bac )?(hai|ba|2|3)? ?(?:cua )?(\d{1,12})\b/);
+  if (root && /\bcan (bac|hai|cua|2)\b/.test(q)) {
+    const cube = root[1] === "ba" || root[1] === "3";
+    const n = Number(root[2]);
+    const value = Math.round((cube ? Math.cbrt(n) : Math.sqrt(n)) * 1e6) / 1e6;
+    return `Căn bậc ${cube ? "ba" : "hai"} của ${formatNumber(n)} = **${formatNumber(value)}**`;
+  }
+  const power = q.match(/\b(\d{1,6}) (?:binh phuong|lap phuong|mu (\d{1,2}))\b/);
+  if (!power || /\b(met|km|cm) (binh|lap) phuong\b/.test(q)) return null;
+  const exponent = power[2] ? Number(power[2]) : /lap phuong/.test(power[0]) ? 3 : 2;
+  const value = Number(power[1]) ** exponent;
+  return value <= Number.MAX_SAFE_INTEGER ? `${power[1]} mũ ${exponent} = **${formatNumber(value)}**` : null;
+}
+
 function readSum(question: string): string | null {
+  const power = readPower(question);
+  if (power) return power;
   const text = plainVi(question)
     .replace(/(\d)\s*(?:nghin|ngan|k)\b/g, "$1000")
     .replace(/(\d)\s*trieu\b/g, "$1000000")

@@ -42,9 +42,11 @@ describe.skipIf(!process.env.LIVE_LOOKUP)("chạy thử với dịch vụ thật
       links.map(async (href, i) => {
         await pause((i % 8) * 400);
         const res = await fetch(href, { headers: { "User-Agent": "Mozilla/5.0 (link check)" }, signal: AbortSignal.timeout(20_000) }).catch((error: Error) => error.name);
-        return typeof res === "string" ? `${res} ${href}` : `${res.status}${res.redirected ? ` → ${res.url}` : ""} ${href}`;
+        if (typeof res === "string") return `${res} ${href}`;
+        const title = res.ok ? ((await res.text()).match(/<title[^>]*>([^<]*)/i)?.[1].trim() ?? "") : "";
+        return `${res.status}${res.redirected ? ` → ${res.url}` : ""} ${href} | ${title}`;
       }),
     );
-    process.stdout.write(states.filter((s) => !/^200 http/.test(s)).map((s) => `LIÊN KẾT ${s}\n`).join("") + `Liên kết: ${links.length}, mở được ngay ${states.filter((s) => s.startsWith("200")).length}\n`);
+    process.stdout.write(states.map((s) => `LIÊN KẾT ${s}\n`).join("") + `Liên kết: ${links.length}, mở được ngay ${states.filter((s) => s.startsWith("200")).length}\n`);
   });
 });

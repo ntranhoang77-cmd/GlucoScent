@@ -274,7 +274,14 @@ const PROVINCE_ALIASES: Array<[string, readonly string[]]> = [
   ...PROVINCES.filter((p) => !p.startsWith("TP.")).map((p): [string, readonly string[]] => [p, [normalizeVi(p)]]),
 ];
 
-function parseOrder(text: string, q: string): OrderPrefill | null {
+/** "mùa", "mưa", "múa" bỏ dấu đều thành "mua": câu có dấu mà không viết đúng "mua" thì không phải mua hàng. */
+const notBuying = (text: string) => {
+  const t = text.normalize("NFC");
+  return /(?<!\p{L})m(?:ùa|ưa|úa)(?!\p{L})/iu.test(t) && !/(?<!\p{L})mua(?!\p{L})/iu.test(t);
+};
+
+function parseOrder(text: string, asked: string): OrderPrefill | null {
+  const q = notBuying(text) ? asked.replace(/ mua(?= )/g, "") : asked;
   if (!has(q, BUY_VERBS) || has(q, OTHER_GOODS)) return null;
   const phone = text.match(/(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)/)?.[0];
   const months = Number(q.match(/ (\d{1,2}) (?:thang|vien) /)?.[1] ?? 0);

@@ -224,6 +224,21 @@ export const QUESTIONS: Array<[string, string]> = [
   ["mặt nhiều mụn phải làm sao", "skin"],
   ["tóc rụng nhiều quá", "hair-loss"],
   ["người gầy ăn gì để tăng cân", "gain-weight"],
+  ["nhức răng quá uống gì cho đỡ", "toothache"],
+  ["mấy ngày nay không đi ngoài được", "constipation"],
+  ["đi xe đường dài hay bị ói", "motion-sickness"],
+  ["ăn tôm xong nổi mẩn ngứa khắp người", "hives"],
+  ["bị ong đốt sưng tay", "bites"],
+  ["rắn lục cắn vào chân", "snake-bite"],
+  ["mắc xương cá trong cổ", "choking"],
+  ["bong gân mắt cá chân", "fracture"],
+  ["đêm hay bị vọp bẻ", "cramps"],
+  ["ngủ ngáy to quá", "snoring"],
+  ["dấu hiệu của trầm cảm", "depression"],
+  ["bé nhà mình lười ăn quá", "picky-eater"],
+  ["bà bầu 3 tháng đầu nên ăn gì", "pregnancy-food"],
+  ["nghẹt mũi khó ngủ", "cold"],
+  ["tập gym mấy buổi một tuần", "exercise"],
 ];
 
 /** Câu hỏi ngoài kho kiến thức: không được trả lời bừa bằng một mục có sẵn. */
