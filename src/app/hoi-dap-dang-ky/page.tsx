@@ -55,7 +55,7 @@ export default function AskAndRegisterPage() {
       <section id="hoi-dap" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
         <SectionHeading
           eyebrow="Trợ lý GlucoScent AI"
-          title="Hỏi nhanh, đáp rõ — bằng tiếng Việt."
+          title="Hỏi nhanh, đáp rõ, bằng tiếng Việt."
           description="Hỏi về tiểu đường, chỉ số xét nghiệm, ăn uống, sản phẩm hoặc một câu hỏi chung. Phần sức khỏe có dẫn nguồn để bạn kiểm tra. Trợ lý cũng đọc được màu nước từ ảnh bạn chụp, xử lý ngay trên máy của bạn. Việc chẩn đoán và dùng thuốc vẫn cần bác sĩ."
         />
         <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">

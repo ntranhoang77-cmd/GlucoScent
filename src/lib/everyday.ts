@@ -147,8 +147,23 @@ function convert(question: string): string | null {
   return `${show(n)} ${from[2]} = **${show((n * from[1]) / to[1])} ${to[2]}**`;
 }
 
+/** "Tháng 2 năm 2028 có bao nhiêu ngày?", "2028 có phải năm nhuận không?" */
+function calendar(q: string): string | null {
+  const isLeap = (year: number) => new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
+  const month = q.match(/ thang (\d{1,2})(?: nam (\d{4}))? co (?:bao nhieu|may) ngay /);
+  if (month && Number(month[1]) >= 1 && Number(month[1]) <= 12) {
+    const m = Number(month[1]);
+    if (m === 2 && !month[2]) return "Tháng 2 có **28 ngày**, riêng năm nhuận có **29 ngày**.";
+    const days = new Date(Date.UTC(Number(month[2] ?? 2027), m, 0)).getUTCDate();
+    return `Tháng ${m}${month[2] ? `/${month[2]}` : ""} có **${days} ngày**.`;
+  }
+  const year = Number(q.match(/ (\d{4}) (?:\w+ ){0,4}?nhuan /)?.[1] ?? 0);
+  if (!year) return null;
+  return isLeap(year) ? `Năm ${year} **là năm nhuận**, tháng 2 có 29 ngày.` : `Năm ${year} **không phải năm nhuận**, tháng 2 có 28 ngày.`;
+}
+
 export function everyday(question: string, now: Date): string | null {
   if (question.length > 140) return null;
   const q = ` ${normalizeVi(expandShorthand(question))} `;
-  return holiday(q, now) ?? otherDay(q, now) ?? yearQuestion(q, now) ?? worldClock(q, now) ?? convert(question);
+  return calendar(q) ?? holiday(q, now) ?? otherDay(q, now) ?? yearQuestion(q, now) ?? worldClock(q, now) ?? convert(question);
 }

@@ -193,6 +193,16 @@ function readBody(q: string): NumberAnswer | null {
       doctor: false,
     };
   }
+  if (cm >= 130 && cm <= 210 && !kg && /\b(can nang|nang bao nhieu|nang may|bao nhieu (kg|ky|ki|can|la vua|la chuan))\b/.test(q)) {
+    const at = (bmi: number) => Math.round(bmi * (cm / 100) ** 2);
+    return {
+      text: `Người lớn cao ${cm} cm thì cân nặng phù hợp khoảng **${at(18.5)}–${at(22.9)} kg** (BMI 18,5–22,9 theo thang châu Á).\nBạn nhắn thêm cân nặng của mình, ví dụ “cao 1m65 nặng 60 kg”, mình sẽ xếp loại giúp.\nThang này không dùng cho trẻ em, phụ nữ mang thai và người tập thể hình.`,
+      label: "Đã tính khoảng cân nặng",
+      sources: ["bmi"],
+      next: ["bmi", "weight", "exercise"],
+      doctor: false,
+    };
+  }
   const waist = Number(q.match(/\b(?:vong eo|vong bung|eo|bung)\D{0,12}(\d{2,3})(?!\d)/)?.[1] ?? 0);
   if (waist >= 50 && waist <= 180) {
     const female = /\b(nu|phu nu|vo|me|chi|co gai|con gai)\b/.test(q);

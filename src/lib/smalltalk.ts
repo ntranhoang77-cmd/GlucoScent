@@ -203,7 +203,7 @@ export function smallTalk(question: string, now = new Date()): SmallTalk | null 
   if (/\b(viet|lam|soan|sang tac) (\w+ ){0,3}(bai tho|tho|bai van|doan van|code|email|thu xin viec|kich ban|bai hat|caption|bai luan|tieu luan)\b|\bdich (\w+ ){0,6}(sang|ra) tieng\b|\b(lap trinh|ve) (giup|cho) (minh|toi|em)\b/.test(q)) {
     return { text: "Việc viết bài, dịch hay lập trình thì hiện mình chưa làm được. Mình trả lời tốt nhất về sức khỏe, tiểu đường, đọc chỉ số, kiến thức phổ thông, tính toán và sản phẩm GlucoScent.", next: ["dm-symptoms", "dm-tests", "what"] };
   }
-  if (/\b(ke|noi|co) (cho minh |cho toi )?(mot |vai )?(cau )?(chuyen )?(cuoi|vui|hai|dua)\b|\bchuyen (cuoi|vui)\b|\btruyen cuoi\b|\bnoi dua\b/.test(q)) {
+  if (/\b(ke|noi|co) (cho minh |cho toi )?(mot |vai )?(cau )?(chuyen )?(cuoi|vui|dua)\b|\b(chuyen|truyen) (cuoi|vui|hai)\b|\btruyen cuoi\b|\bnoi dua\b/.test(q)) {
     return { text: `${pick(JOKES, now.getTime() / 1000)}\n\nCười một chút cho bớt căng thẳng, đường huyết cũng dễ chịu hơn đấy.`, next: ["sleep-stress"] };
   }
   if (/\b(tra loi|noi) (sai|nham|lung tung)\b|\b(sai|nham) roi\b|\bkhong (dung|phai) (y|cau hoi|the|vay)\b|\b(do|te|chan|ngu) qua\b/.test(q)) {

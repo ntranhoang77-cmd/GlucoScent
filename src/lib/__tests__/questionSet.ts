@@ -239,6 +239,18 @@ export const QUESTIONS: Array<[string, string]> = [
   ["bà bầu 3 tháng đầu nên ăn gì", "pregnancy-food"],
   ["nghẹt mũi khó ngủ", "cold"],
   ["tập gym mấy buổi một tuần", "exercise"],
+  ["đau đầu gối khi leo cầu thang", "joint-pain"],
+  ["đi ngoài ra máu có phải bị trĩ", "hemorrhoids"],
+  ["miệng hôi hoài dù đánh răng kỹ", "bad-breath"],
+  ["bị nấc hoài không hết", "hiccups"],
+  ["mẹ em 70 tuổi hay quên trước quên sau", "memory"],
+  ["đứng lên là chóng mặt hoa mắt", "dizziness|anemia"],
+  ["nằm mãi mà không ngủ được", "insomnia"],
+  ["bé bị thủy đậu mấy ngày thì hết lây", "chickenpox"],
+  ["viên bị vỡ có đổi được không", "contact"],
+  ["mất ngủ phải làm sao", "insomnia"],
+  ["thực phẩm có chỉ số đường huyết thấp", "glycemic-index"],
+  ["trái cây nào có GI thấp", "glycemic-index|fruit"],
 ];
 
 /** Câu hỏi ngoài kho kiến thức: không được trả lời bừa bằng một mục có sẵn. */

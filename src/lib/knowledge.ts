@@ -286,7 +286,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     question: "Liên hệ GlucoScent bằng cách nào?",
     answer:
       "Bạn để lại số điện thoại (Zalo) ở mục **Đăng ký mua** và ghi điều cần hỏi vào ô ghi chú, đội ngũ GlucoScent sẽ gọi hoặc nhắn lại. Mình chưa có số tổng đài chính thức để cung cấp, nên bạn hãy cẩn thận với các số lạ tự nhận là GlucoScent.",
-    ask: ["số điện thoại hotline", "liên hệ tư vấn", "gặp nhân viên tư vấn", "cho mình gặp người thật", "địa chỉ công ty ở đâu", "email liên hệ", "fanpage facebook GlucoScent", "muốn hợp tác làm đại lý", "khiếu nại sản phẩm"],
+    ask: ["số điện thoại hotline", "liên hệ tư vấn", "gặp nhân viên tư vấn", "cho mình gặp người thật", "địa chỉ công ty ở đâu", "email liên hệ", "fanpage facebook GlucoScent", "muốn hợp tác làm đại lý", "khiếu nại sản phẩm", "viên bị vỡ có đổi được không", "hàng lỗi có đổi trả không", "nhận hàng bị bể thì làm sao"],
     next: ["after-order", "price", "about"],
     actions: [ACTION.contact],
   },

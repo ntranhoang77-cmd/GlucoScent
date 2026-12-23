@@ -225,7 +225,7 @@ const FACTS: ReadonlyArray<readonly [string, string]> = [
   ["vac xin|vaccine & phat minh|tim ra|dau tien", "**Edward Jenner** tạo ra vắc xin đầu tiên năm **1796** để ngừa bệnh đậu mùa."],
   ["internet|world wide web|www & phat minh|tao ra|sang lap", "**Tim Berners-Lee** đề xuất World Wide Web năm **1989**. Mạng Internet bên dưới phát triển từ ARPANET của Mỹ (1969)."],
   // Đời sống
-  ["so khan cap|so cap cuu|goi cap cuu|so cuu hoa|so cong an|goi so may|so dien thoai cap cuu|so chua chay", "Các số khẩn cấp ở Việt Nam (gọi miễn phí):\n- **115** Cấp cứu y tế\n- **114** Cứu hỏa, cứu nạn\n- **113** Công an\n- **112** Tìm kiếm cứu nạn\n- **111** Bảo vệ trẻ em"],
+  ["so khan cap|so cap cuu|goi cap cuu|so cuu hoa|thoai cuu hoa|goi cuu hoa|so cong an|thoai cong an|goi cong an|goi so may|so dien thoai cap cuu|so chua chay", "Các số khẩn cấp ở Việt Nam (gọi miễn phí):\n- **115** Cấp cứu y tế\n- **114** Cứu hỏa, cứu nạn\n- **113** Công an\n- **112** Tìm kiếm cứu nạn\n- **111** Bảo vệ trẻ em"],
   ["nam nhuan", "Năm nhuận có **366 ngày**, thêm ngày 29/2. Năm chia hết cho 4 là năm nhuận, trừ năm chia hết cho 100 mà không chia hết cho 400. Năm nhuận sắp tới là 2028."],
   ["1 nam|mot nam & bao nhieu ngay|may ngay|bao nhieu tuan|may tuan", "Một năm có **365 ngày** (năm nhuận 366), tức khoảng **52 tuần**."],
   ["1 ngay|mot ngay & bao nhieu gio|may gio|bao nhieu phut|bao nhieu giay & !ngu|di bo|tap|van dong", "Một ngày có **24 giờ** = 1.440 phút = 86.400 giây."],

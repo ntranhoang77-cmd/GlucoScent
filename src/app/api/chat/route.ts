@@ -181,9 +181,9 @@ async function runAgent({ client, model, direct }: Ai, turns: ChatTurn[], send: 
 
 /** Câu trả lời tại chỗ; câu hỏi chung ngoài kho kiến thức thì tra cứu thêm. */
 async function answerOffline(turns: ChatTurn[], signal: AbortSignal, ip: string): Promise<AgentEvent[]> {
-  const { events, lookup } = planAnswer(turns);
+  const { events, lookup, question } = planAnswer(turns);
   if (!lookup || isLookupLimited(ip)) return events;
-  const found = await lookUpTopic(turns[turns.length - 1].content, signal);
+  const found = await lookUpTopic(question, signal);
   return found ? [{ type: "step", label: "Đã tra cứu Wikipedia" }, { type: "text", text: found.text }, { type: "sources", sources: found.sources }] : events;
 }
 

@@ -142,7 +142,7 @@ export const COMMON: HealthEntry[] = [
     question: "Mỗi ngày nên ngủ bao nhiêu tiếng?",
     answer:
       "- **Người lớn 18–60 tuổi:** từ **7 giờ** trở lên mỗi đêm.\n- **Từ 65 tuổi:** 7–8 giờ.\n- **Tuổi teen (13–17):** 8–10 giờ; **trẻ 6–12 tuổi:** 9–12 giờ.\nĐể dễ ngủ: đi ngủ và thức dậy đúng giờ, bỏ điện thoại trước khi ngủ, không uống cà phê từ buổi chiều, phòng tối và mát.\nNếu ngáy to, hay ngưng thở khi ngủ hoặc mất ngủ trên vài tuần, bạn nên đi khám. Thiếu ngủ kéo dài cũng làm đường huyết khó kiểm soát hơn.",
-    ask: ["ngủ mấy tiếng là đủ", "một ngày nên ngủ bao nhiêu tiếng", "người lớn cần ngủ bao nhiêu giờ", "ngủ 5 tiếng có đủ không", "khó ngủ phải làm sao", "cách ngủ ngon", "ngủ mấy tiếng mỗi ngày"],
+    ask: ["ngủ mấy tiếng là đủ", "một ngày nên ngủ bao nhiêu tiếng", "người lớn cần ngủ bao nhiêu giờ", "ngủ 5 tiếng có đủ không", "ngủ mấy tiếng mỗi ngày"],
     sources: ["sleep"],
     anchor: ["ngu"],
     next: ["sleep-stress", "exercise"],
@@ -412,5 +412,86 @@ export const COMMON: HealthEntry[] = [
     sources: ["pregnancyFood"],
     anchor: ["bau an", "bau nen an", "bau uong", "thai an", "thai kieng", "me bau", "mang thai nen an", "thang dau"],
     next: ["gdm", "pregnancy", "anemia"],
+  },
+  {
+    id: "joint-pain",
+    question: "Đau khớp gối nên làm gì?",
+    answer:
+      "- Tránh ngồi xổm, leo cầu thang nhiều, bê nặng; vẫn đi lại nhẹ, đạp xe hoặc bơi để khớp khỏe.\n- Mới đau, sưng thì chườm lạnh 15–20 phút; đau lâu, cứng khớp thì chườm ấm.\n- Nếu thừa cân, giảm cân giúp khớp gối nhẹ gánh rõ rệt.\n**Đi khám** nếu khớp sưng nóng đỏ, sốt, không đứng được, hoặc đau kéo dài vài tuần. Đừng tự uống thuốc giảm đau dài ngày, nhất là khi có bệnh thận, dạ dày, tim mạch.",
+    ask: ["đau khớp gối phải làm sao", "đau đầu gối khi lên cầu thang", "thoái hóa khớp nên ăn gì", "nhức mỏi khớp", "đau khớp ở người lớn tuổi", "viêm khớp"],
+    sources: ["jointPain"],
+    anchor: ["khop", "dau goi"],
+    next: ["gout", "exercise", "weight"],
+  },
+  {
+    id: "hemorrhoids",
+    question: "Bị trĩ phải làm sao?",
+    answer:
+      "- Ăn nhiều chất xơ, uống đủ nước, **không rặn mạnh**, không ngồi bồn cầu quá lâu.\n- Ngâm hậu môn trong nước ấm 10–15 phút, vài lần mỗi ngày; vận động, tránh ngồi lâu.\n**Đi khám** nếu đi ngoài ra máu (đừng mặc định là trĩ, vì có thể do bệnh đại tràng), đau nhiều, búi trĩ không tự co lại, hoặc tự chăm sóc 1 tuần không đỡ.",
+    ask: ["bệnh trĩ có tự hết không", "bị trĩ nên ăn gì", "đi ngoài ra máu tươi", "búi trĩ sa ra ngoài", "trĩ ngoại"],
+    sources: ["hemorrhoids"],
+    anchor: ["bi tri", "benh tri", "bui tri", "tri noi", "tri ngoai", "ngoai ra mau"],
+    next: ["constipation", "water-need"],
+  },
+  {
+    id: "bad-breath",
+    question: "Hôi miệng do đâu, làm sao cho hết?",
+    answer:
+      "Thường do mảng bám, viêm nướu, sâu răng, khô miệng, hoặc món ăn như hành tỏi, cà phê, thuốc lá.\n- Đánh răng 2 lần mỗi ngày, dùng chỉ nha khoa, **cạo lưỡi**, uống đủ nước.\n- Kéo dài thì nên đi khám răng.\n**Đi cấp cứu** nếu người tiểu đường có hơi thở **mùi trái cây** kèm khát nhiều, nôn, mệt lả, thở nhanh: có thể là nhiễm toan ceton.",
+    ask: ["hôi miệng là do đâu", "cách trị hôi miệng", "hơi thở có mùi", "miệng có mùi hôi dù đã đánh răng", "khô miệng hôi miệng"],
+    sources: ["badBreath"],
+    anchor: ["hoi mieng", "hoi tho co mui", "mieng co mui"],
+    next: ["teeth", "dka"],
+  },
+  {
+    id: "hiccups",
+    question: "Nấc cụt làm sao cho hết?",
+    answer:
+      "Hầu hết tự hết sau vài phút. Bạn có thể thử: nín thở vài giây, uống từng ngụm nước lạnh, súc họng nước lạnh, hoặc thở chậm và sâu.\nPhòng: ăn chậm, tránh ăn quá no, đồ cay, nước có ga, rượu bia.\n**Đi khám** nếu nấc kéo dài **quá 48 giờ** hoặc làm bạn không ăn, không ngủ được.",
+    ask: ["nấc cụt làm sao hết", "bị nấc hoài không hết", "cách chữa nấc", "trẻ bị nấc cụt", "vì sao bị nấc"],
+    sources: ["hiccups"],
+    anchor: ["nac cut", "bi nac", "chua nac", "het nac", "nac hoai"],
+    next: ["reflux"],
+  },
+  {
+    id: "memory",
+    question: "Hay quên có phải là bệnh không?",
+    answer:
+      "Quên chút ít rồi nhớ lại thường do tuổi tác, thiếu ngủ hoặc căng thẳng.\n**Nên đi khám** nếu hỏi lặp lại nhiều lần, lạc đường quen, quên cách làm việc quen thuộc, đổi tính tình, hoặc quên ngày càng nặng. **Lú lẫn đột ngột** thì gọi 115.\n- Giúp trí nhớ: ngủ đủ, vận động, giữ huyết áp và đường huyết ổn định, trò chuyện, học điều mới.\nNguyên nhân có khi chữa được, như thiếu vitamin B12, bệnh tuyến giáp, trầm cảm hoặc do thuốc.",
+    ask: ["người lớn tuổi hay quên có phải bệnh không", "trí nhớ kém phải làm sao", "sa sút trí tuệ dấu hiệu", "ăn gì để tăng trí nhớ", "hay quên khi còn trẻ"],
+    sources: ["memory"],
+    anchor: ["hay quen", "tri nho", "sa sut tri tue", "dang tri", "alzheimer", "lu lan"],
+    next: ["sleep-need", "elderly"],
+  },
+  {
+    id: "dizziness",
+    question: "Hay chóng mặt là do đâu, nên làm gì?",
+    answer:
+      "- Ngồi hoặc nằm xuống ngay, đứng dậy từ từ, uống nước, không lái xe.\n- Người tiểu đường nên **đo đường huyết ngay**: chóng mặt kèm run tay, vã mồ hôi có thể là hạ đường huyết.\n- Choáng khi đứng dậy hay do thiếu nước, tụt huyết áp hoặc tác dụng của thuốc.\n**Gọi 115** nếu kèm méo miệng, yếu tay chân, nói khó, đau ngực, ngất hoặc đau đầu dữ dội. **Đi khám** nếu bị lại nhiều lần.",
+    ask: ["chóng mặt khi đứng dậy là bệnh gì", "hoa mắt chóng mặt phải làm sao", "chóng mặt buồn nôn", "rối loạn tiền đình", "đứng lên bị choáng"],
+    sources: ["dizziness"],
+    anchor: ["chong mat", "hoa mat", "tien dinh", "bi choang", "xay xam"],
+    next: ["low-sugar", "low-bp", "stroke"],
+    doctor: true,
+  },
+  {
+    id: "insomnia",
+    question: "Mất ngủ, khó ngủ thì phải làm sao?",
+    answer:
+      "- Đi ngủ và dậy đúng giờ, kể cả cuối tuần; tắt điện thoại trước khi ngủ 30–60 phút; phòng tối, mát, yên tĩnh.\n- Tránh cà phê, trà đặc sau buổi trưa và rượu bia buổi tối; ngủ trưa không quá 30 phút.\n- Nằm khoảng 20 phút chưa ngủ được thì dậy làm việc nhẹ rồi quay lại giường.\n**Đi khám** nếu mất ngủ kéo dài nhiều tuần hoặc ảnh hưởng ban ngày. Nếu bạn thức vì **tiểu đêm nhiều lần**, nên kiểm tra thêm đường huyết. Đừng tự mua thuốc ngủ.",
+    ask: ["mất ngủ phải làm sao", "khó ngủ về đêm", "làm sao để dễ ngủ", "nằm mãi không ngủ được", "mẹo ngủ ngon", "mất ngủ kéo dài"],
+    sources: ["insomnia"],
+    anchor: ["mat ngu", "kho ngu", "de ngu", "khong ngu duoc", "ngu khong duoc", "ngu ngon"],
+    next: ["sleep-need", "night-urine", "sleep-stress"],
+  },
+  {
+    id: "chickenpox",
+    question: "Thủy đậu có lây không, chăm sóc thế nào?",
+    answer:
+      "**Rất dễ lây** qua ho, hắt hơi và dịch mụn nước, từ 1–2 ngày trước khi nổi ban tới khi mụn nước **đóng vảy hết**.\n- Nghỉ ở nhà, cắt ngắn móng tay, tắm nước ấm nhẹ nhàng, mặc đồ thoáng. **Không** cho trẻ dùng aspirin.\n- **Đi khám sớm** nếu là người lớn, mẹ bầu, trẻ nhỏ dưới 1 tuổi, người có bệnh nền; hoặc khi khó thở, lơ mơ, sốt cao kéo dài, mụn mưng mủ.\n- Phòng tốt nhất là tiêm vắc xin.",
+    ask: ["thủy đậu có lây không", "bị thủy đậu kiêng gì", "trái rạ bao lâu khỏi", "thủy đậu ở người lớn", "bị thủy đậu có được tắm không"],
+    sources: ["chickenpox"],
+    anchor: ["thuy dau", "trai ra"],
+    next: ["vaccines", "fever"],
   },
 ];

@@ -73,6 +73,18 @@ export function topicOf(question: string) {
   return thing.length >= 2 ? { thing, detail } : { thing: clean(text), detail: undefined };
 }
 
+const PRONOUN = /(?<!\p{L})(?:của\s+)?(?:nó|họ|(?:ông|bà|cô|anh|chị) (?:ấy|ta|này|đó)|(?:người|nước|thành phố|tỉnh|con sông|sông|ngọn núi|núi|bệnh|con|loài|cây|món|chỗ|nơi|cái) (?:này|đó|ấy|kia)|ở đó|đó)(?!\p{L})/giu;
+const EMPTY = /(?<!\p{L})(?:thế|vậy|còn|thì|là|gì|nào|mấy|bao nhiêu|khoảng|có|những|các|nhỉ|ạ|hả|và)(?!\p{L})/giu;
+
+/** "Ông ấy sinh năm nào?" → "sinh năm nào": câu chỉ hỏi chi tiết mà không nói về ai, cái gì. Câu đủ ý thì trả null. */
+export function detailOnly(question: string): string | null {
+  const text = expandShorthand(question).normalize("NFC").replace(PRONOUN, " ").replace(/[?.!,]/g, " ").replace(/\s+/g, " ").trim();
+  const detail = DETAILS.find((d) => text.search(d.ask) >= 0);
+  if (!detail) return null;
+  const rest = clean(text.replace(detail.ask, " ").replace(EMPTY, " ").replace(EMPTY, " "));
+  return rest.length < 2 ? text.replace(/^(?:(?:thế|vậy|còn|và) )+/iu, "") : null;
+}
+
 export function canLookUp(question: string) {
   const plain = normalizeVi(question);
   return question.length <= 140 && !SKIP.test(plain) && !PERSONAL.test(plain) && !PERSONAL.test(question) && topicOf(question).thing.length >= 2;

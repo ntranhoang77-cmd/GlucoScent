@@ -1,5 +1,6 @@
 import { ACTION, type KnowledgeAction } from "./assistant";
 import type { ChatTurn } from "./chatInput";
+import { followUp } from "./followUp";
 import { SOURCES, type Source } from "./health";
 import { explainNumbers } from "./health/numbers";
 import { KNOWLEDGE, entryById, findEntries, questionsOf, type KnowledgeEntry } from "./knowledge";
@@ -342,8 +343,33 @@ function isClear(hits: Match[], top: Match & { onTopic?: boolean }) {
   return top.score >= SURE || (top.score >= LIKELY && top.strange <= 0.4 && top.score - second >= 0.03);
 }
 
+/**
+ * Đường huyết đang THẤP thì cần ăn đường ngay, đang CAO thì phải tránh. Nhầm hai bên là nguy hiểm nên xét bằng luật riêng.
+ * "Muốn hạ đường huyết" là muốn giảm, không phải đang bị thấp.
+ */
+const SUGAR_HIGH = / duong(?: huyet| trong mau)? (?:\w+ ){0,2}?(?:cao|tang|vot)(?= )/;
+const WANTS_LOWER = / (?:muon|cach|de|giup|meo|thuoc|lam sao|lam the nao|lam gi) (?:de |nao |nhanh |lam |cho )*(?:ha|giam) (?:nhanh )?duong | (?:muon|cach|de|giup|cho|lam sao) (?:\w+ ){0,3}?duong(?: huyet| trong mau)? (?:\w+ )?(?:ha|giam|xuong)(?= )/;
+const SUGAR_LOW = / (?:(?:bi|dang|hay|khi|luc|neu) ha|tut) duong |(?<! tieu| thao) duong(?: huyet| trong mau)? (?:\w+ ){0,2}?(?:ha|tut)(?= )(?! duoc| xuong duoc| can | huyet ap| noi| long| giang| tinh| nam| dong)| duong (?:huyet|trong mau) (?:\w+ ){0,2}?thap(?= )| duong(?: huyet)? (?:\w+ ){0,2}?xuong (?:qua |rat )?thap /;
+/** Các mục vẫn được trả lời khi câu hỏi nhắc tới hạ đường huyết, vì chính các mục này nói về nguyên nhân gây hạ. */
+const EXPLAINS_LOW = new Set(["low-sugar", "alcohol", "fasting-diet", "exercise", "insulin", "medicines", "medicine-safety", "children", "elderly", "gdm", "travel"]);
+
+function safeSugarTopic(q: string, top?: Match): string | null {
+  const wantsLower = WANTS_LOWER.test(q) || SUGAR_HIGH.test(q);
+  if (!wantsLower && SUGAR_LOW.test(q) && !/ chi so duong/.test(q) && !(top && EXPLAINS_LOW.has(top.entry.id))) return "low-sugar";
+  return wantsLower && top?.entry.id === "low-sugar" ? "high-sugar" : null;
+}
+
 /** Các mục trả lời được câu hỏi: thường là một, hai khi câu hỏi có hai ý rõ ràng. */
 export function matchEntries(question: string, previous?: string): { found: Match[]; close: Match[] } {
+  const result = matchByWords(question, previous);
+  // "Hả", "Hà Nội" bỏ dấu cũng thành "ha", không phải "hạ".
+  const said = question.normalize("NFC").replace(/(?<!\p{L})h[ảàáã](?!\p{L})/giu, " ");
+  const id = safeSugarTopic(` ${normalizeVi(expandShorthand(said))} `, result.found[0]);
+  const entry = id ? entryById(id) : undefined;
+  return entry ? { found: [{ entry, score: 1, strange: 0, missing: 0, evidence: 1 }], close: result.close } : result;
+}
+
+function matchByWords(question: string, previous?: string): { found: Match[]; close: Match[] } {
   const hits = search(question);
   let top = hits.find((h) => h.usable);
 
@@ -419,14 +445,27 @@ export type Plan = {
   events: AgentEvent[];
   /** Câu hỏi chung ngoài kho kiến thức: máy chủ nên thử tra cứu trước, không được thì mới dùng `events`. */
   lookup: boolean;
+  /** Câu hỏi đầy đủ sau khi ghép với câu trước ("còn Hàn Quốc?" → "Dân số Hàn Quốc?"). */
+  question: string;
 };
+
+/** Câu trước là câu hỏi chung (đã trả lời bằng kiến thức phổ thông hoặc tra cứu) thì mới ghép câu nối tiếp. */
+function completeQuestion(turns: readonly ChatTurn[], now: Date): string {
+  const asked = turns.filter((t) => t.role === "user").slice(-5).map((t) => t.content);
+  const isGeneral = (question: string) => smallTalk(question, now)?.sure || planAnswer([{ role: "user", content: question }], now).lookup;
+  return asked.slice(1).reduce((before, question) => {
+    const full = followUp(question, before);
+    return full && isGeneral(before) ? full : question;
+  }, asked[0] ?? "");
+}
 
 /** Trả lời tại chỗ: hiểu ý câu hỏi theo luật, gọi đúng công cụ, rồi mới tìm trong kho kiến thức. */
 export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
-  const question = turns.at(-1)?.content ?? "";
+  const question = completeQuestion(turns, now);
   const q = ` ${normalizeVi(expandShorthand(question))} `;
-  const previous = turns.slice(0, -1).filter((t) => t.role === "user").at(-1)?.content;
-  const only = (text: string, ...events: AgentEvent[]): Plan => ({ events: [{ type: "text", text }, ...events], lookup: false });
+  // Câu đã ghép đủ ý thì không cần xét thêm câu trước.
+  const previous = question === turns.at(-1)?.content ? turns.slice(0, -1).filter((t) => t.role === "user").at(-1)?.content : undefined;
+  const only = (text: string, ...events: AgentEvent[]): Plan => ({ events: [{ type: "text", text }, ...events], lookup: false, question });
 
   const crisis = crisisReply(question);
   if (crisis) return only(crisis);
@@ -490,7 +529,7 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
   }
   const steps = events.filter((e) => e.type === "step");
   const rest = events.filter((e) => e.type !== "step");
-  return { events: [...steps, { type: "text", text: texts.join("\n\n") }, ...rest], lookup };
+  return { events: [...steps, { type: "text", text: texts.join("\n\n") }, ...rest], lookup, question };
 }
 
 export const planOffline = (turns: readonly ChatTurn[]) => planAnswer(turns).events;
