@@ -11,7 +11,7 @@ import { isPlanMonths, normalizePhone, sanitizeRegistration, validateRegistratio
 import { SITE } from "@/lib/site";
 
 /**
- * Nhận đăng ký đặt trước → kiểm tra dữ liệu → lưu (webhook hoặc tệp, xem src/lib/registrations.ts).
+ * Nhận đăng ký đặt trước → kiểm tra dữ liệu → lưu (kho Blob, webhook hoặc tệp, xem src/lib/registrations.ts).
  */
 
 type Payload = Record<string, unknown>;

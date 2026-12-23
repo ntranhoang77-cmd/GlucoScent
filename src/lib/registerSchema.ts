@@ -6,6 +6,15 @@
 export const PLAN_MONTHS = [1, 3, 6] as const;
 export type PlanMonths = (typeof PLAN_MONTHS)[number];
 
+/** 34 tỉnh, thành (gợi ý trong form và để Trợ lý nhận ra địa danh khách nhắc tới). */
+export const PROVINCES = [
+  "Hà Nội", "TP. Hồ Chí Minh", "Hải Phòng", "Đà Nẵng", "Cần Thơ", "Huế",
+  "An Giang", "Bắc Ninh", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Điện Biên", "Đồng Nai", "Đồng Tháp",
+  "Gia Lai", "Hà Tĩnh", "Hưng Yên", "Khánh Hòa", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai",
+  "Nghệ An", "Ninh Bình", "Phú Thọ", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sơn La", "Tây Ninh",
+  "Thái Nguyên", "Thanh Hóa", "Tuyên Quang", "Vĩnh Long",
+];
+
 /** Độ dài tối đa của từng trường (ký tự). */
 export const FIELD_LIMITS = {
   name: 120,
@@ -46,10 +55,12 @@ export const compactPhone = (raw: string) => raw.replace(/[\s.()-]/g, "");
 /** Chuẩn hóa về dạng 0xxxxxxxxx để lưu và chống trùng (+84 / 84 → 0). */
 export const normalizePhone = (raw: string) => compactPhone(raw).replace(/^\+?84/, "0");
 
+export const isPhone = (raw: string) => PHONE_RE.test(compactPhone(raw));
+
 export function validateRegistration(input: RegisterInput): RegisterErrors {
   const errors: RegisterErrors = {};
   if (input.name.trim().length < 2) errors.name = "Vui lòng nhập họ tên.";
-  if (!PHONE_RE.test(compactPhone(input.phone))) errors.phone = "Số điện thoại chưa hợp lệ (VD: 0912 345 678).";
+  if (!isPhone(input.phone)) errors.phone = "Số điện thoại chưa hợp lệ (VD: 0912 345 678).";
   if (input.email.trim() && !EMAIL_RE.test(input.email.trim())) errors.email = "Email chưa hợp lệ.";
   if (!input.province.trim()) errors.province = "Vui lòng nhập tỉnh/thành.";
   if (input.address.trim().length < 5) errors.address = "Vui lòng nhập địa chỉ nhận hàng.";

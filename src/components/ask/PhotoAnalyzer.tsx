@@ -1,11 +1,12 @@
 "use client";
 
-import { Camera, Crosshair, Droplet, ImagePlus, Loader2, Pipette, ScanLine, ShieldCheck, SunMedium, Timer, X } from "lucide-react";
+import { Camera, Check, Droplet, ImagePlus, Loader2, Pipette, RotateCcw, ScanLine, ShieldCheck, SunMedium, Timer, TriangleAlert, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import {
   CONFIDENCE_TEXT,
   MAX_LEVEL,
   NOTE_TEXT,
+  combineShots,
   estimateWhite,
   readWaterColor,
   rgbToCss,
@@ -14,8 +15,11 @@ import {
   type Confidence,
   type RGB,
   type RegionSample,
+  type TestResult,
 } from "@/lib/colorAnalysis";
-import { COLOR_SCALE, RESULT_COPY } from "@/lib/site";
+import { NOT_BLOOD_SUGAR, SITUATIONS, adviceFor, type SituationId } from "@/lib/medical";
+import { COLOR_SCALE } from "@/lib/site";
+import { detectWater } from "@/lib/waterDetect";
 import { cn } from "@/lib/cn";
 import { ScaleStrip } from "./ScaleStrip";
 
@@ -27,11 +31,24 @@ type Point = { x: number; y: number };
 type Size = { width: number; height: number };
 type Tool = "water" | "white";
 type Phase = "empty" | "loading" | "ready";
+type Region = Point & { rx: number; ry: number };
+type Shot = { id: number; reading: ColorReading };
+
+export type PhotoResult = { test: TestResult; situations: SituationId[] };
+
+/**
+ * Các ảnh của lần thử gần nhất, chỉ giữ mức màu trong bộ nhớ trang (không giữ ảnh, tải lại trang là mất).
+ * Nhờ vậy đóng rồi mở lại hộp thoại để chụp lại vẫn tính là cùng một lần thử.
+ */
+const TEST_WINDOW_MS = 10 * 60 * 1000;
+let lastTest: { shots: Shot[]; situations: SituationId[]; at: number } | null = null;
+const recentTest = () => (lastTest && Date.now() - lastTest.at < TEST_WINDOW_MS ? lastTest : null);
+let photoCounter = 0;
 
 const TIPS = [
   { icon: Timer, text: "Chụp trong khoảng 20–30 giây sau khi đi vệ sinh, trước khi xả nước." },
   { icon: SunMedium, text: "Bật đèn phòng và tắt đèn flash để tránh lóa sáng." },
-  { icon: ScanLine, text: "Chụp từ trên xuống, lấy cả phần sứ trắng quanh vùng nước để cân bằng màu." },
+  { icon: ScanLine, text: "Chụp từ trên xuống, để vùng nước ở giữa và lấy cả phần sứ trắng xung quanh." },
 ];
 
 const CONFIDENCE_STYLE: Record<Confidence, string> = {
@@ -51,20 +68,22 @@ function looksLikeCeramic(sample: RegionSample) {
   return sample.used >= 12 && max >= 90 && (max - min) / max <= 0.45 && !(b > r && (b - r) / max > 0.15);
 }
 
-function Marker({ point, size, kind }: { point: Point; size: Size; kind: Tool }) {
+/** Khung vùng nước đang được đọc hoặc điểm sứ trắng người dùng chọn. */
+function Marker({ region, size, kind }: { region: Region; size: Size; kind: Tool }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute aspect-square min-w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white",
+        "pointer-events-none absolute min-h-7 min-w-7 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-white",
         kind === "water"
           ? "shadow-[0_0_0_2px_var(--color-brand),0_2px_10px_rgba(15,23,42,0.45)]"
           : "border-dashed shadow-[0_0_0_2px_rgba(15,23,42,0.6)]",
       )}
       style={{
-        left: `${(point.x / size.width) * 100}%`,
-        top: `${(point.y / size.height) * 100}%`,
-        width: `${((2 * sampleRadius(size)) / size.width) * 100}%`,
+        left: `${(region.x / size.width) * 100}%`,
+        top: `${(region.y / size.height) * 100}%`,
+        width: `${((2 * region.rx) / size.width) * 100}%`,
+        height: `${((2 * region.ry) / size.height) * 100}%`,
       }}
     />
   );
@@ -72,11 +91,12 @@ function Marker({ point, size, kind }: { point: Point; size: Size; kind: Tool })
 
 type Props = {
   onClose: () => void;
-  onResult: (reading: ColorReading) => void;
+  onResult: (result: PhotoResult) => void;
 };
 
 /**
- * Hộp thoại đọc màu nước từ ảnh: chụp/chọn ảnh → chạm vào vùng nước → so với thang 5 mức.
+ * Hộp thoại đọc màu nước từ ảnh: chụp/chọn ảnh → tự quét vùng nước → so với thang 5 mức → hướng dẫn theo tình huống.
+ * Chụp nhiều ảnh trong cùng một lần thử thì gộp lại thành một kết quả chung.
  * Ảnh chỉ được vẽ lên canvas ngay trên trình duyệt; không tải lên máy chủ, không lưu lại.
  */
 export function PhotoAnalyzer({ onClose, onResult }: Props) {
@@ -87,15 +107,18 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
   const resultRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pixelsRef = useRef<ImageData | null>(null);
-  const loadIdRef = useRef(0);
+  const photoIdRef = useRef(0);
 
   const [phase, setPhase] = useState<Phase>("empty");
   const [error, setError] = useState<string | null>(null);
   const [size, setSize] = useState<Size | null>(null);
+  const [manual, setManual] = useState(false);
   const [tool, setTool] = useState<Tool>("water");
-  const [white, setWhite] = useState<{ color: RGB; point: Point | null } | null>(null);
-  const [water, setWater] = useState<{ sample: RegionSample; point: Point } | null>(null);
+  const [white, setWhite] = useState<{ color: RGB; region: Region | null } | null>(null);
+  const [water, setWater] = useState<{ sample: RegionSample; region: Region; auto: boolean } | null>(null);
   const [hint, setHint] = useState<string | null>(null);
+  const [shots, setShots] = useState<Shot[]>(() => recentTest()?.shots ?? []);
+  const [situations, setSituations] = useState<SituationId[]>(() => recentTest()?.situations ?? []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -104,10 +127,10 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       pickRef.current?.focus();
     }
     const canvas = canvasRef.current;
-    const loads = loadIdRef;
+    const photoId = photoIdRef;
     return () => {
       // Đóng hộp thoại → bỏ ảnh khỏi bộ nhớ.
-      loads.current++;
+      photoId.current = 0;
       pixelsRef.current = null;
       if (canvas) {
         canvas.width = 0;
@@ -116,9 +139,13 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
     };
   }, []);
 
-  const reading = useMemo(() => (water ? readWaterColor(water.sample, white?.color ?? null) : null), [water, white]);
+  const test = useMemo(() => combineShots(shots.map((s) => s.reading)), [shots]);
 
-  // Sau mỗi lần chạm vào vùng nước: cuộn vừa đủ để thấy thẻ kết quả (màn hình điện thoại thấp).
+  useEffect(() => {
+    lastTest = shots.length ? { shots, situations, at: Date.now() } : null;
+  }, [shots, situations]);
+
+  // Đọc xong vùng nước: cuộn vừa đủ để thấy thẻ kết quả (màn hình điện thoại thấp).
   useEffect(() => {
     const body = bodyRef.current;
     const card = resultRef.current;
@@ -144,12 +171,14 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       return;
     }
 
-    const id = ++loadIdRef.current;
+    const id = ++photoCounter;
+    photoIdRef.current = id;
     setPhase("loading");
     setError(null);
     setHint(null);
     setWater(null);
     setWhite(null);
+    setManual(false);
     setTool("water");
 
     const url = URL.createObjectURL(file);
@@ -157,7 +186,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       const img = new Image();
       img.src = url;
       await img.decode();
-      if (id !== loadIdRef.current) return;
+      if (id !== photoIdRef.current) return;
 
       const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
       const width = Math.max(1, Math.round(img.naturalWidth * scale));
@@ -171,12 +200,20 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       const pixels = ctx.getImageData(0, 0, width, height);
       pixelsRef.current = pixels;
 
-      const autoWhite = estimateWhite(pixels.data, width, height);
-      setWhite(autoWhite ? { color: autoWhite, point: null } : null);
       setSize({ width, height });
       setPhase("ready");
+      const scan = detectWater(pixels.data, width, height);
+      const ceramic = scan ? scan.white : estimateWhite(pixels.data, width, height);
+      setWhite(ceramic && { color: ceramic, region: null });
+      if (scan) {
+        setWater({ sample: scan.sample, region: scan, auto: true });
+        record(id, scan.sample, ceramic);
+      } else {
+        setManual(true);
+        setHint("Chưa nhận ra vùng nước trong ảnh này. Hãy chạm vào giữa vùng nước, hoặc chụp lại từ trên xuống.");
+      }
     } catch {
-      if (id !== loadIdRef.current) return;
+      if (id !== photoIdRef.current) return;
       pixelsRef.current = null;
       setSize(null);
       setPhase("empty");
@@ -186,29 +223,49 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
     }
   }
 
+  /** Ghi (hoặc thay) kết quả của một ảnh trong lần thử hiện tại. */
+  function record(id: number, sample: RegionSample, ceramic: RGB | null) {
+    const shot: Shot = { id, reading: readWaterColor(sample, ceramic) };
+    setShots((prev) => (prev.some((s) => s.id === id) ? prev.map((s) => (s.id === id ? shot : s)) : [...prev, shot]));
+  }
+
+  function startNewTest() {
+    photoIdRef.current = 0;
+    pixelsRef.current = null;
+    setShots([]);
+    setSituations([]);
+    setWater(null);
+    setWhite(null);
+    setHint(null);
+    setPhase("empty");
+  }
+
   function pick(point: Point, mode: Tool) {
     const pixels = pixelsRef.current;
     if (!pixels) return;
-    const sample = sampleRegion(pixels.data, pixels.width, pixels.height, point.x, point.y, sampleRadius(pixels));
+    const radius = sampleRadius(pixels);
+    const region: Region = { ...point, rx: radius, ry: radius };
+    const sample = sampleRegion(pixels.data, pixels.width, pixels.height, point.x, point.y, radius);
     if (!sample) return;
 
     if (mode === "white") {
       if (!looksLikeCeramic(sample)) {
-        setHint("Điểm này chưa giống sứ trắng — hãy chạm vào phần sứ trắng sáng, ngoài vùng nước, không bị bóng đổ hay lóa sáng.");
+        setHint("Điểm này chưa giống sứ trắng. Hãy chạm vào phần sứ trắng sáng, ngoài vùng nước, không bị bóng đổ hay lóa sáng.");
         return;
       }
-      setWhite({ color: sample.color, point });
+      setWhite({ color: sample.color, region });
       setTool("water");
       setHint(water ? null : "Đã cân bằng màu. Giờ hãy chạm vào giữa vùng nước.");
+      if (water) record(photoIdRef.current, water.sample, sample.color);
       return;
     }
     if (sample.used < 12) {
       // Gần như toàn bộ vùng chạm bị lóa sáng hoặc quá tối → không đoán mức màu.
-      setWater(null);
-      setHint("Vùng này bị lóa sáng hoặc quá tối nên không đọc được màu — hãy chạm vào chỗ nước khác.");
+      setHint("Vùng này bị lóa sáng hoặc quá tối nên không đọc được màu. Hãy chạm vào chỗ nước khác.");
       return;
     }
-    setWater({ sample, point });
+    setWater({ sample, region, auto: false });
+    record(photoIdRef.current, sample, white?.color ?? null);
     setHint(null);
   }
 
@@ -225,11 +282,8 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
     );
   };
 
-  const readCenter = () => {
-    if (!size) return;
-    setTool("water");
-    pick({ x: size.width / 2, y: size.height / 2 }, "water");
-  };
+  const toggleSituation = (id: SituationId) =>
+    setSituations((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   const onDrop = (e: DragEvent<HTMLDialogElement>) => {
     e.preventDefault();
@@ -237,13 +291,12 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
   };
 
   const submit = () => {
-    if (!reading) return;
-    onResult(reading);
+    if (!test) return;
+    onResult({ test, situations });
     close();
   };
 
-  const scale = reading ? COLOR_SCALE[reading.level] : null;
-  const changed = (reading?.level ?? 0) > 0;
+  const advice = test && adviceFor(test.level, situations);
 
   return (
     <dialog
@@ -262,10 +315,10 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
           </span>
           <div className="min-w-0">
             <h2 id="photo-analyzer-title" className="text-[15px] font-bold text-ink">
-              Đọc màu nước từ ảnh
+              Quét màu nước từ ảnh
             </h2>
             <p id="photo-analyzer-desc" className="text-xs text-ink-soft">
-              Thang 5 mức · ảnh không rời máy của bạn
+              Tự nhận vùng nước · ảnh không rời máy của bạn
             </p>
           </div>
         </div>
@@ -286,14 +339,14 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               {phase === "loading" ? (
                 <p role="status" className="flex items-center justify-center gap-2 py-8 text-sm font-medium text-ink-soft">
                   <Loader2 className="h-5 w-5 animate-spin text-brand" aria-hidden />
-                  Đang mở ảnh…
+                  Đang quét màu nước…
                 </p>
               ) : (
                 <>
                   <ImagePlus className="mx-auto h-8 w-8 text-brand" aria-hidden />
                   <p className="mt-2 text-[15px] font-semibold text-ink">Chụp hoặc chọn ảnh lòng bồn cầu</p>
                   <p className="text-pretty mt-1 text-[13px] leading-relaxed text-ink-soft">
-                    Sau đó chạm vào vùng nước — trợ lý sẽ so màu với thang 5 mức của GlucoScent.
+                    Trợ lý tự tìm vùng nước, so với thang 5 mức và cho biết đường trong nước tiểu ở mức nào.
                   </p>
                   <button
                     ref={pickRef}
@@ -307,6 +360,16 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                 </>
               )}
             </div>
+            {test && phase === "empty" && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-mist/60 px-3.5 py-2.5 text-[13px] text-brand-deep">
+                <span>
+                  Lần thử này đã có {test.shots} ảnh (mức {test.level}). Ảnh tiếp theo sẽ được gộp chung.
+                </span>
+                <button type="button" onClick={startNewTest} className="min-h-9 font-semibold underline underline-offset-2">
+                  Bắt đầu lần thử mới
+                </button>
+              </div>
+            )}
             {error && (
               <p role="alert" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-900">
                 {error}
@@ -327,8 +390,26 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
         )}
 
         <div hidden={phase !== "ready"}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div role="group" aria-label="Chọn vùng cần chạm trên ảnh" className="inline-flex rounded-full border border-slate-200/80 bg-surface p-1">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[13px] leading-relaxed text-ink-soft">
+              {manual
+                ? tool === "water"
+                  ? "Chạm vào giữa vùng nước trong lòng bồn cầu."
+                  : "Chạm vào phần sứ trắng sáng, ngoài vùng nước."
+                : "Đã tự quét vùng nước (khung tròn). Sai vùng thì chạm vào đúng chỗ nước."}
+            </p>
+            {!manual && (
+              <button
+                type="button"
+                onClick={() => setManual(true)}
+                className="min-h-9 shrink-0 rounded-full px-2 text-[13px] font-semibold text-accent-ink transition hover:text-brand"
+              >
+                Chỉnh tay
+              </button>
+            )}
+          </div>
+          {manual && (
+            <div role="group" aria-label="Chọn vùng cần chạm trên ảnh" className="mt-2 inline-flex rounded-full border border-slate-200/80 bg-surface p-1">
               {(
                 [
                   ["water", Droplet, "Vùng nước"],
@@ -344,7 +425,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                     setHint(null);
                   }}
                   className={cn(
-                    "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition sm:px-3.5",
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition",
                     tool === value ? "bg-white text-brand shadow-sm ring-1 ring-slate-200/80" : "text-ink-soft hover:text-ink",
                   )}
                 >
@@ -353,25 +434,10 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={readCenter}
-              aria-label="Đọc vùng giữa ảnh"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-accent-ink transition hover:text-brand"
-            >
-              <Crosshair className="h-4 w-4" aria-hidden />
-              <span className="sm:hidden">Giữa ảnh</span>
-              <span className="hidden sm:inline">Đọc vùng giữa ảnh</span>
-            </button>
-          </div>
-          <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">
-            {tool === "water"
-              ? "Chạm vào giữa vùng nước trong lòng bồn cầu."
-              : "Chạm vào phần sứ trắng sáng (ngoài vùng nước) để cân bằng màu theo ánh sáng thực tế."}
-          </p>
+          )}
 
           <div
-            className="relative mx-auto mt-3 overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200 [--photo-max-h:40dvh] sm:[--photo-max-h:46vh]"
+            className="relative mx-auto mt-3 overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200 [--photo-max-h:32dvh] sm:[--photo-max-h:36vh]"
             style={
               size
                 ? {
@@ -385,64 +451,113 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               ref={canvasRef}
               onClick={onCanvasClick}
               role="img"
-              aria-label="Ảnh bạn đã chọn. Chạm vào vùng nước để đọc màu."
+              aria-label="Ảnh bạn đã chọn. Vùng nước được tự quét; chạm vào ảnh để chọn vùng khác."
               className={cn("absolute inset-0 block h-full w-full touch-manipulation", tool === "white" ? "cursor-cell" : "cursor-crosshair")}
             />
-            {size && white?.point && <Marker point={white.point} size={size} kind="white" />}
-            {size && water && <Marker point={water.point} size={size} kind="water" />}
+            {size && white?.region && <Marker region={white.region} size={size} kind="white" />}
+            {size && water && <Marker region={water.region} size={size} kind="water" />}
           </div>
 
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">
-            {white
-              ? white.point
-                ? "Đã cân bằng màu theo điểm sứ trắng bạn chọn (vòng nét đứt)."
-                : "Đã tự cân bằng màu theo phần sứ trắng trong ảnh."
-              : "Chưa thấy phần sứ trắng rõ ràng — chọn “Sứ trắng” rồi chạm vào phần sứ trắng để kết quả sát hơn."}
-          </p>
           {hint && (
             <p role="status" className="mt-2 rounded-xl border border-sky-200 bg-mist/60 px-3.5 py-2.5 text-[13px] text-brand-deep">
               {hint}
             </p>
           )}
 
-          <div ref={resultRef} aria-live="polite" className="mt-4">
-            {reading && scale ? (
+          <div ref={resultRef} aria-live="polite" className="mt-3">
+            {test && advice ? (
               <div
                 className={cn(
                   "rounded-2xl border p-4",
-                  changed ? "border-amber-200/80 bg-amber-50/60" : "border-emerald-200/80 bg-emerald-50/50",
+                  test.level > 0 ? "border-amber-200/80 bg-amber-50/60" : "border-emerald-200/80 bg-emerald-50/50",
                 )}
               >
                 <div className="flex items-center gap-3">
                   <span
                     aria-hidden
                     className="h-12 w-12 shrink-0 rounded-xl shadow-inner ring-1 ring-slate-300/70"
-                    style={{ backgroundColor: rgbToCss(reading.corrected) }}
+                    style={{ backgroundColor: rgbToCss(test.color) }}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-bold text-ink">
-                      Mức {reading.level}/{MAX_LEVEL} · {scale.name}
+                    <p className="text-xs text-ink-soft">Đường trong nước tiểu</p>
+                    <p className="text-lg font-bold leading-tight text-ink">{advice.sugar}</p>
+                    <p className="text-[13px] text-ink-soft">
+                      Mức {test.level}/{MAX_LEVEL} · {COLOR_SCALE[test.level].name}
                     </p>
-                    <p className="text-[13px] text-ink-soft">{changed ? RESULT_COPY.changed.title : RESULT_COPY.normal.title}</p>
                   </div>
-                  <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold", CONFIDENCE_STYLE[reading.confidence])}>
-                    Tin cậy: {CONFIDENCE_TEXT[reading.confidence]}
+                  <span className={cn("shrink-0 self-start rounded-full px-2.5 py-1 text-[11px] font-semibold", CONFIDENCE_STYLE[test.confidence])}>
+                    Tin cậy: {CONFIDENCE_TEXT[test.confidence]}
                   </span>
                 </div>
-                <ScaleStrip position={reading.position} className="mt-3.5" />
-                <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
-                  {changed ? RESULT_COPY.changed.body : RESULT_COPY.normal.body}
-                </p>
-                {reading.notes.length > 0 && (
-                  <ul className="mt-2.5 space-y-1.5">
-                    {reading.notes.map((note) => (
-                      <li key={note} className="flex gap-2 text-[13px] leading-relaxed text-ink-soft">
-                        <span aria-hidden className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-                        {NOTE_TEXT[note]}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ScaleStrip position={test.position} className="mt-3.5" />
+
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+                  {shots.map((shot, i) => (
+                    <span key={shot.id} className="inline-flex items-center gap-1 rounded-full bg-white py-0.5 pl-2.5 pr-1 font-medium text-ink ring-1 ring-slate-200">
+                      Ảnh {i + 1}: mức {Math.round(shot.reading.position)}
+                      <button
+                        type="button"
+                        onClick={() => setShots((prev) => prev.filter((x) => x.id !== shot.id))}
+                        aria-label={`Bỏ ảnh ${i + 1} khỏi lần thử`}
+                        className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 hover:bg-surface hover:text-ink"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </span>
+                  ))}
+                  {test.shots > 1 && (
+                    <span className={cn("inline-flex items-center gap-1 font-semibold", test.consistent ? "text-emerald-700" : "text-amber-800")}>
+                      {test.consistent ? <Check className="h-4 w-4" aria-hidden /> : <TriangleAlert className="h-4 w-4" aria-hidden />}
+                      {test.consistent ? "Đồng nhất" : "Lệch nhau, hãy chụp thêm một ảnh"}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={startNewTest}
+                    className="ml-auto inline-flex min-h-8 items-center gap-1 rounded-full px-1.5 font-semibold text-accent-ink hover:text-brand"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                    Lần thử mới
+                  </button>
+                </div>
+
+                <fieldset className="mt-4">
+                  <legend className="text-[13px] font-semibold text-ink">Bạn có đang trong tình huống nào không?</legend>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {SITUATIONS.map(({ id, label }) => {
+                      const on = situations.includes(id);
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleSituation(id)}
+                          className={cn(
+                            "min-h-8 rounded-full border px-3 py-1 text-[13px] font-medium transition",
+                            on ? "border-brand bg-brand text-white" : "border-slate-200 bg-white text-ink-soft hover:border-sky-300 hover:text-brand",
+                          )}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <p className="mt-4 text-[13px] font-semibold text-ink">{advice.title}</p>
+                <ul className="mt-1.5 space-y-1.5 text-[13px] leading-relaxed text-ink-soft">
+                  {[
+                    ...advice.cautions.map((c) => ({ key: c.id, text: c.text, warn: true })),
+                    ...advice.steps.map((text) => ({ key: text, text, warn: false })),
+                    ...test.notes.map((note) => ({ key: note, text: NOTE_TEXT[note], warn: true })),
+                  ].map((item) => (
+                    <li key={item.key} className="flex gap-2">
+                      <span aria-hidden className={cn("mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full", item.warn ? "bg-amber-500" : "bg-sky-500")} />
+                      {item.text}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs leading-relaxed text-slate-600">{NOT_BLOOD_SUGAR}</p>
               </div>
             ) : (
               <p className="rounded-2xl border border-dashed border-slate-300 px-4 py-5 text-center text-[13px] text-slate-500">
@@ -450,10 +565,6 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               </p>
             )}
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-            Kết quả là mức màu tham khảo để tầm soát cảnh báo sớm ban đầu — không phải chỉ số đường huyết và không thay thế
-            xét nghiệm hay chẩn đoán.
-          </p>
         </div>
 
         <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-snug text-slate-500">
@@ -469,15 +580,15 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
             onClick={chooseFile}
             className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white px-4 text-sm font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
           >
-            Chọn ảnh khác
+            Chụp thêm ảnh
           </button>
           <button
             type="button"
-            disabled={!reading}
+            disabled={!test}
             onClick={submit}
             className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand px-4 text-center text-sm font-semibold leading-tight text-white shadow-sm transition hover:bg-brand-deep disabled:bg-slate-300 disabled:shadow-none"
           >
-            Thêm vào trò chuyện
+            Đưa vào trò chuyện
           </button>
         </div>
       )}

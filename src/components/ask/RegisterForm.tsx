@@ -3,20 +3,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BellRing, CheckCircle2, Loader2, MessageCircle, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { FIELD_LIMITS, PLAN_MONTHS, validateRegistration } from "@/lib/registerSchema";
+import { FIELD_LIMITS, PLAN_MONTHS, PROVINCES, validateRegistration } from "@/lib/registerSchema";
+import { onPrefill } from "@/lib/orderPrefill";
 import { SITE, formatVnd } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { scrollToElement } from "@/lib/scroll";
 
 const PLANS = PLAN_MONTHS.map((months) => ({ months, label: `${months} tháng`, detail: `${months} viên nén` }));
-
-const PROVINCES = [
-  "Hà Nội", "TP. Hồ Chí Minh", "Hải Phòng", "Đà Nẵng", "Cần Thơ", "Huế",
-  "An Giang", "Bắc Ninh", "Cà Mau", "Cao Bằng", "Đắk Lắk", "Điện Biên", "Đồng Nai", "Đồng Tháp",
-  "Gia Lai", "Hà Tĩnh", "Hưng Yên", "Khánh Hòa", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai",
-  "Nghệ An", "Ninh Bình", "Phú Thọ", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sơn La", "Tây Ninh",
-  "Thái Nguyên", "Thanh Hóa", "Tuyên Quang", "Vĩnh Long",
-];
 
 type FormState = {
   name: string;
@@ -85,12 +78,13 @@ const inputClass = (invalid?: boolean) =>
     invalid ? "border-rose-300 focus:ring-rose-100" : "border-slate-200 focus:border-sky-300 focus:ring-sky-100",
   );
 
-type Success = { code: string; total: number; preview: boolean; months: number; zalo: boolean };
+type Success = { code: string; total: number; months: number; zalo: boolean };
 
 export function RegisterForm() {
   const [form, setForm] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
   const [success, setSuccess] = useState<Success | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -99,6 +93,18 @@ export function RegisterForm() {
     const el = rootRef.current;
     if (success && el && el.getBoundingClientRect().top < 72) scrollToElement(el);
   }, [success]);
+
+  // Trợ lý AI điền sẵn những gì khách đã nhắn; khách tự xem lại, tích đồng ý và bấm gửi.
+  useEffect(
+    () =>
+      onPrefill((order) => {
+        setSuccess(null);
+        setErrors({});
+        setForm((f) => ({ ...f, ...order }));
+        setPrefilled(true);
+      }),
+    [],
+  );
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -128,21 +134,15 @@ export function RegisterForm() {
         | { ok: false; errors: Errors }
         | null;
       if (data && data.ok) {
-        setSuccess({ code: data.code, total: data.total, preview: false, months: form.months, zalo: form.zaloReminder });
+        setSuccess({ code: data.code, total: data.total, months: form.months, zalo: form.zaloReminder });
+        setPrefilled(false);
       } else if (data && !data.ok) {
         setErrors(data.errors);
       } else {
-        throw new Error("no-api");
+        throw new Error("Phản hồi không hợp lệ");
       }
     } catch {
-      // Không có máy chủ (bản xem trước tĩnh): hiển thị kết quả mô phỏng, nói rõ dữ liệu chưa được gửi.
-      setSuccess({
-        code: `GS-${Date.now().toString(36).toUpperCase().slice(-6)}`,
-        total,
-        preview: true,
-        months: form.months,
-        zalo: form.zaloReminder,
-      });
+      setErrors({ form: "Chưa gửi được đơn do lỗi kết nối. Thông tin bạn nhập vẫn còn, hãy kiểm tra mạng rồi bấm gửi lại." });
     } finally {
       setSubmitting(false);
     }
@@ -184,11 +184,6 @@ export function RegisterForm() {
                 Bạn đã chọn nhận nhắc lịch thay viên qua Zalo OA.
               </p>
             )}
-            {success.preview && (
-              <p className="mx-auto mt-4 max-w-sm rounded-xl bg-amber-50 px-4 py-2.5 text-[13px] text-amber-800">
-                Bản xem trước: chưa có máy chủ nên dữ liệu chưa được gửi đi.
-              </p>
-            )}
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
               <a
                 href={SITE.zaloOaUrl}
@@ -222,6 +217,11 @@ export function RegisterForm() {
             noValidate
             className="space-y-5"
           >
+            {prefilled && (
+              <p role="status" className="rounded-xl border border-sky-200 bg-mist/60 px-4 py-3 text-sm text-brand-deep">
+                Trợ lý AI đã điền sẵn thông tin bạn nhắn. Hãy xem lại, bổ sung phần còn thiếu rồi bấm gửi.
+              </p>
+            )}
             <fieldset>
               <legend className="text-sm font-semibold text-ink">Chọn gói trải nghiệm</legend>
               <div className="mt-2 grid grid-cols-3 gap-2 sm:gap-3">
@@ -420,7 +420,11 @@ export function RegisterForm() {
                 {!submitting && <ArrowRight className="h-4 w-4" aria-hidden />}
               </button>
             </div>
-            {errors.form && <p className="text-[13px] text-rose-600">{errors.form}</p>}
+            {errors.form && (
+              <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                {errors.form}
+              </p>
+            )}
           </motion.form>
         )}
       </AnimatePresence>

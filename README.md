@@ -43,7 +43,7 @@ Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng tr
 
 1. Đăng nhập https://vercel.com bằng **Continue with GitHub**.
 2. **Add New… → Project**, chọn repo `GlucoScent`, bấm **Import**. Nếu không thấy repo, bấm *Adjust GitHub App Permissions* để cho Vercel truy cập repo này.
-3. Giữ thiết lập mặc định (Framework: Next.js). Ở **Environment Variables**, thêm các biến cần dùng (xem bảng bên dưới). Quan trọng nhất là `REGISTER_WEBHOOK_URL`: thiếu biến này, form đặt trước sẽ báo lỗi vì Vercel không cho ghi tệp.
+3. Giữ thiết lập mặc định (Framework: Next.js). Ở **Environment Variables**, thêm các biến cần dùng (xem bảng bên dưới). Quan trọng nhất là nơi lưu đơn: vào **Storage → Create → Blob**, chọn **Private** rồi nối với dự án (Vercel tự thêm `BLOB_READ_WRITE_TOKEN`). Thiếu kho này và cũng không có webhook thì form đặt trước báo lỗi, vì Vercel không cho ghi tệp.
 4. Bấm **Deploy**. Sau 1–2 phút website chạy tại địa chỉ dạng `https://glucoscent-….vercel.app`.
 
 Tệp `vercel.json` khai báo sẵn framework Next.js, nên Vercel luôn build đúng kiểu dự án kể cả khi Framework Preset trong Project Settings bị đặt khác (lỗi thường gặp: *No Output Directory named "public"*).
@@ -56,34 +56,53 @@ Sau đó, mỗi lần đẩy code lên `main`, Vercel tự build và cập nhậ
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Tên miền chính thức, dùng cho canonical, sitemap và ảnh chia sẻ. Trên Vercel có thể bỏ trống (tự dùng địa chỉ `….vercel.app`); **bắt buộc** khi dùng tên miền riêng hoặc máy chủ khác. |
 | `NEXT_PUBLIC_ZALO_OA_URL` | Link Zalo Official Account |
-| `ANTHROPIC_API_KEY` | Bật trả lời bằng Claude. Cũng có thể dùng `ant auth login` khi chạy trên máy. |
-| `ANTHROPIC_MODEL` | Đổi model. Mặc định `claude-opus-5-5`. |
-| `GLUCOSCENT_AI_MODE=offline` | Luôn trả lời từ kho kiến thức, không gọi API |
-| `REGISTER_WEBHOOK_URL` | Nơi nhận đơn đặt trước (xem bên dưới) |
+| `ANTHROPIC_API_KEY` | Gọi thẳng Claude. Khi chạy trên máy, có thể dùng `ant auth login` thay cho khóa. Trên Vercel không bắt buộc: thiếu khóa thì dùng AI Gateway. |
+| `AI_GATEWAY_API_KEY` | Tuỳ chọn. Khóa Vercel AI Gateway khi chạy ngoài Vercel. |
+| `ANTHROPIC_MODEL` | Đổi model. Mặc định `claude-opus-5-5`; ví dụ `claude-haiku-5-5` rẻ hơn nhiều. |
+| `GLUCOSCENT_AI_MODE=offline` | Luôn dùng bộ trả lời tại chỗ, không gọi AI |
+| `BLOB_READ_WRITE_TOKEN` | Kho Blob riêng tư lưu đơn đặt trước. Vercel tự thêm khi nối kho. |
+| `ORDERS_EXPORT_KEY` | Khóa để mở bảng đơn `/api/orders`. Đặt chuỗi ngẫu nhiên dài; thiếu biến này thì trang bảng đơn bị tắt. |
+| `REGISTER_WEBHOOK_URL` | Tuỳ chọn. Gửi thêm mỗi đơn tới hệ thống khác (xem bên dưới) |
 | `REGISTER_WEBHOOK_SECRET` | Tuỳ chọn. Ký HMAC-SHA256 nội dung gửi, đặt trong header `X-GlucoScent-Signature`. |
 
 Biến `NEXT_PUBLIC_*` được gắn vào lúc build, nên sau khi đổi cần chạy lại `npm run build`.
 
-## Trợ lý AI
+## AI Agent
 
-- Trả lời bằng Claude khi có thông tin xác thực; nếu không (hoặc lỗi mạng) tự chuyển sang kho kiến thức trong `src/lib/knowledge.ts`.
-- Câu hỏi về bệnh, thuốc, chỉ số xét nghiệm luôn được hướng tới bác sĩ.
-- Dưới mỗi câu trả lời có nút gợi ý dẫn tới phần liên quan của website (khai báo trong trường `actions` của từng mục kiến thức).
-- Hội thoại được giữ trong `sessionStorage` của trình duyệt (mất khi đóng thẻ); nút **Cuộc trò chuyện mới** để xoá.
-- Chống lạm dụng: mỗi IP tối đa 20 câu hỏi gửi tới Claude trong 10 phút, vượt mức thì trả lời từ kho kiến thức; thân yêu cầu tối đa 32.000 ký tự, 12 lượt hội thoại gần nhất.
+`/api/chat` trả lời bằng AI Agent riêng của website. Mã nguồn chính ở `src/lib/agent.ts`.
+
+- **Công cụ của agent:** `explain_result` (giải thích mức màu theo tình huống), `estimate_usage` (tính thời gian dùng và chi phí), `prefill_order` (điền sẵn form, không tự gửi đơn), `show_links` (nút dẫn tới đúng mục).
+- **Nguồn AI, theo thứ tự:** `ANTHROPIC_API_KEY` → Vercel AI Gateway (tự nhận mã OIDC của dự án, không cần tạo khóa) → bộ trả lời tại chỗ `planOffline`, dùng cùng công cụ và cẩm nang. Trên Vercel, muốn bật AI chỉ cần thêm thẻ ở mục **AI Gateway** để mở tín dụng miễn phí hằng tháng. Hết tín dụng thì website tự về bộ trả lời tại chỗ.
+- **Luồng trả lời:** mỗi dòng là một JSON (`mode`, `step`, `text`, `actions`, `prefill`).
+- **Kiến thức:** hỏi đáp ở `src/lib/knowledge.ts`; hướng dẫn y tế, dương tính giả, âm tính giả ở `src/lib/medical.ts` (dùng chung cho trang Lưu ý, hộp thoại ảnh và agent).
+- **Chống lạm dụng:** mỗi IP tối đa 20 câu hỏi gửi tới AI trong 10 phút, vượt mức thì trả lời tại chỗ; thân yêu cầu tối đa 32.000 ký tự, 12 lượt hội thoại gần nhất.
+- Hội thoại được giữ trong `sessionStorage` của trình duyệt (mất khi đóng thẻ).
+
+### Đọc màu từ ảnh
+
+Chạy hoàn toàn trên trình duyệt. `src/lib/waterDetect.ts` tự tìm vùng nước và sứ trắng xung quanh; `src/lib/colorAnalysis.ts` cân bằng trắng rồi so với thang 5 mức. Các ảnh trong cùng một lần thử (10 phút) được gộp bằng trung vị để chụp lại vẫn ra cùng một mức. Kết quả là mức đường trong nước tiểu ước lượng, không phải chỉ số đường huyết. Thang màu chưa được hiệu chuẩn bằng mẫu thật; nên chụp mẫu chuẩn ở nhiều điều kiện ánh sáng để kiểm chứng trước khi công bố độ chính xác.
 
 ## Đơn đặt trước
 
-`/api/register` kiểm tra dữ liệu, chống spam rồi lưu đơn:
+`/api/register` kiểm tra dữ liệu, chống spam rồi lưu đơn. Chỉ cần một nơi lưu thành công là đơn được tính là đã nhận.
 
-- **Kiểm tra dữ liệu:** form và API dùng chung một bộ quy tắc (`src/lib/registerSchema.ts`), nên luôn chấp nhận / từ chối cùng một dữ liệu.
-- **Chống spam:** có trường ẩn bẫy bot và giới hạn 5 lần gửi trong 10 phút cho mỗi IP.
-- **Chống trùng:** cùng số điện thoại gửi lại trong 10 phút sẽ nhận lại mã đơn cũ.
-- **Có `REGISTER_WEBHOOK_URL`:** mỗi đơn được POST dạng JSON `{ "type": "glucoscent.registration", "data": { code, createdAt, name, phone, email, province, address, note, months, total, zaloReminder, consent, source } }`. Nếu webhook lỗi, khách thấy thông báo thử lại và đơn không bị coi là đã nhận.
-- **Không có webhook:** đơn được ghi vào `data/registrations.jsonl` (đã có trong `.gitignore`). Cách này chỉ phù hợp máy chủ tự quản chạy `npm start`. Trên nền tảng serverless (Vercel…) bắt buộc phải dùng webhook. Dùng `npm run export:csv` để xuất ra bảng tính.
-- Giới hạn tần suất và chống trùng lưu trong bộ nhớ của một tiến trình Node. Nếu chạy nhiều máy chủ, nên chuyển sang Redis/KV.
+- **Kho Blob riêng tư** (`BLOB_READ_WRITE_TOKEN`): mỗi đơn là một tệp JSON trong `orders/`. Đây là bản gốc.
+- **Webhook** (`REGISTER_WEBHOOK_URL`, tuỳ chọn): gửi thêm mỗi đơn dạng JSON `{ "type": "glucoscent.registration", "data": { code, createdAt, name, phone, email, province, address, note, months, total, zaloReminder, consent, source } }`.
+- **Không có cả hai:** ghi vào `data/registrations.jsonl` (đã có trong `.gitignore`), chỉ dùng khi chạy trên máy hoặc máy chủ tự quản. Dùng `npm run export:csv` để xuất ra bảng tính.
+- **Kiểm tra dữ liệu:** form và API dùng chung một bộ quy tắc (`src/lib/registerSchema.ts`).
+- **Chống spam, chống trùng:** trường ẩn bẫy bot; mỗi IP gửi tối đa 5 lần trong 10 phút; cùng số điện thoại gửi lại trong 10 phút nhận lại mã đơn cũ. Hai giới hạn này nằm trong bộ nhớ của từng tiến trình.
 
-### Ví dụ: lưu vào Google Sheets
+### Bảng đơn: Google Sheets, Excel
+
+`/api/orders?key=<ORDERS_EXPORT_KEY>` trả về mọi đơn dạng CSV, cũ trước mới sau. Trong Google Sheets, đặt vào ô A1:
+
+```
+=IMPORTDATA("https://<tên miền>/api/orders?key=<ORDERS_EXPORT_KEY>")
+```
+
+Bấm **Cho phép truy cập** một lần, sau đó bảng tự làm mới khoảng mỗi giờ. Cần tệp Excel thì chọn **Tệp → Tải xuống → Microsoft Excel**, hoặc thêm `&tai=1` vào đường dẫn để tải CSV. Thêm `&kiemtra=1` để kiểm tra kho lưu có ghi và đọc được không. Ai có đường dẫn kèm khóa đều xem được đơn, nên không chia sẻ; lộ khóa thì đổi `ORDERS_EXPORT_KEY` rồi triển khai lại.
+
+### Muốn đơn hiện ngay trong Google Sheets (webhook)
 
 Tạo Google Sheet, chọn **Tiện ích mở rộng → Apps Script**, dán đoạn sau, rồi **Triển khai → Ứng dụng web** (Ai có quyền truy cập: *Bất kỳ ai*). Dán URL nhận được vào `REGISTER_WEBHOOK_URL`.
 
@@ -104,7 +123,7 @@ function doPost(e) {
 
 ## Chính sách bảo mật
 
-Trang `/chinh-sach-bao-mat` mô tả đúng cách website đang xử lý dữ liệu (không lưu kết quả màu, không cookie quảng cáo, IP chỉ dùng tạm để chống spam, hội thoại AI chỉ lưu trên trình duyệt). **Trước khi ra mắt cần:** bổ sung tên pháp nhân, địa chỉ và kênh liên hệ chính thức, và nhờ người có chuyên môn pháp lý rà soát theo quy định hiện hành của Việt Nam về bảo vệ dữ liệu cá nhân. Nếu thêm công cụ đo lường (analytics) hay đổi nơi lưu đơn, nhớ cập nhật trang này.
+Trang `/chinh-sach-bao-mat` mô tả đúng cách website đang xử lý dữ liệu (không lưu ảnh và kết quả màu, không cookie quảng cáo, IP chỉ dùng tạm để chống spam, hội thoại AI chỉ lưu trên trình duyệt). **Trước khi ra mắt cần:** bổ sung tên pháp nhân, địa chỉ và kênh liên hệ chính thức, và nhờ người có chuyên môn pháp lý rà soát theo quy định hiện hành của Việt Nam về bảo vệ dữ liệu cá nhân. Nếu thêm công cụ đo lường (analytics) hay đổi nơi lưu đơn, nhớ cập nhật trang này.
 
 ## Bảo mật
 

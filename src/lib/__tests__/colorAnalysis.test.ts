@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  describeReading,
+  combineShots,
+  describeTest,
   estimateWhite,
   hexToRgb,
   matchScale,
@@ -114,11 +115,12 @@ describe("đọc màu nước từ ảnh", () => {
 
   it("câu trả lời không bao giờ đưa ra con số đường huyết", () => {
     for (const c of COLOR_SCALE) {
-      const text = describeReading(readWaterColor(sample(hexToRgb(c.hex)), SCALE_WHITE));
+      const test = combineShots([readWaterColor(sample(hexToRgb(c.hex)), SCALE_WHITE)]);
+      const text = test ? describeTest(test, ["pregnant", "symptoms"]) : "";
       expect(text).not.toMatch(/mg\s*\/\s*dl|mmol|\d+\s*%/i);
       expect(text).toContain("tầm soát cảnh báo sớm ban đầu");
       expect(text).toContain(c.name);
-      if (c.level > 0) expect(text).toContain("không cho biết chỉ số đường huyết");
+      if (c.level > 0) expect(text).toContain("không phải chỉ số đường huyết");
     }
   });
 });

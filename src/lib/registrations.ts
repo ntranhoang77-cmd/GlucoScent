@@ -1,15 +1,16 @@
 import { createHmac, randomInt } from "node:crypto";
-import { appendFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { clientIp, createRateLimiter } from "./rateLimit";
+import { appendToFile, hasBlobStore, saveToBlob } from "./registrationStore";
 
 /**
  * Lưu đơn đặt trước (chỉ dùng phía máy chủ).
  *
- * 1. Có REGISTER_WEBHOOK_URL → gửi JSON tới webhook (Google Apps Script / CRM / Zapier / n8n…).
- *    Nếu có REGISTER_WEBHOOK_SECRET, kèm header X-GlucoScent-Signature = HMAC-SHA256(body).
- * 2. Không có webhook → ghi thêm một dòng JSON vào data/registrations.jsonl
- *    (phù hợp máy chủ tự quản `npm start`; KHÔNG bền vững trên nền tảng serverless).
+ * - Có BLOB_READ_WRITE_TOKEN (Vercel tự thêm khi nối kho Blob) → lưu vào kho riêng tư, xem registrationStore.ts.
+ * - Có REGISTER_WEBHOOK_URL → gửi thêm JSON tới webhook (Google Apps Script / CRM / Zapier / n8n…).
+ *   Nếu có REGISTER_WEBHOOK_SECRET, kèm header X-GlucoScent-Signature = HMAC-SHA256(body).
+ * - Không có cả hai → ghi thêm một dòng JSON vào data/registrations.jsonl
+ *   (phù hợp máy chủ tự quản `npm start`; KHÔNG dùng được trên nền tảng serverless như Vercel).
+ * Chỉ cần một nơi lưu thành công là đơn được tính là đã nhận.
  */
 
 export type Registration = {
@@ -39,8 +40,6 @@ export function createOrderCode() {
   return `GS-${s}`;
 }
 
-const STORE_FILE = path.join(process.cwd(), "data", "registrations.jsonl");
-
 async function sendWebhook(url: string, record: Registration) {
   const body = JSON.stringify({ type: "glucoscent.registration", data: record });
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -57,23 +56,21 @@ async function sendWebhook(url: string, record: Registration) {
   if (!res.ok) throw new StorageError(`Webhook trả về HTTP ${res.status}`);
 }
 
-async function appendToFile(record: Registration) {
-  await mkdir(path.dirname(STORE_FILE), { recursive: true });
-  await appendFile(STORE_FILE, `${JSON.stringify(record)}\n`, "utf8");
-}
+/** Lưu đơn; trả về tên các nơi đã lưu được ("blob", "webhook", "blob+webhook" hoặc "file"). */
+export async function saveRegistration(record: Registration): Promise<string> {
+  const webhook = process.env.REGISTER_WEBHOOK_URL;
+  const targets: Array<[string, Promise<unknown>]> = [];
+  if (hasBlobStore()) targets.push(["blob", saveToBlob(record)]);
+  if (webhook) targets.push(["webhook", sendWebhook(webhook, record)]);
+  if (!targets.length) targets.push(["file", appendToFile(record)]);
 
-export async function saveRegistration(record: Registration): Promise<"webhook" | "file"> {
-  const url = process.env.REGISTER_WEBHOOK_URL;
-  try {
-    if (url) {
-      await sendWebhook(url, record);
-      return "webhook";
-    }
-    await appendToFile(record);
-    return "file";
-  } catch (err) {
-    throw err instanceof StorageError ? err : new StorageError(err instanceof Error ? err.message : String(err));
-  }
+  const results = await Promise.allSettled(targets.map(([, saving]) => saving));
+  const failures = results.flatMap((r, i) =>
+    r.status === "rejected" ? [`${targets[i][0]}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`] : [],
+  );
+  if (failures.length === targets.length) throw new StorageError(failures.join("; "));
+  if (failures.length) console.error(`[register] ${record.code} chưa gửi được tới ${failures.join("; ")}`);
+  return targets.flatMap(([name], i) => (results[i].status === "fulfilled" ? [name] : [])).join("+");
 }
 
 /* ---------------- Chống spam đơn giản (bộ nhớ trong tiến trình) ---------------- */

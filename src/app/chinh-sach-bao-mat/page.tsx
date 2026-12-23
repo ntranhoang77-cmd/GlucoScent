@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 const UPDATED = "12/2026";
 
 const HIGHLIGHTS = [
-  { icon: EyeOff, title: "Không thu thập kết quả màu", text: "Kết quả quan sát và ảnh đọc màu chỉ nằm trên máy của bạn." },
+  { icon: EyeOff, title: "Ảnh không rời máy bạn", text: "Ảnh đọc màu được xử lý ngay trên trình duyệt, không tải lên." },
   { icon: Lock, title: "Không bán dữ liệu", text: "Không chia sẻ cho bên thứ ba để quảng cáo." },
   { icon: UserCheck, title: "Bạn làm chủ thông tin", text: "Xem, sửa hoặc yêu cầu xóa bất kỳ lúc nào." },
 ];
@@ -88,31 +88,32 @@ export default function PrivacyPage() {
             </p>
             <p>
               <strong>Khi bạn trò chuyện với trợ lý AI:</strong> nội dung câu hỏi được gửi tới máy chủ để tạo câu trả lời.
-              Khi trợ lý dùng dịch vụ AI của bên thứ ba (Claude của Anthropic), câu hỏi được chuyển tới nhà cung cấp này chỉ để
-              tạo câu trả lời. Website không lưu lịch sử trò chuyện trên máy chủ; hội thoại chỉ được giữ tạm trên trình duyệt
+              Khi trợ lý dùng dịch vụ AI của bên thứ ba (Claude của Anthropic, có thể kết nối qua Vercel AI Gateway), câu hỏi
+              được chuyển tới các nhà cung cấp này chỉ để tạo câu trả lời. Website không lưu lịch sử trò chuyện trên máy chủ; hội thoại chỉ được giữ tạm trên trình duyệt
               của bạn và tự xóa khi bạn đóng thẻ hoặc bấm “Cuộc trò chuyện mới”.
             </p>
             <p>
               <strong>Khi bạn dùng tính năng đọc màu từ ảnh:</strong> ảnh được xử lý ngay trên trình duyệt của bạn để so màu
               với thang màu. Ảnh không được tải lên máy chủ của GlucoScent, không gửi cho bên thứ ba và không được lưu lại;
-              khi bạn đóng khung đọc màu, ảnh được xóa khỏi bộ nhớ của trang. Kết quả (mức màu) chỉ hiện trong khung trò
-              chuyện trên máy của bạn và không được gửi kèm câu hỏi tới trợ lý AI.
+              khi bạn đóng khung đọc màu, ảnh được xóa khỏi bộ nhớ của trang. Mức màu và tình huống bạn chọn (ví dụ đang mang
+              thai) chỉ nằm trên máy của bạn. Hai thông tin này chỉ được gửi tới trợ lý khi bạn tự bấm “Hỏi Trợ lý về kết quả
+              này”; ảnh thì không bao giờ được gửi.
             </p>
             <p>
               <strong>Thông tin kỹ thuật:</strong> địa chỉ IP được dùng tạm thời trong bộ nhớ máy chủ để chống gửi tự động
               (spam) và không được lưu cùng đơn đăng ký.
             </p>
             <p>
-              Vui lòng <strong>không nhập thông tin sức khỏe chi tiết</strong> (chỉ số xét nghiệm, bệnh án, thuốc đang dùng) vào
-              ô ghi chú hay khung trò chuyện — chúng tôi không cần những thông tin này.
+              Vui lòng <strong>không nhập thông tin sức khỏe chi tiết</strong> (bệnh án, kết quả xét nghiệm) vào ô ghi chú hay
+              khung trò chuyện. Khi cần hướng dẫn, bạn chỉ cần nêu mức màu và tình huống chung, không cần kèm họ tên.
             </p>
           </Block>
 
           <Block id="khong-thu-thap" title="2. Những gì chúng tôi không thu thập" icon={EyeOff}>
             <ul>
               <li>
-                Kết quả quan sát màu nước tại nhà của bạn (kể cả ảnh bạn dùng để đọc màu) — website không yêu cầu và không ghi
-                nhận.
+                Kết quả quan sát màu nước tại nhà và ảnh bạn dùng để đọc màu: website không yêu cầu và không lưu lại trên máy
+                chủ.
               </li>
               <li>Cookie quảng cáo hay công cụ theo dõi hành vi của bên thứ ba.</li>
               <li>Thông tin thanh toán: website hiện chỉ nhận đăng ký đặt trước, không thu tiền trực tuyến.</li>
@@ -134,8 +135,9 @@ export default function PrivacyPage() {
 
           <Block id="luu-tru" title="4. Lưu trữ và bảo vệ" icon={Database}>
             <p>
-              Thông tin đăng ký được lưu trên hệ thống quản lý đơn hàng của GlucoScent; chỉ người phụ trách mới được truy cập.
-              Dữ liệu được truyền qua kết nối mã hóa (HTTPS).
+              Thông tin đăng ký được lưu trong kho dữ liệu riêng tư của website (dịch vụ Vercel, máy chủ đặt tại Hoa Kỳ) và
+              bảng quản lý đơn hàng trên Google Sheets; chỉ người phụ trách của GlucoScent mới được truy cập. Dữ liệu được
+              truyền qua kết nối mã hóa (HTTPS).
             </p>
             <p>
               Chúng tôi chỉ lưu thông tin trong thời gian cần thiết cho các mục đích nêu trên hoặc theo yêu cầu của pháp luật.

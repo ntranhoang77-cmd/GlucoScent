@@ -1,13 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight, Bot, Camera, MessageSquarePlus, ShieldCheck, Square } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Bot, Camera, Check, MessageSquarePlus, ShieldCheck, Sparkles, Square } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { LogoMark } from "@/components/layout/Logo";
-import { PhotoAnalyzer } from "@/components/ask/PhotoAnalyzer";
+import { PhotoAnalyzer, type PhotoResult } from "@/components/ask/PhotoAnalyzer";
 import { ScaleStrip } from "@/components/ask/ScaleStrip";
-import { MAX_LEVEL, describeReading, rgbToCss, type ColorReading, type RGB } from "@/lib/colorAnalysis";
-import { GREETING, PHOTO_RESULT_ACTIONS, answerOffline, suggestedActions, type KnowledgeAction } from "@/lib/knowledge";
+import { planOffline, type AgentEvent } from "@/lib/agent";
+import type { ChatTurn } from "@/lib/chatInput";
+import { MAX_LEVEL, describeTest, rgbToCss, type RGB } from "@/lib/colorAnalysis";
+import { GREETING, PHOTO_RESULT_ACTIONS, type KnowledgeAction } from "@/lib/knowledge";
+import { SITUATIONS } from "@/lib/medical";
+import { sendPrefill } from "@/lib/orderPrefill";
+import { COLOR_SCALE } from "@/lib/site";
 import { RichText } from "@/lib/RichText";
 import { cn } from "@/lib/cn";
 
@@ -21,15 +26,19 @@ type ChatMessage = {
   /** Tin nhắn tạo ngay trên máy (đọc màu từ ảnh) — không gửi tới máy chủ AI. */
   local?: boolean;
   reading?: PhotoReading;
+  /** Việc trợ lý đã làm để trả lời (đối chiếu thang màu, tính chi phí, điền đơn…). */
+  steps?: string[];
+  /** Câu hỏi soạn sẵn từ kết quả ảnh — chỉ gửi đi khi người dùng bấm. */
+  ask?: string;
 };
-type Mode = "unknown" | "claude" | "offline";
+type Mode = "unknown" | "ai" | "offline";
 
 const SUGGESTIONS = [
+  "Nước xanh nhạt, mình đang mang thai thì sao?",
+  "Nhà 4 người dùng một viên được bao lâu?",
+  "Khi nào kết quả có thể bị sai?",
+  "Đặt giúp mình gói 3 tháng",
   "GlucoScent dùng như thế nào?",
-  "Nước chuyển xanh thì nên làm gì?",
-  "Một viên dùng được bao lâu?",
-  "Có thay thế xét nghiệm máu không?",
-  "Vì sao cần tránh Vitamin C liều cao?",
 ];
 
 /** Hội thoại được giữ trong phiên trình duyệt (đóng tab là xóa), không gửi đi đâu khác. */
@@ -74,7 +83,7 @@ function loadConversation(): ChatMessage[] | null {
     const messages: ChatMessage[] = [];
     for (const item of data) {
       if (!item || typeof item !== "object") continue;
-      const { id, role, content, actions, local, reading } = item as Record<string, unknown>;
+      const { id, role, content, actions, local, reading, steps, ask } = item as Record<string, unknown>;
       if (typeof id !== "string" || (role !== "user" && role !== "assistant") || typeof content !== "string" || !content) continue;
       messages.push({
         id,
@@ -83,6 +92,8 @@ function loadConversation(): ChatMessage[] | null {
         actions: Array.isArray(actions) ? actions.filter(isAction).slice(0, 3) : undefined,
         local: local === true || undefined,
         reading: isReading(reading) ? reading : undefined,
+        steps: Array.isArray(steps) ? steps.filter((x) => typeof x === "string").slice(0, 4) : undefined,
+        ask: typeof ask === "string" ? ask : undefined,
       });
     }
     return messages.some((m) => m.role === "user") ? messages : null;
@@ -132,7 +143,25 @@ export function AIChat() {
 
   const update = (id: string, patch: (m: ChatMessage) => Partial<ChatMessage>) =>
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch(m) } : m)));
-  const append = (id: string, chunk: string) => update(id, (m) => ({ content: m.content + chunk }));
+
+  /** Áp dụng một sự kiện của agent vào câu trả lời đang soạn. */
+  function apply(id: string, event: AgentEvent) {
+    switch (event.type) {
+      case "mode":
+        return setMode(event.mode);
+      case "text":
+        return update(id, (m) => ({ content: m.content + event.text }));
+      case "step":
+        return update(id, (m) => ({ steps: [...new Set([...(m.steps ?? []), event.label])].slice(0, 4) }));
+      case "actions":
+        return update(id, (m) => {
+          const all = [...(m.actions ?? []), ...event.actions.filter(isAction)];
+          return { actions: all.filter((a, i) => all.findIndex((b) => b.label === a.label) === i).slice(0, 3) };
+        });
+      case "prefill":
+        return sendPrefill(event.order);
+    }
+  }
 
   async function send(text: string) {
     const question = text.trim();
@@ -140,7 +169,7 @@ export function AIChat() {
 
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: question };
     const assistantId = nextId();
-    const history = [...messages, userMsg]
+    const history: ChatTurn[] = [...messages, userMsg]
       // Kết quả đọc màu từ ảnh chỉ nằm trên máy của bạn, không gửi kèm câu hỏi.
       .filter((m) => m.id !== "greeting" && m.content && !m.local)
       .map(({ role, content }) => ({ role, content }));
@@ -152,7 +181,6 @@ export function AIChat() {
     const controller = new AbortController();
     abortRef.current = controller;
     let received = false;
-    let answeredBy: Mode = "unknown";
 
     try {
       const res = await fetch("/api/chat", {
@@ -162,55 +190,50 @@ export function AIChat() {
         signal: controller.signal,
       });
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-      answeredBy = res.headers.get("X-GlucoScent-Mode") === "claude" ? "claude" : "offline";
-      setMode(answeredBy);
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
-        const chunk = decoder.decode(value, { stream: true });
-        if (chunk) {
-          received = true;
-          append(assistantId, chunk);
+        buffer += value;
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line) continue;
+          const event = JSON.parse(line) as AgentEvent;
+          received ||= event.type === "text";
+          apply(assistantId, event);
         }
       }
+      if (!received) throw new Error("Không có nội dung");
     } catch {
       if (controller.signal.aborted) {
-        if (!received) append(assistantId, "(Đã dừng.)");
+        if (!received) apply(assistantId, { type: "text", text: "(Đã dừng.)" });
       } else if (!received) {
-        // Không có máy chủ (ví dụ bản xem trước tĩnh) → trả lời từ kho kiến thức ngay trên trình duyệt.
-        answeredBy = "offline";
-        setMode("offline");
-        const answer = answerOffline(question);
-        for (let i = 0; i < answer.length; i += 4) {
-          append(assistantId, answer.slice(i, i + 4));
-          await sleep(10);
-        }
-        received = true;
+        // Không gọi được máy chủ → trả lời ngay trên trình duyệt bằng cùng bộ công cụ.
+        update(assistantId, () => ({ content: "", steps: undefined, actions: undefined }));
+        apply(assistantId, { type: "mode", mode: "offline" });
+        for (const event of planOffline(history)) apply(assistantId, event);
       }
     } finally {
-      // Gợi ý hành động chỉ hiện khi câu trả lời đã hoàn tất.
-      if (received && !controller.signal.aborted) {
-        const actions = suggestedActions(question, answeredBy !== "claude");
-        if (actions.length) update(assistantId, () => ({ actions }));
-      }
       setBusy(false);
       abortRef.current = null;
     }
   }
 
-  function addPhotoResult(reading: ColorReading) {
+  function addPhotoResult({ test, situations }: PhotoResult) {
+    const labels = SITUATIONS.filter((x) => situations.includes(x.id)).map((x) => x.label.toLowerCase());
     setMessages((prev) => [
       ...prev,
-      { id: nextId(), role: "user", content: "Đọc màu nước từ ảnh", local: true },
+      { id: nextId(), role: "user", content: test.shots > 1 ? `Đọc màu nước từ ${test.shots} ảnh` : "Đọc màu nước từ ảnh", local: true },
       {
         id: nextId(),
         role: "assistant",
-        content: describeReading(reading),
+        content: describeTest(test, situations),
         local: true,
-        reading: { level: reading.level, position: Math.round(reading.position * 100) / 100, color: reading.corrected },
+        reading: { level: test.level, position: Math.round(test.position * 100) / 100, color: test.color },
         actions: PHOTO_RESULT_ACTIONS,
+        ask: `Mình vừa đọc màu nước từ ảnh: mức ${test.level}/${MAX_LEVEL} (${COLOR_SCALE[test.level].name.toLowerCase()}).${labels.length ? ` Tình huống: ${labels.join(", ")}.` : ""} Mình nên làm gì tiếp theo?`,
       },
     ]);
   }
@@ -236,7 +259,7 @@ export function AIChat() {
 
   const hasConversation = messages.some((m) => m.role === "user");
   const status =
-    mode === "claude" ? "Trả lời bởi Claude AI" : mode === "offline" ? "Chế độ trả lời nhanh" : "Sẵn sàng hỗ trợ 24/7";
+    mode === "ai" ? "AI Agent đang trả lời" : mode === "offline" ? "Trả lời nhanh từ cẩm nang" : "Sẵn sàng hỗ trợ 24/7";
 
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-sm">
@@ -247,7 +270,7 @@ export function AIChat() {
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
           </span>
           <div className="min-w-0">
-            <p className="text-[15px] font-bold text-ink">Trợ lý GlucoScent AI</p>
+            <p className="text-[15px] font-bold text-ink">AI Agent GlucoScent</p>
             <p className="text-xs text-ink-soft">{status}</p>
           </div>
         </div>
@@ -264,7 +287,7 @@ export function AIChat() {
         ) : (
           <span className="hidden items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft sm:inline-flex">
             <Bot className="h-3.5 w-3.5 text-accent" aria-hidden />
-            Thông tin sản phẩm
+            Riêng cho GlucoScent
           </span>
         )}
       </div>
@@ -287,6 +310,16 @@ export function AIChat() {
                     : "rounded-tl-md border border-slate-200/80 bg-white text-ink-soft shadow-sm",
                 )}
               >
+                {m.steps && m.steps.length > 0 && (
+                  <ul className="mb-2 flex flex-wrap gap-1.5">
+                    {m.steps.map((step) => (
+                      <li key={step} className="inline-flex items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-brand">
+                        <Check className="h-3.5 w-3.5" aria-hidden />
+                        {step}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {m.role === "assistant" && !m.content ? (
                   <span className="flex items-center gap-1 py-1" aria-label="Đang soạn câu trả lời">
                     {[0, 1, 2].map((i) => (
@@ -314,9 +347,20 @@ export function AIChat() {
                   </p>
                 )}
               </div>
-              {m.actions && m.actions.length > 0 && (
+              {(m.ask || (m.actions && m.actions.length > 0)) && (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {m.actions.map((action) => (
+                  {m.ask && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void send(m.ask ?? "")}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                      Hỏi Trợ lý về kết quả này
+                    </button>
+                  )}
+                  {m.actions?.map((action) => (
                     <Link
                       key={action.href + action.label}
                       href={action.href}
@@ -342,7 +386,7 @@ export function AIChat() {
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sky-200 bg-mist px-3.5 py-2 text-[13px] font-semibold text-brand transition hover:border-sky-300 disabled:opacity-50"
           >
             <Camera className="h-4 w-4" aria-hidden />
-            Đọc màu từ ảnh
+            Quét màu nước
           </button>
           {SUGGESTIONS.map((s) => (
             <button
@@ -361,8 +405,8 @@ export function AIChat() {
             type="button"
             disabled={busy}
             onClick={() => setPhotoOpen(true)}
-            aria-label="Đọc màu nước từ ảnh"
-            title="Đọc màu nước từ ảnh"
+            aria-label="Quét màu nước từ ảnh"
+            title="Quét màu nước từ ảnh"
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-soft transition hover:bg-white hover:text-brand disabled:opacity-50"
           >
             <Camera className="h-5 w-5" aria-hidden />
@@ -403,7 +447,7 @@ export function AIChat() {
         </form>
         <p className="mt-2.5 flex items-center gap-1.5 text-[11px] leading-snug text-slate-500">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
-          Trợ lý AI chỉ cung cấp thông tin sản phẩm, không đưa ra chẩn đoán y khoa.
+          Trợ lý hỗ trợ tầm soát ban đầu, không thay thế xét nghiệm hay chẩn đoán y khoa.
         </p>
       </div>
 

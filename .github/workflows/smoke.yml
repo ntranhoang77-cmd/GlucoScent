@@ -1,0 +1,35 @@
+name: Website đang chạy
+
+# Vercel báo cho GitHub khi triển khai xong → mở thử website như một khách bình thường.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  smoke:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment_status.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://gluco-scent.vercel.app
+    steps:
+      - name: Ai cũng mở được trang (không bị hỏi đăng nhập Vercel)
+        run: |
+          for page in / /co-che-san-pham /hoi-dap-dang-ky; do
+            curl -fsS --retry 3 --retry-delay 5 -o page.html "$SITE$page"
+            grep -q "GlucoScent" page.html
+          done
+      - name: Form đặt trước đang nhận yêu cầu (đơn trống phải bị từ chối, không tạo đơn)
+        run: |
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "$SITE/api/register")" = 422
+      - name: Trợ lý trả lời được (dòng đầu cho biết đang dùng AI hay bộ trả lời tại chỗ)
+        run: |
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"Giá bao nhiêu tiền?"}]}' "$SITE/api/chat" | tee answer.txt
+          grep -q '"type":"text"' answer.txt
+      - name: Bảng đơn bị khóa khi thiếu khóa
+        run: |
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$SITE/api/orders")" = 404

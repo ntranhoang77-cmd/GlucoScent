@@ -1,3 +1,5 @@
+import { EMERGENCY_TEXT, FALSE_NEGATIVES, FALSE_POSITIVES, PREGNANCY_GUIDE } from "./medical";
+
 /**
  * Kho kiến thức GlucoScent — dùng cho:
  *  - phần Câu hỏi thường gặp,
@@ -18,20 +20,26 @@ export type KnowledgeEntry = {
   actions?: KnowledgeAction[];
 };
 
-const ACTION = {
+export const ACTION = {
   mechanism: { href: "/co-che-san-pham#co-che", label: "Xem cách hoạt động" },
   model: { href: "/co-che-san-pham#san-pham", label: "Xem viên nén 3D" },
   guide: { href: "/co-che-san-pham#huong-dan", label: "Xem hướng dẫn 3D" },
   colors: { href: "/co-che-san-pham?buoc=4#huong-dan", label: "Thử mô phỏng cột màu" },
   lifecycle: { href: "/co-che-san-pham#vong-doi", label: "Xem vòng đời viên nén" },
   precautions: { href: "/co-che-san-pham#luu-y", label: "Xem lưu ý" },
+  falseResults: { href: "/co-che-san-pham#ket-qua-sai", label: "Khi nào kết quả bị sai" },
+  pregnancy: { href: "/co-che-san-pham#me-bau", label: "Hướng dẫn cho mẹ bầu" },
+  doctor: { href: "/co-che-san-pham#khi-nao-di-kham", label: "Khi nào cần đi khám" },
   order: { href: "/hoi-dap-dang-ky#dang-ky", label: "Đặt trước GlucoScent" },
   reminder: { href: "/hoi-dap-dang-ky#dang-ky", label: "Đăng ký nhắc lịch Zalo" },
   contact: { href: "/hoi-dap-dang-ky#dang-ky", label: "Để lại thông tin tư vấn" },
+  privacy: { href: "/chinh-sach-bao-mat", label: "Xem chính sách bảo mật" },
 } satisfies Record<string, KnowledgeAction>;
 
 /** Gợi ý hành động dưới kết quả đọc màu từ ảnh. */
-export const PHOTO_RESULT_ACTIONS: KnowledgeAction[] = [ACTION.precautions, ACTION.colors];
+export const PHOTO_RESULT_ACTIONS: KnowledgeAction[] = [ACTION.falseResults, ACTION.doctor];
+
+const titles = (cases: Array<{ title: string }>) => cases.map((c) => c.title.toLowerCase().replace("sglt2", "SGLT2").replace("vitamin c", "Vitamin C")).join("; ");
 
 export const KNOWLEDGE: KnowledgeEntry[] = [
   {
@@ -81,12 +89,12 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
   },
   {
     id: "photo",
-    question: "Có thể chụp ảnh để trợ lý đọc màu nước không?",
+    question: "Trợ lý đọc màu nước từ ảnh như thế nào?",
     answer:
-      "Có. Bấm nút máy ảnh trong khung trò chuyện để chụp hoặc chọn ảnh lòng bồn cầu (chụp trong khoảng 20–30 giây sau khi đi vệ sinh, trước khi xả), rồi chạm vào vùng nước. Trợ lý so màu với thang 5 mức ngay trên máy của bạn — ảnh không được tải lên máy chủ.\n- Kết quả là **mức màu tham khảo** để tầm soát cảnh báo sớm ban đầu, không phải chỉ số đường huyết.\n- Nếu màu chuyển xanh, hãy kiểm tra đường huyết bằng máy đo hoặc xét nghiệm tại cơ sở y tế.",
-    keywords: ["chup anh", "chup hinh", "hinh anh", "anh chup", "phan tich anh", "gui anh", "tai anh", "may anh", "camera", "doc mau tu anh", "nhan dien mau"],
+      "Bấm nút máy ảnh trong khung trò chuyện rồi chụp lòng bồn cầu, khoảng 20–30 giây sau khi đi vệ sinh và trước khi xả. Trợ lý **tự quét vùng nước**, cân bằng màu theo sứ trắng, so với thang 5 mức và cho biết đường trong nước tiểu ở mức nào.\n- Chụp thêm ảnh trong cùng một lần thử: các ảnh được gộp lại để kết quả đồng nhất.\n- Ảnh được xử lý ngay trên máy của bạn, không tải lên máy chủ.\n- Đây là **mức ước lượng để tầm soát**, không phải chỉ số đường huyết. Nước xanh lặp lại thì nên đo đường huyết hoặc xét nghiệm.",
+    keywords: ["chup anh", "chup hinh", "hinh anh", "anh chup", "phan tich anh", "gui anh", "tai anh", "may anh", "camera", "doc mau tu anh", "nhan dien mau", "tu quet", "quet mau", "chup lai", "dong nhat"],
     faq: true,
-    actions: [ACTION.colors],
+    actions: [ACTION.falseResults],
   },
   {
     id: "diagnosis",
@@ -102,9 +110,56 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     question: "Làm sao để kết quả chính xác hơn?",
     answer:
       "Một vài lưu ý:\n- Tránh dùng Vitamin C liều cao: có thể ảnh hưởng phản ứng màu, dễ gây âm tính giả (không đổi màu dù có dấu hiệu).\n- Hạn chế thanh long đỏ, củ dền hoặc thực phẩm, đồ uống, thuốc nhuộm màu nước tiểu trước khi theo dõi vì có thể gây dương tính giả.\n- Quan sát trong khoảng 20–30 giây sau khi đi vệ sinh, trước khi xả nước.\n- Bảo quản viên nén nơi khô ráo, thoáng mát.",
-    keywords: ["vitamin c", "thanh long", "cu den", "am tinh gia", "duong tinh gia", "sai lech", "luu y", "chinh xac hon", "thuc pham"],
+    keywords: ["vitamin c", "thanh long", "cu den", "luu y", "chinh xac hon", "thuc pham", "do an", "do uong"],
     faq: true,
     actions: [ACTION.precautions],
+  },
+  {
+    id: "false-results",
+    question: "Khi nào kết quả có thể bị sai?",
+    answer: `Có hai kiểu sai thường gặp:\n- **Dương tính giả** (nước xanh nhưng đường huyết có thể không cao): ${titles(FALSE_POSITIVES)}.\n- **Âm tính giả** (nước trắng nhưng vẫn có thể có vấn đề): ${titles(FALSE_NEGATIVES)}.\nNếu nghi ngờ, hãy xả 2–3 lần cho nước trong rồi đọc lại. Muốn chắc chắn thì xét nghiệm máu.`,
+    keywords: ["am tinh gia", "duong tinh gia", "bi sai", "ket qua sai", "co sai", "sai lech", "doc nham", "chinh xac khong", "do chinh xac", "tin cay", "tin duoc khong"],
+    faq: true,
+    actions: [ACTION.falseResults],
+  },
+  {
+    id: "pregnancy",
+    question: "Đang mang thai có dùng được GlucoScent không?",
+    answer: `Được. ${PREGNANCY_GUIDE[0].text} Mẹ bầu chỉ cần hiểu kết quả theo cách riêng:\n${PREGNANCY_GUIDE.slice(1).map((g) => `- **${g.title}:** ${g.text}`).join("\n")}`,
+    keywords: ["mang thai", "mang bau", "thai ky", "me bau", "co bau", "ba bau", "bau bi", "thai phu", "co thai", "san khoa", "tieu duong thai ky"],
+    faq: true,
+    actions: [ACTION.pregnancy, ACTION.doctor],
+  },
+  {
+    id: "cleaner",
+    question: "Dùng chung với chất tẩy hoặc viên xanh khử mùi được không?",
+    answer:
+      "Không nên dùng chung viên xanh khử mùi, vì nước bị nhuộm xanh sẵn nên không đọc được màu. Nếu vừa cọ bồn cầu bằng chất tẩy, hãy xả 2–3 lần cho nước trong hẳn rồi mới đọc kết quả.",
+    keywords: ["chat tay", "nuoc tay", "thuoc tay", "vien xanh", "khu mui", "co bon cau", "co rua", "tay rua", "nuoc lau"],
+    actions: [ACTION.falseResults],
+  },
+  {
+    id: "when-doctor",
+    question: "Khi nào cần đi khám hoặc gọi cấp cứu?",
+    answer: `Nên đi khám hoặc xét nghiệm đường huyết khi:\n- Nước xanh lặp lại ở nhiều lần đọc, hoặc xanh dương đến xanh biển đậm.\n- Khát nhiều, tiểu nhiều, mệt mỏi, nhìn mờ hoặc sụt cân không rõ lý do, kể cả khi nước trắng.\n- Đang mang thai và nước chuyển xanh.\n${EMERGENCY_TEXT}`,
+    keywords: ["khi nao di kham", "can di kham", "phai di kham", "gap bac si", "trieu chung", "dau hieu", "cap cuu", "115", "nguy hiem khong"],
+    actions: [ACTION.doctor],
+  },
+  {
+    id: "after-order",
+    question: "Đặt trước xong thì sao?",
+    answer:
+      "Bạn nhận ngay một mã đơn (dạng GS-XXXXXX). Đội ngũ GlucoScent sẽ gọi hoặc nhắn Zalo theo số bạn để lại để xác nhận đơn, phí giao và thời gian giao. Website không thu tiền trực tuyến nên bạn chưa phải thanh toán gì khi đặt trước.",
+    keywords: ["sau khi dang ky", "sau khi dat", "dat xong", "dang ky xong", "ma don", "bao gio nhan", "khi nao giao", "giao hang", "phi ship", "ship", "thanh toan", "tra tien", "huy don", "kiem tra don"],
+    actions: [ACTION.order],
+  },
+  {
+    id: "privacy",
+    question: "Ảnh và thông tin của mình có được bảo mật không?",
+    answer:
+      "Ảnh đọc màu chỉ được xử lý trên máy của bạn, không tải lên máy chủ. Thông tin đặt trước được lưu trong kho riêng tư, chỉ người phụ trách đơn hàng của GlucoScent xem được và chỉ dùng để xác nhận, giao hàng, nhắc lịch.",
+    keywords: ["bao mat", "rieng tu", "lo thong tin", "du lieu", "ai xem duoc", "luu o dau"],
+    actions: [ACTION.privacy],
   },
   {
     id: "price",
@@ -159,7 +214,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
 ];
 
 export const GREETING =
-  "Xin chào! Mình là trợ lý GlucoScent. Bạn có thể hỏi về cách dùng, cách đọc màu, lưu ý để kết quả chính xác hoặc cách đăng ký. Bạn cũng có thể bấm biểu tượng máy ảnh để mình đọc màu nước từ ảnh chụp nhé.";
+  "Xin chào! Mình là Trợ lý GlucoScent. Mình có thể:\n- Tự quét màu nước từ ảnh chụp và cho biết đường trong nước tiểu ở mức nào.\n- Giải thích kết quả theo tình huống của bạn, ví dụ đang mang thai hoặc đang uống thuốc.\n- Tính chi phí cho gia đình và điền sẵn đơn đặt trước.\nBạn đang cần gì?";
 
 const FALLBACK_ANSWER =
   "Mình chưa có thông tin chính xác cho câu hỏi này. Bạn có thể hỏi về cách sử dụng, cách đọc kết quả màu, lưu ý để kết quả chính xác, giá và cách đặt trước GlucoScent. Nếu cần tư vấn thêm, hãy để lại thông tin ở mục “Đăng ký mua” để đội ngũ GlucoScent liên hệ.";
@@ -195,11 +250,13 @@ const MEDICAL_PATTERNS = [
   "thuoc ha duong",
 ];
 const GREETING_PATTERNS = ["xin chao", "chao ban", "chao", "hello", "hi", "alo"];
+const THANKS_PATTERNS = ["cam on", "thank", "thanks", "ok", "oke", "da hieu"];
 
 export type QuestionMatch =
   | { kind: "medical" }
   | { kind: "entry"; entry: KnowledgeEntry }
   | { kind: "greeting" }
+  | { kind: "thanks" }
   | { kind: "none" };
 
 /** Phân loại câu hỏi: hỏi về bệnh/thuốc, khớp một mục kiến thức, lời chào hay chưa rõ. */
@@ -221,6 +278,7 @@ export function matchQuestion(question: string): QuestionMatch {
     }
   }
   if (best && bestScore > 0) return { kind: "entry", entry: best };
+  if (THANKS_PATTERNS.some((p) => q.includes(` ${p} `))) return { kind: "thanks" };
   if (GREETING_PATTERNS.some((p) => q.includes(` ${p} `))) return { kind: "greeting" };
   return { kind: "none" };
 }
@@ -235,6 +293,8 @@ export function answerOffline(question: string) {
       return match.entry.answer;
     case "greeting":
       return GREETING;
+    case "thanks":
+      return "Không có gì, mình luôn ở đây. Bạn cần đọc màu nước, tính chi phí hay đặt trước thì cứ nhắn mình nhé.";
     default:
       return FALLBACK_ANSWER;
   }
@@ -250,9 +310,4 @@ export function suggestedActions(question: string, withContactFallback = true): 
   if (match.kind === "entry") return match.entry.actions ?? [];
   if (match.kind === "none" && withContactFallback) return [ACTION.contact];
   return [];
-}
-
-/** Bối cảnh sản phẩm cho mô hình AI. */
-export function knowledgeAsContext() {
-  return KNOWLEDGE.map((k) => `Hỏi: ${k.question}\nĐáp: ${k.answer}`).join("\n\n");
 }

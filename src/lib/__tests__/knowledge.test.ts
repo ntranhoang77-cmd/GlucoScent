@@ -60,8 +60,8 @@ describe("gợi ý hành động", () => {
     for (const entry of KNOWLEDGE) {
       for (const action of entry.actions ?? []) {
         const [pathname, hash] = action.href.split("#");
-        expect(["/co-che-san-pham", "/hoi-dap-dang-ky"]).toContain(pathname.split("?")[0]);
-        expect(ids, `${entry.id} → #${hash}`).toContain(hash);
+        expect(["/co-che-san-pham", "/hoi-dap-dang-ky", "/chinh-sach-bao-mat"]).toContain(pathname.split("?")[0]);
+        if (hash) expect(ids, `${entry.id} → #${hash}`).toContain(hash);
       }
     }
   });

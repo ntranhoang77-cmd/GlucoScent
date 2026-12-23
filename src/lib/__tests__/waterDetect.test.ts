@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { combineShots, hexToRgb, readWaterColor, type ColorReading, type RGB } from "@/lib/colorAnalysis";
+import { COLOR_SCALE } from "@/lib/site";
+import { detectWater } from "@/lib/waterDetect";
+
+type Shot = {
+  width: number;
+  height: number;
+  /** Tâm và bán trục vùng nước theo tỉ lệ ảnh. */
+  water: [x: number, y: number, rx: number, ry: number];
+  /** Ánh sáng: hệ số từng kênh trong không gian tuyến tính. */
+  light: readonly [number, number, number];
+  noise: number;
+  floor: RGB;
+};
+
+const lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+const srgb = (v: number) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.min(1, v) ** (1 / 2.4) - 0.055);
+
+/** Ảnh giả lập lòng bồn cầu: sàn nhà, bồn sứ có bóng đổ dần, vùng nước, ánh phản chiếu và nhiễu của máy ảnh. */
+function toilet(water: RGB, { width, height, water: [cx, cy, rx, ry], light, noise, floor }: Shot) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const u = x / width - cx;
+      const v = y / height - cy;
+      const inWater = (u / rx) ** 2 + (v / ry) ** 2;
+      const inBowl = (u / 0.44) ** 2 + (v / 0.46) ** 2;
+      const base: RGB = inWater <= 1 ? water : inBowl <= 1 ? [246, 246, 243] : floor;
+      const shade = inBowl <= 1 ? 1 - 0.18 * (1 - inBowl) : 0.8;
+      const glare = inWater <= 1 && Math.hypot((u + rx * 0.4) / 0.03, (v + ry * 0.4) / 0.02) < 1;
+      const at = (y * width + x) * 4;
+      for (let k = 0; k < 3; k++) data[at + k] = glare ? 255 : srgb(lin(base[k]) * shade * light[k]) + random() * noise;
+      data[at + 3] = 255;
+    }
+  }
+  return data;
+}
+
+const FLOOR: RGB = [120, 104, 92];
+const SHOTS: Record<string, Shot> = {
+  "đèn trắng, chụp thẳng": { width: 480, height: 640, water: [0.5, 0.56, 0.2, 0.15], light: [0.9, 0.9, 0.9], noise: 6, floor: FLOOR },
+  "đèn vàng, chụp gần hơn": { width: 480, height: 640, water: [0.47, 0.5, 0.28, 0.21], light: [0.92, 0.72, 0.46], noise: 8, floor: FLOOR },
+  "thiếu sáng, chụp xa hơn": { width: 640, height: 480, water: [0.56, 0.6, 0.13, 0.15], light: [0.42, 0.42, 0.44], noise: 8, floor: [70, 72, 80] },
+  "ánh sáng ngày, lệch khung": { width: 600, height: 600, water: [0.42, 0.62, 0.18, 0.16], light: [0.7, 0.8, 0.95], noise: 6, floor: [150, 150, 146] },
+};
+
+function read(water: RGB, shot: Shot): ColorReading | null {
+  const data = toilet(water, shot);
+  const scan = detectWater(data, shot.width, shot.height);
+  return scan && readWaterColor(scan.sample, scan.white);
+}
+
+describe("tự quét vùng nước", () => {
+  it.each(COLOR_SCALE)("mức $level: chụp lại dưới ánh sáng và khung hình khác vẫn ra cùng mức", ({ hex, level }) => {
+    const readings = Object.entries(SHOTS).map(([name, shot]) => {
+      const reading = read(hexToRgb(hex), shot);
+      expect(reading?.level, name).toBe(level);
+      return reading as ColorReading;
+    });
+    const test = combineShots(readings);
+    expect(test).toMatchObject({ level, shots: 4, consistent: true });
+  });
+
+  it("cùng một ảnh luôn cho đúng một kết quả", () => {
+    const water: RGB = [120, 205, 246];
+    const shot = SHOTS["đèn vàng, chụp gần hơn"];
+    expect(read(water, shot)).toEqual(read(water, shot));
+  });
+
+  it("khoanh đúng vùng nước, không nhầm thảm xanh ở mép ảnh", () => {
+    const shot: Shot = { ...SHOTS["đèn trắng, chụp thẳng"], floor: [40, 110, 190] };
+    const scan = detectWater(toilet(hexToRgb(COLOR_SCALE[2].hex), shot), shot.width, shot.height);
+    expect(scan).not.toBeNull();
+    expect(Math.abs((scan?.x ?? 0) / shot.width - 0.5)).toBeLessThan(0.04);
+    expect(Math.abs((scan?.y ?? 0) / shot.height - 0.56)).toBeLessThan(0.04);
+  });
+
+  it("ảnh không phải lòng bồn cầu thì không đoán bừa", () => {
+    const flat = (color: RGB) => {
+      const data = new Uint8ClampedArray(200 * 200 * 4);
+      for (let i = 0; i < data.length; i += 4) data.set([...color, 255], i);
+      return data;
+    };
+    for (const color of [[120, 90, 60], [30, 30, 34], [210, 60, 50]] as RGB[]) expect(detectWater(flat(color), 200, 200)).toBeNull();
+  });
+});
+
+describe("gộp nhiều ảnh của một lần thử", () => {
+  const at = (position: number, confidence: ColorReading["confidence"] = "high"): ColorReading => ({
+    level: Math.round(position),
+    position,
+    distance: 0,
+    corrected: [120, 200, 240],
+    notes: [],
+    confidence,
+  });
+
+  it("ảnh sau lệch nhẹ quanh ranh giới thì giữ nguyên mức đã báo", () => {
+    expect(combineShots([at(1.45)])?.level).toBe(1);
+    expect(combineShots([at(1.45), at(1.65)])?.level).toBe(1);
+    expect(combineShots([at(1.45), at(1.65), at(1.6)])).toMatchObject({ level: 1, consistent: true });
+  });
+
+  it("một ảnh hỏng không kéo lệch kết quả; các ảnh lệch nhau thì báo rõ", () => {
+    expect(combineShots([at(2), at(0, "low"), at(2.1)])?.level).toBe(2);
+    expect(combineShots([at(1), at(3)])).toMatchObject({ consistent: false, confidence: "low" });
+    expect(combineShots([])).toBeNull();
+  });
+});

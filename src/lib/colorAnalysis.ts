@@ -1,9 +1,10 @@
-import { COLOR_SCALE, RESULT_COPY } from "./site";
+import { adviceText, type SituationId } from "./medical";
+import { COLOR_SCALE } from "./site";
 
 /**
  * Đọc màu nước từ ảnh chụp lòng bồn cầu — chạy hoàn toàn trên trình duyệt, ảnh không rời thiết bị.
  *
- * 1. Lấy màu trung vị của vùng người dùng chạm (bỏ điểm lóa sáng, điểm quá tối).
+ * 1. Lấy màu trung vị của vùng nước (tự quét ở waterDetect.ts hoặc người dùng chạm), bỏ điểm lóa sáng và quá tối.
  * 2. Cân bằng trắng theo phần sứ trắng của bồn cầu (tự dò hoặc người dùng chạm) để bớt lệch do đèn và camera.
  * 3. So với thang 5 mức trong không gian màu CIELAB: chiếu lên đường nối các mức màu → vị trí trên thang.
  *
@@ -90,7 +91,7 @@ export function matchScale(lab: Lab): ScaleMatch {
   return best;
 }
 
-const median = (values: number[]) => {
+export const median = (values: number[]) => {
   if (!values.length) return 0;
   const sorted = [...values].sort((x, y) => x - y);
   const mid = sorted.length >> 1;
@@ -109,24 +110,32 @@ export type RegionSample = {
   spread: number;
 };
 
-/** Màu trung vị trong hình tròn bán kính `radius` quanh (cx, cy) của dữ liệu RGBA. */
-export function sampleRegion(
+export type PixelBox = { x0: number; y0: number; x1: number; y1: number };
+
+/** Số điểm ảnh tối đa đem tính cho một vùng (vùng lớn được lấy mẫu thưa, đều và cố định). */
+const MAX_SAMPLES = 40_000;
+
+/** Màu trung vị của các điểm ảnh trong khung `box` thỏa `inside` (dữ liệu RGBA). */
+export function samplePixels(
   data: ArrayLike<number>,
   width: number,
   height: number,
-  cx: number,
-  cy: number,
-  radius: number,
+  box: PixelBox,
+  inside: (x: number, y: number) => boolean,
 ): RegionSample | null {
-  const r = Math.max(1, radius);
+  const x0 = Math.max(0, Math.floor(box.x0));
+  const y0 = Math.max(0, Math.floor(box.y0));
+  const x1 = Math.min(width - 1, Math.ceil(box.x1));
+  const y1 = Math.min(height - 1, Math.ceil(box.y1));
+  const step = Math.max(1, Math.floor(Math.sqrt((Math.max(0, x1 - x0 + 1) * Math.max(0, y1 - y0 + 1)) / MAX_SAMPLES)));
   const rs: number[] = [];
   const gs: number[] = [];
   const bs: number[] = [];
   let total = 0;
   let glare = 0;
-  for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(height - 1, Math.ceil(cy + r)); y++) {
-    for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(width - 1, Math.ceil(cx + r)); x++) {
-      if ((x - cx) ** 2 + (y - cy) ** 2 > r * r) continue;
+  for (let y = y0; y <= y1; y += step) {
+    for (let x = x0; x <= x1; x += step) {
+      if (!inside(x, y)) continue;
       total++;
       const i = (y * width + x) * 4;
       const R = data[i];
@@ -154,6 +163,20 @@ export function sampleRegion(
     deltas.push(Math.hypot(lab[0] - center[0], lab[1] - center[1], lab[2] - center[2]));
   }
   return { color, used: rs.length, total, glare: glare / total, spread: median(deltas) };
+}
+
+/** Màu trung vị trong hình tròn bán kính `radius` quanh (cx, cy). */
+export function sampleRegion(
+  data: ArrayLike<number>,
+  width: number,
+  height: number,
+  cx: number,
+  cy: number,
+  radius: number,
+): RegionSample | null {
+  const r = Math.max(1, radius);
+  const box = { x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r };
+  return samplePixels(data, width, height, box, (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r);
 }
 
 /**
@@ -236,34 +259,82 @@ export function readWaterColor(sample: RegionSample, white: RGB | null): ColorRe
 
 export const NOTE_TEXT: Record<ReadingNote, string> = {
   noWhite:
-    "Ảnh chưa có vùng sứ trắng rõ ràng để cân bằng màu — hãy chạm thêm vào phần sứ trắng (ngoài vùng nước) để kết quả sát hơn.",
-  glare: "Vùng chạm bị lóa sáng — hãy chạm vào chỗ nước không có ánh phản chiếu, hoặc chụp lại và tắt đèn flash.",
-  uneven: "Màu trong vùng chạm không đều — hãy chạm vào giữa vùng nước, tránh thành bồn và bóng đổ.",
-  dark: "Ảnh hơi tối — hãy bật đèn phòng rồi chụp lại.",
+    "Ảnh chưa có vùng sứ trắng rõ ràng để cân bằng màu. Hãy chụp lấy cả phần sứ trắng quanh vùng nước.",
+  glare: "Vùng nước bị lóa sáng. Hãy tắt đèn flash rồi chụp lại.",
+  uneven: "Màu trong vùng nước không đều, có thể do bóng đổ. Hãy chụp lại từ trên xuống.",
+  dark: "Ảnh hơi tối. Hãy bật đèn phòng rồi chụp lại.",
   yellow: "Nước hơi ngả vàng (thường do màu nước tiểu), không thấy sắc xanh.",
   reddish:
-    "Nước có sắc đỏ/tím — có thể do thực phẩm, đồ uống hoặc phẩm màu (như thanh long đỏ, củ dền) và dễ làm sai kết quả. Hãy xem phần lưu ý và đọc lại ở lần sau.",
-  offScale: "Màu nước không khớp rõ với thang màu — hãy đối chiếu trực tiếp với thẻ màu trong hộp.",
+    "Nước có sắc đỏ hoặc tím, có thể do thực phẩm hay phẩm màu (thanh long đỏ, củ dền). Hãy đọc lại ở lần sau; nếu nghi có máu trong nước tiểu, hãy đi khám sớm.",
+  offScale: "Màu nước không khớp rõ với thang màu. Hãy đối chiếu trực tiếp với thẻ màu trong hộp.",
 };
 
 export const CONFIDENCE_TEXT: Record<Confidence, string> = { high: "cao", medium: "trung bình", low: "thấp" };
 
+/* ---------------- Gộp nhiều ảnh của cùng một lần thử ---------------- */
+
+/** Vị trí trung bình phải lệch quá mức này thì mới đổi mức đã báo (tránh nhảy mức vì ánh sáng hơi khác). */
+const HOLD = 0.7;
+
+export type TestResult = {
+  level: number;
+  /** Vị trí hiển thị trên thang, luôn nằm trong ô của `level`. */
+  position: number;
+  /** Màu nước đại diện (ảnh có vị trí gần trung vị nhất). */
+  color: RGB;
+  shots: number;
+  /** Các ảnh lệch nhau không quá một mức. */
+  consistent: boolean;
+  notes: ReadingNote[];
+  confidence: Confidence;
+};
+
+/**
+ * Kết quả chung của các ảnh chụp cùng một lần thử (theo thứ tự chụp): lấy trung vị, bỏ ảnh kém tin cậy nếu còn ảnh tốt,
+ * và giữ nguyên mức đã báo khi ảnh sau chỉ lệch nhẹ — chụp lại cùng một nước sẽ ra cùng một mức.
+ */
+export function combineShots(readings: readonly ColorReading[]): TestResult | null {
+  if (!readings.length) return null;
+  const pool = (upTo: number) => {
+    const seen = readings.slice(0, upTo);
+    const good = seen.filter((r) => r.confidence !== "low");
+    return good.length ? good : seen;
+  };
+
+  let level = Math.round(readings[0].position);
+  let position = readings[0].position;
+  for (let n = 2; n <= readings.length; n++) {
+    position = median(pool(n).map((r) => r.position));
+    if (Math.abs(position - level) > HOLD) level = Math.round(position);
+  }
+
+  const used = pool(readings.length);
+  const positions = used.map((r) => r.position);
+  const best = used.reduce((a, b) => (Math.abs(b.position - position) < Math.abs(a.position - position) ? b : a));
+  const consistent = Math.max(...positions) - Math.min(...positions) <= 1;
+  return {
+    level,
+    position: Math.min(MAX_LEVEL, Math.max(0, Math.min(level + 0.45, Math.max(level - 0.45, position)))),
+    color: best.corrected,
+    shots: readings.length,
+    consistent,
+    notes: best.notes,
+    confidence: consistent ? best.confidence : "low",
+  };
+}
+
 /** Câu trả lời của trợ lý cho kết quả đọc màu (định dạng RichText: dòng "- " và **đậm**). */
-export function describeReading(reading: ColorReading) {
-  const scale = COLOR_SCALE[reading.level];
-  const changed = reading.level > 0;
-  const lines = [
-    `**Kết quả đọc màu từ ảnh: mức ${reading.level}/${MAX_LEVEL} · ${scale.name}** (${scale.intensity.toLowerCase()}).`,
-    `- ${changed ? RESULT_COPY.changed.body : RESULT_COPY.normal.body}`,
-    ...(changed
-      ? [
-          "- Màu nước không cho biết chỉ số đường huyết. Để biết đường huyết, hãy đo bằng máy đo đường huyết hoặc xét nghiệm tại cơ sở y tế.",
-        ]
-      : []),
-    ...reading.notes.map((n) => `- ${NOTE_TEXT[n]}`),
-    `- Độ tin cậy của ảnh: **${CONFIDENCE_TEXT[reading.confidence]}**.`,
+export function describeTest(result: TestResult, situations: readonly SituationId[] = []) {
+  const shots =
+    result.shots > 1
+      ? result.consistent
+        ? `${result.shots} ảnh của cùng một lần thử cho kết quả đồng nhất.`
+        : `${result.shots} ảnh lệch nhau hơn một mức. Hãy bật đủ đèn, chụp lại cả vùng nước lẫn sứ trắng.`
+      : "";
+  return [
+    adviceText(result.level, situations),
     "",
-    "Kết quả chỉ mang tính tham khảo để tầm soát cảnh báo sớm ban đầu, không thay thế xét nghiệm hay chẩn đoán. Ảnh được phân tích ngay trên máy của bạn, không tải lên máy chủ.",
-  ];
-  return lines.join("\n");
+    ...result.notes.map((n) => `- ${NOTE_TEXT[n]}`),
+    `- Độ tin cậy của ảnh: **${CONFIDENCE_TEXT[result.confidence]}**.${shots ? ` ${shots}` : ""}`,
+  ].join("\n");
 }
