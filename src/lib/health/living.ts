@@ -24,7 +24,7 @@ export const LIVING: HealthEntry[] = [
     id: "glycemic-index",
     question: "Chỉ số đường huyết của thực phẩm (GI) là gì?",
     answer:
-      "Chỉ số đường huyết của thực phẩm (**GI**) cho biết một món làm đường huyết tăng nhanh hay chậm:\n- **Thấp (từ 55 trở xuống):** hầu hết rau, các loại đậu, hạt, yến mạch cán, sữa chua không đường, táo, cam, bưởi.\n- **Vừa (56–69):** gạo lứt, bánh mì đen, nho khô.\n- **Cao (từ 70):** cơm trắng, bánh mì trắng, khoai tây, mật ong, dưa hấu.\nGI thấp **không có nghĩa là ăn thoải mái**, vì lượng ăn vẫn quyết định nhiều. Ăn kèm rau và đạm giúp đường huyết tăng chậm hơn.",
+      "Chỉ số đường huyết của thực phẩm (**GI**) cho biết một món làm đường huyết tăng nhanh hay chậm:\n- **Thấp (từ 55 trở xuống):** hầu hết rau, các loại đậu, hạt, yến mạch cán, sữa chua không đường, táo, cam, bưởi.\n- **Vừa (56–69):** gạo lứt, bánh mì đen, nho khô, mật ong.\n- **Cao (từ 70):** cơm trắng, bánh mì trắng, khoai tây, dưa hấu, đường.\nGI thấp **không có nghĩa là ăn thoải mái**, vì lượng ăn vẫn quyết định nhiều. Ăn kèm rau và đạm giúp đường huyết tăng chậm hơn.",
     ask: ["thực phẩm có chỉ số đường huyết thấp", "chỉ số GI là gì", "chỉ số đường huyết của thực phẩm", "món nào có GI thấp", "trái cây có chỉ số đường huyết thấp", "gạo nào có chỉ số đường huyết thấp", "món nào làm đường huyết tăng nhanh"],
     sources: ["glycemicIndex"],
     next: ["carbs", "rice", "fruit"],

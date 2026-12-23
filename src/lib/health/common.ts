@@ -344,7 +344,7 @@ export const COMMON: HealthEntry[] = [
     id: "choking",
     question: "Hóc xương, hóc dị vật thì làm gì?",
     answer:
-      "**Gọi 115 ngay** nếu không thở, không nói được hoặc tím tái. Trong lúc chờ, với người lớn và trẻ trên 1 tuổi: vỗ mạnh **5 cái** giữa hai bả vai, rồi ép bụng **5 cái**, lặp lại đến khi dị vật ra.\nNếu vẫn thở và nói bình thường mà vướng xương cá:\n- Ngừng ăn, **đừng** nuốt cơm nắm, chuối hay móc họng, vì xương có thể đâm sâu hơn.\n- Đến cơ sở tai mũi họng để gắp, nhất là khi đau nhiều, nuốt vướng, chảy máu.",
+      "**Gọi 115 ngay** nếu không thở, không nói được hoặc tím tái. Trong lúc chờ, với người lớn và trẻ trên 1 tuổi: vỗ mạnh **5 cái** giữa hai bả vai, rồi ép bụng **5 cái** (mẹ bầu hoặc người béo phì thì ép ngực), lặp lại đến khi dị vật ra. Bé dưới 1 tuổi không ép bụng: vỗ lưng 5 cái rồi ấn ngực 5 cái.\nNếu vẫn thở và nói bình thường mà vướng xương cá:\n- Ngừng ăn, **đừng** nuốt cơm nắm, chuối hay móc họng, vì xương có thể đâm sâu hơn.\n- Đến cơ sở tai mũi họng để gắp, nhất là khi đau nhiều, nuốt vướng, chảy máu.",
     ask: ["hóc xương cá", "mắc xương cá phải làm sao", "hóc dị vật", "trẻ bị hóc", "nghẹn thức ăn không thở được"],
     sources: ["choking"],
     anchor: ["hoc xuong", "mac xuong", "hoc di vat", "bi hoc", "bi nghen", "nghen thuc an"],

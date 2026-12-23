@@ -22,6 +22,25 @@ const CHAT_PAGE = "/hoi-dap-dang-ky";
 const TOP_ZONE = 160;
 const isPhone = () => window.matchMedia("(max-width: 639px)").matches;
 
+const CONTROLS = "a, button, input, textarea, select, [role=slider], [role=tab]";
+const LIFTS = [0, 64, 128];
+
+/** Nút nổi cần nhích lên bao nhiêu px để không che nút bấm, đường dẫn nằm bên dưới. */
+function liftFor(button: HTMLElement) {
+  // Tính từ vị trí gốc trong CSS, không tính các chuyển động đang chạy.
+  const { right, bottom } = getComputedStyle(button);
+  const { clientWidth, clientHeight } = document.documentElement;
+  const [width, height] = [button.offsetWidth, button.offsetHeight];
+  const left = clientWidth - parseFloat(right) - width;
+  const free = (lift: number) => {
+    const top = clientHeight - parseFloat(bottom) - height - lift;
+    return [left + 4, left + width / 2, left + width - 4].every((x) =>
+      [top + 4, top + height / 2, top + height - 4].every((y) => !document.elementsFromPoint(x, y).some((el) => el !== button && !button.contains(el) && el.closest(CONTROLS))),
+    );
+  };
+  return LIFTS.find(free) ?? 0;
+}
+
 /** Nút trợ lý nổi ở mọi trang (trừ trang hỏi đáp đã có sẵn khung chat). Khung chat chỉ tải khi mở lần đầu. */
 export function AssistantLauncher() {
   const hidden = usePathname() === CHAT_PAGE;
@@ -30,6 +49,7 @@ export function AssistantLauncher() {
   const [used, setUsed] = useState(false);
   const [question, setQuestion] = useState<{ id: number; text: string } | null>(null);
   const [atTop, setAtTop] = useState(true);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const show = useCallback((text?: string) => {
     const dialog = dialogRef.current;
@@ -48,11 +68,28 @@ export function AssistantLauncher() {
   useEffect(() => (hidden ? undefined : onOpenAssistant(show)), [hidden, show]);
 
   useEffect(() => {
-    const onScroll = () => setAtTop(window.scrollY < TOP_ZONE);
+    // Xét lại lần hai, khi các khối hiện dần đã đứng yên.
+    let timers: number[] = [];
+    const dodge = () => {
+      const button = buttonRef.current;
+      if (!button || document.querySelector("dialog[open]")) return;
+      button.style.setProperty("--lift", `${-liftFor(button)}px`);
+    };
+    const onScroll = () => {
+      setAtTop(window.scrollY < TOP_ZONE);
+      timers.forEach(window.clearTimeout);
+      timers = [180, 800].map((wait) => window.setTimeout(dodge, wait));
+    };
     onScroll();
+    const settled = window.setTimeout(dodge, 2000);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      [...timers, settled].forEach(window.clearTimeout);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [hidden]);
 
   useEffect(() => {
     if (!open) return;
@@ -73,6 +110,7 @@ export function AssistantLauncher() {
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => show()}
         onPointerEnter={() => void loadChat()}
