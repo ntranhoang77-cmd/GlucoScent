@@ -1,10 +1,12 @@
 import { ABILITIES, GREETING } from "./assistant";
+import { everyday } from "./everyday";
+import { generalFact } from "./facts";
 import { expandShorthand, normalizeVi, plainVi } from "./text";
 
 /**
  * Trò chuyện thường ngày trả lời được ngay tại chỗ: chào hỏi, hỏi trợ lý là ai, ngày giờ, phép tính, chuyện vui…
  * `soft`: chỉ dùng khi câu hỏi không khớp kiến thức nào (ví dụ "Chào bạn, tiểu đường là gì?" thì trả lời kiến thức).
- * `sure`: chắc chắn đúng ý (ngày giờ, phép tính, tiếng Anh), luôn dùng.
+ * `sure`: chắc chắn đúng ý (ngày giờ, phép tính, kiến thức phổ thông, tiếng Anh), luôn dùng.
  */
 export type SmallTalk = { text: string; next?: string[]; soft?: boolean; sure?: boolean };
 
@@ -138,6 +140,8 @@ export function smallTalk(question: string, now = new Date()): SmallTalk | null 
   if (date) return { text: date, sure: true };
   const sum = readSum(question);
   if (sum) return { text: sum, sure: true };
+  const known = everyday(question, now) ?? generalFact(question);
+  if (known) return { text: known, sure: true };
   if (isEnglish(question)) {
     return /\b(diabetes|diabetic|blood|a1c|insulin|symptoms?)\b/.test(q) && !/\b(glucoscent|product|tablet|toilet)\b/.test(q)
       ? { text: ENGLISH_DIABETES, next: ["dm-symptoms", "dm-tests", "what"], sure: true }
@@ -158,6 +162,12 @@ export function smallTalk(question: string, now = new Date()): SmallTalk | null 
       text: "Mình chưa xem được thời tiết trực tiếp, bạn mở ứng dụng thời tiết trên điện thoại giúp mình nhé.\nMẹo nhỏ: trời nóng hãy uống nước lọc đều trong ngày, vì thiếu nước cũng làm đường huyết tăng.",
       next: ["drinks", "exercise"],
     };
+  }
+  if (/\b(gia (vang|xang|do la|dola|usd|bitcoin|dien)|ty gia|chung khoan|vn index|bitcoin|xo so|ket qua bong da|lich thi dau|ty so|tin tuc|tin moi nhat|thoi su)\b/.test(q)) {
+    return { text: "Thông tin này thay đổi từng ngày nên mình không trả lời để tránh sai. Bạn xem trên trang chính thức hoặc báo uy tín giúp mình nhé.\nCòn kiến thức phổ thông, tính toán, đổi đơn vị hay chuyện sức khỏe thì cứ hỏi mình.", next: ["dm-symptoms", "food"] };
+  }
+  if (/\b(viet|lam|soan|sang tac) (\w+ ){0,3}(bai tho|tho|bai van|doan van|code|email|thu xin viec|kich ban|bai hat|caption|bai luan|tieu luan)\b|\bdich (\w+ ){0,6}(sang|ra) tieng\b|\b(lap trinh|ve) (giup|cho) (minh|toi|em)\b/.test(q)) {
+    return { text: "Việc viết bài, dịch hay lập trình thì hiện mình chưa làm được. Mình trả lời tốt nhất về sức khỏe, tiểu đường, đọc chỉ số, kiến thức phổ thông, tính toán và sản phẩm GlucoScent.", next: ["dm-symptoms", "dm-tests", "what"] };
   }
   if (/\b(ke|noi|co) (cho minh |cho toi )?(mot |vai )?(cau )?(chuyen )?(cuoi|vui|hai|dua)\b|\bchuyen (cuoi|vui)\b|\btruyen cuoi\b|\bnoi dua\b/.test(q)) {
     return { text: `${pick(JOKES, now.getTime() / 1000)}\n\nCười một chút cho bớt căng thẳng, đường huyết cũng dễ chịu hơn đấy.`, next: ["sleep-stress"] };

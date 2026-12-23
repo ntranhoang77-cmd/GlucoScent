@@ -93,11 +93,11 @@ describe("/api/chat qua AI Gateway", () => {
     vi.stubGlobal("fetch", async () =>
       Response.json({ query: { pages: [{ title: "Paris", index: 1, fullurl: "https://vi.wikipedia.org/wiki/Paris", extract: "Paris là thủ đô và là thành phố lớn nhất của Pháp, nằm bên dòng sông Seine." }] } }),
     );
-    const { events, text } = await chat("Thủ đô của Pháp là gì?");
+    const { events, text } = await chat("Paris là gì?");
     expect(text).toContain("Paris là thủ đô");
     expect(events.at(-1)).toMatchObject({ type: "sources", sources: [{ href: "https://vi.wikipedia.org/wiki/Paris" }] });
 
     vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
-    expect((await chat("Thủ đô của nước Ý là gì?")).text).toMatch(/\S/);
+    expect((await chat("Lyon là gì?")).text).toMatch(/\S/);
   });
 });

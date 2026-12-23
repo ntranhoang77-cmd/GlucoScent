@@ -431,6 +431,10 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
     events.push(...result.events);
   };
 
+  const numbers = readNumbers(question);
+  const talk = smallTalk(question, now);
+  if (talk?.sure && !numbers) return only(talk.text, ...(talk.next ? [{ type: "suggest" as const, questions: questionsOf(talk.next) }] : []));
+
   const order = parseOrder(question, q);
   if (order) use(prefillOrder(order));
 
@@ -452,7 +456,6 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
     });
   }
 
-  const numbers = readNumbers(question);
   if (numbers) use(numbers);
 
   const usage = order || numbers ? null : parseUsage(q);
@@ -460,9 +463,8 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
 
   let lookup = false;
   if (!texts.length) {
-    const talk = smallTalk(question, now);
     const strong = found[0]?.score >= 0.6;
-    if (talk && (talk.sure || !found.length || (!talk.soft && !strong))) {
+    if (talk && (!found.length || (!talk.soft && !strong))) {
       use({ text: talk.text, events: talk.next ? [{ type: "suggest", questions: questionsOf(talk.next) }] : [] });
     } else if (found.length) {
       use(answerWith(found.map((h) => h.entry)));

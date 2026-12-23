@@ -335,7 +335,7 @@ export const BASICS: HealthEntry[] = [
     question: "Hạ đường huyết: dấu hiệu và cách xử trí?",
     answer:
       "Hạ đường huyết là khi đường huyết **dưới 70 mg/dL (3,9 mmol/L)**. Dấu hiệu: run tay, vã mồ hôi, đói cồn cào, tim đập nhanh, chóng mặt, cáu gắt, lú lẫn.\n**Nếu còn tỉnh và nuốt được:**\n- Ăn hoặc uống ngay 15 g đường: khoảng nửa ly nước trái cây hoặc nước ngọt có đường, hoặc 1 muỗng canh đường hay mật ong.\n- Đợi 15 phút rồi đo lại. Vẫn dưới 70 thì lặp lại.\n- Khi đã ổn, ăn một bữa nhẹ.\n**Lơ mơ, co giật, không nuốt được: gọi 115 ngay**, đặt nằm nghiêng và không đổ gì vào miệng.",
-    ask: ["tụt đường huyết phải làm sao", "hạ đường huyết là gì", "triệu chứng hạ đường huyết", "bị run tay vã mồ hôi đói", "đường huyết thấp nên ăn gì", "sơ cứu hạ đường huyết", "hạ đường huyết có nguy hiểm không", "hay bị tụt đường", "vì sao bị hạ đường huyết", "người không bị tiểu đường có bị hạ đường huyết không"],
+    ask: ["tay chân lạnh run đổ mồ hôi", "tụt đường huyết phải làm sao", "hạ đường huyết là gì", "triệu chứng hạ đường huyết", "bị run tay vã mồ hôi đói", "đường huyết thấp nên ăn gì", "sơ cứu hạ đường huyết", "hạ đường huyết có nguy hiểm không", "hay bị tụt đường", "vì sao bị hạ đường huyết", "người không bị tiểu đường có bị hạ đường huyết không"],
     sources: ["low", "lowNiddk"],
     next: ["medicine-safety", "meter", "exercise"],
     doctor: true,
@@ -345,7 +345,7 @@ export const BASICS: HealthEntry[] = [
     question: "Đường huyết tăng cao thì phải làm gì?",
     answer:
       "- Uống nước lọc, tránh nước ngọt và tạm hoãn tập nặng.\n- Dùng thuốc đúng như đã kê, không tự uống thêm.\n- Đo lại sau vài giờ. Gọi bác sĩ nếu vẫn trên 240 mg/dL (13,3 mmol/L) quá một ngày.\n**Gọi 115 hoặc đi cấp cứu ngay** nếu đường huyết vẫn từ 300 mg/dL (16,7 mmol/L) trở lên, hoặc có nôn, đau bụng, thở nhanh sâu, hơi thở mùi trái cây, lơ mơ.\nHãy nghĩ lại nguyên nhân: quên thuốc, ăn nhiều hơn, đang ốm, căng thẳng hay mất ngủ.",
-    ask: ["đường huyết cao phải làm sao", "đường huyết tăng vọt", "cách hạ đường huyết nhanh", "đường huyết 300 phải làm gì", "tăng đường huyết có nguy hiểm không", "đường cao có cần đi cấp cứu không", "sao đường huyết tăng cao"],
+    ask: ["đường huyết cao ăn gì cho hạ", "đường trong máu cao thì ăn gì cho hạ", "đường huyết cao phải làm sao", "đường huyết tăng vọt", "cách hạ đường huyết nhanh", "đường huyết 300 phải làm gì", "tăng đường huyết có nguy hiểm không", "đường cao có cần đi cấp cứu không", "sao đường huyết tăng cao"],
     sources: ["dka", "sick"],
     next: ["dka", "medicine-safety", "sick-day"],
     doctor: true,

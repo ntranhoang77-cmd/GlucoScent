@@ -27,7 +27,7 @@ export const ACTION = {
 export const PHOTO_RESULT_ACTIONS: KnowledgeAction[] = [ACTION.falseResults, ACTION.doctor];
 
 export const ABILITIES =
-  "- **Tiểu đường và sức khỏe:** dấu hiệu, xét nghiệm, ăn uống, vận động, biến chứng, thai kỳ. Có dẫn nguồn.\n- **Chỉ số của bạn:** HbA1c, đường huyết hay BMI đang ở mức nào.\n- **GlucoScent:** quét màu nước từ ảnh, giải thích kết quả, tính chi phí, điền sẵn đơn đặt trước.\n- **Câu hỏi chung:** mình tra cứu nhanh giúp bạn.";
+  "- **Tiểu đường và sức khỏe:** dấu hiệu, xét nghiệm, ăn uống, vận động, biến chứng, thai kỳ. Có dẫn nguồn.\n- **Chỉ số của bạn:** HbA1c, đường huyết hay BMI đang ở mức nào.\n- **GlucoScent:** quét màu nước từ ảnh, giải thích kết quả, tính chi phí, điền sẵn đơn đặt trước.\n- **Câu hỏi chung:** bệnh thường gặp, kiến thức phổ thông, tính toán, đổi đơn vị, ngày giờ.";
 
 export const GREETING = `Xin chào! Mình là Trợ lý GlucoScent. Bạn có thể hỏi mình về:\n${ABILITIES}\nBạn đang cần gì?`;
 
@@ -60,5 +60,10 @@ export const TOPICS = [
     id: "san-pham",
     label: "GlucoScent",
     questions: ["GlucoScent dùng như thế nào?", "Nước xanh nhạt, mình đang mang thai thì sao?", "Nhà 4 người dùng một viên được bao lâu?", "Đặt giúp mình gói 3 tháng"],
+  },
+  {
+    id: "hoi-chung",
+    label: "Hỏi chung",
+    questions: ["Dấu hiệu đột quỵ là gì?", "Mỡ máu bao nhiêu là cao?", "Sinh năm 1990 là tuổi con gì?", "Thủ đô của Pháp là gì?"],
   },
 ] as const;

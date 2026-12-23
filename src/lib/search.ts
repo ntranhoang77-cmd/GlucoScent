@@ -298,32 +298,5 @@ export function createSearch<T extends Searchable>(entries: readonly T[]) {
 const PAIR = 0.22;
 const sumOf = (terms: Map<string, Weighted>) => [...terms.values()].reduce((sum, t) => sum + t.w, 0);
 
-/**
- * Câu văn có nói đúng điều đang hỏi không, để chọn kết quả tra cứu.
- * `share`: tỉ lệ từ có nghĩa của câu hỏi xuất hiện trong tên bài hoặc câu văn (0–1).
- * `names`: số từ xuất hiện trong câu văn dưới dạng tên riêng viết hoa, để "nước Pháp" thắng "cơ quan hành pháp".
- * `titled`: tỉ lệ từ nằm ngay trong tên bài.
- */
-export function coverage(question: string, title: string, sentence: string) {
-  const asked = toWords(question).filter((w, i, all) => !isStop(w) && !isWeak(w) && w.base.length > 1 && all.findIndex((x) => x.base === w.base) === i);
-  if (!asked.length) return { share: 0, names: 0, titled: 0 };
-  const forms = (text: string) => {
-    const raw = text.normalize("NFC").match(/[\p{L}\p{N}]+/gu) ?? [];
-    return toWords(text).map((word, i) => ({ word, name: i > 0 && /^\p{Lu}/u.test(raw[i]) }));
-  };
-  const matches = (said: ReturnType<typeof forms>, w: Word) =>
-    said.filter((f) => f.word.base === w.base && (!w.accented || !f.word.accented || f.word.accented === w.accented));
-  const heading = forms(title);
-  const body = forms(sentence);
-  let found = 0;
-  let names = 0;
-  let titled = 0;
-  for (const w of asked) {
-    const inTitle = matches(heading, w).length > 0;
-    const inBody = matches(body, w);
-    if (inTitle || inBody.length) found++;
-    if (inTitle) titled++;
-    if (inBody.some((f) => f.name)) names++;
-  }
-  return { share: found / asked.length, names, titled: titled / asked.length };
-}
+/** Các từ có nghĩa của một câu (bỏ từ đệm), không lặp lại. */
+export const keywords = (text: string) => toWords(text).filter((w, i, all) => !isStop(w) && !isWeak(w) && w.base.length > 1 && all.findIndex((x) => x.base === w.base) === i);

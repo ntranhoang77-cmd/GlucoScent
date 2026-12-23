@@ -56,7 +56,7 @@ describe("trợ lý trả lời tại chỗ", () => {
 
   it("câu hỏi chung ngoài kho kiến thức thì tra cứu, câu về bệnh thì không", () => {
     const lookup = (content: string) => planAnswer([{ role: "user", content }]).lookup;
-    expect(lookup("Thủ đô của Pháp là gì?")).toBe(true);
+    expect(lookup("Quang hợp là gì?")).toBe(true);
     expect(lookup("Dấu hiệu của bệnh tiểu đường là gì?")).toBe(false);
     expect(lookup("GlucoScent xyz abc")).toBe(false);
   });
