@@ -26,7 +26,7 @@ export const COMMON: HealthEntry[] = [
     id: "fatty-liver",
     question: "Gan nhiễm mỡ là gì, có hết được không?",
     answer:
-      "Gan nhiễm mỡ là mỡ tích tụ trong gan, hay gặp ở người thừa cân, tiểu đường type 2, mỡ máu cao hoặc uống nhiều rượu. Đa số **không có dấu hiệu** và được phát hiện khi siêu âm.\nBệnh thường cải thiện được nếu xử lý sớm:\n- Giảm cân từ từ: bớt **3–5%** cân nặng đã giúp giảm mỡ trong gan, bớt khoảng 10% giúp giảm viêm.\n- Vận động đều, bớt đồ ngọt, nước ngọt, rượu bia.\n- Tái khám để theo dõi men gan và đường huyết, vì người gan nhiễm mỡ dễ bị tiểu đường hơn.\nKhông nên tự mua thuốc “giải độc gan”.",
+      "Gan nhiễm mỡ là mỡ tích tụ trong gan, hay gặp ở người thừa cân, tiểu đường type 2, mỡ máu cao hoặc uống nhiều rượu. Đa số **không có dấu hiệu** và được phát hiện khi siêu âm.\nBệnh thường cải thiện được nếu xử lý sớm:\n- Giảm cân từ từ: bớt **3–5%** cân nặng đã giúp giảm mỡ trong gan, bớt **7–10%** có thể giúp giảm viêm.\n- Vận động đều, bớt đồ ngọt, nước ngọt, rượu bia.\n- Tái khám để theo dõi men gan và đường huyết, vì người gan nhiễm mỡ dễ bị tiểu đường hơn.\nKhông nên tự mua thuốc “giải độc gan”.",
     ask: ["gan nhiễm mỡ là gì", "gan nhiễm mỡ có chữa được không", "gan nhiễm mỡ nên ăn gì", "bị gan nhiễm mỡ độ 1", "gan nhiễm mỡ có nguy hiểm không", "men gan cao phải làm sao", "tiểu đường có bị gan nhiễm mỡ không"],
     sources: ["fattyLiver"],
     anchor: ["gan"],

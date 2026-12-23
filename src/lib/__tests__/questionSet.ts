@@ -251,6 +251,13 @@ export const QUESTIONS: Array<[string, string]> = [
   ["mất ngủ phải làm sao", "insomnia"],
   ["thực phẩm có chỉ số đường huyết thấp", "glycemic-index"],
   ["trái cây nào có GI thấp", "glycemic-index|fruit"],
+  ["tiểu đường có ăn được yến mạch không", "glycemic-index"],
+  ["nước tiểu có vị ngọt có phải tiểu đường", "urine-sugar|ants"],
+  ["sản phẩm đã được cấp phép chưa", "license"],
+  ["đang tới tháng thì đọc màu có đúng không", "period-result"],
+  ["mùa đông nước lạnh viên có tan không", "duration"],
+  ["em bị tiểu đường có sinh con được không", "plan-pregnancy"],
+  ["mua 6 tháng có giảm giá không", "price"],
 ];
 
 /** Câu hỏi ngoài kho kiến thức: không được trả lời bừa bằng một mục có sẵn. */

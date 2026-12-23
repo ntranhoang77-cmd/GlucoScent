@@ -155,6 +155,23 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     actions: [ACTION.order],
   },
   {
+    id: "license",
+    question: "GlucoScent đã được Bộ Y tế cấp phép chưa?",
+    answer:
+      "Mình chưa có thông tin về giấy phép lưu hành hay số công bố của GlucoScent, nên không dám khẳng định. Bạn hãy hỏi trực tiếp đội ngũ GlucoScent và xem thông tin trên bao bì trước khi dùng.\nDù thế nào, sản phẩm chỉ giúp **tầm soát cảnh báo sớm ban đầu**, không thay thế xét nghiệm hay chẩn đoán của bác sĩ.",
+    ask: ["sản phẩm có được bộ y tế cấp phép chưa", "có giấy phép lưu hành không", "GlucoScent có kiểm định chưa", "có giấy chứng nhận không", "đã công bố sản phẩm chưa", "sản phẩm này có hợp pháp không"],
+    next: ["contact", "about", "diagnosis"],
+    actions: [ACTION.contact],
+  },
+  {
+    id: "period-result",
+    question: "Đang có kinh nguyệt thì đọc màu được không?",
+    answer:
+      "Nên đợi **hết kỳ kinh** rồi hãy đọc, vì máu lẫn trong nước làm lệch màu và dễ đọc sai. Nếu cần theo dõi trong những ngày này, bạn đo đường huyết bằng máy hoặc đi xét nghiệm nhé.",
+    ask: ["đang có kinh nguyệt thì kết quả có đúng không", "đang tới tháng đọc màu nước có đúng không", "đến tháng thì đọc màu được không", "tới tháng có dùng được không", "ngày đèn đỏ đọc màu nước có sai không", "có kinh nguyệt nước đổi màu"],
+    next: ["false-results", "timing"],
+  },
+  {
     id: "privacy",
     question: "Ảnh và thông tin của mình có được bảo mật không?",
     answer:

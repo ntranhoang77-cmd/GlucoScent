@@ -270,6 +270,7 @@ const BUY_VERBS = ["dat mua", "dat hang", "dat truoc", "dat don", "dang ky mua",
 const BUY_INTENT = ["minh muon", "toi muon", "em muon", "minh can", "cho minh", "cho toi", "cho em", "giup minh", "giup toi", "giup em", "len don", "chot don", "dat ngay", "mua ngay"];
 /** Mua thứ khác (máy đo, thuốc, que thử…) thì không phải đặt GlucoScent. */
 const OTHER_GOODS = ["may do", "que thu", "thuoc", "insulin", "sua", "bao hiem", "gao", "duong an kieng"];
+const ASKING_PRICE = ["giam gia", "khuyen mai", "uu dai", "re hon", "bao nhieu tien", "gia bao nhieu", "het bao nhieu", "gia the nao"];
 const PROVINCE_ALIASES: Array<[string, readonly string[]]> = [
   ["TP. Hồ Chí Minh", ["ho chi minh", "sai gon", "tphcm", "hcm", "tp hcm"]],
   ...PROVINCES.filter((p) => !p.startsWith("TP.")).map((p): [string, readonly string[]] => [p, [normalizeVi(p)]]),
@@ -289,6 +290,8 @@ function parseOrder(text: string, asked: string): OrderPrefill | null {
   const name = text.match(/(?:tên(?: (?:mình|tôi|em))?(?: là)?:?|mình là|tôi là|em là)\s+(\p{Lu}\p{L}*(?:\s+\p{Lu}\p{L}*){0,4})/u)?.[1];
   const address = text.match(/địa chỉ(?: là)?:?\s*([^\n;]{5,}?)(?=\s*(?:[;\n]|, ?(?:sđt|số điện thoại|đt)|\.\s|\.?$))/iu)?.[1];
   if (!phone && !isPlanMonths(months) && !name && !has(q, BUY_INTENT)) return null;
+  // "Mua 6 tháng có giảm giá không?" là hỏi giá, chưa phải đặt.
+  if (!phone && !name && has(q, ASKING_PRICE)) return null;
   return cleanPrefill({ phone, months, name, address, province: PROVINCE_ALIASES.find(([, words]) => has(q, words))?.[0] });
 }
 

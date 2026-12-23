@@ -325,7 +325,7 @@ export const BASICS: HealthEntry[] = [
     question: "Tiểu đường có ảnh hưởng sinh lý không?",
     answer:
       "Có thể. Đường huyết cao kéo dài làm hại mạch máu và thần kinh, dẫn tới rối loạn cương ở nam, khô hoặc giảm cảm giác ở nữ, và các vấn đề bàng quang.\n- Đây là biến chứng thường gặp và **điều trị được**, nên cứ trao đổi thẳng với bác sĩ.\n- Giữ đường huyết, huyết áp, mỡ máu gần mục tiêu, vận động và bỏ thuốc lá đều giúp ích.\n- Không tự mua thuốc tăng cường sinh lý, vì có thể nguy hiểm khi có bệnh tim hoặc dùng chung với một số thuốc.",
-    ask: ["tiểu đường gây yếu sinh lý", "tiểu đường rối loạn cương dương", "tiểu đường quan hệ được không", "tiểu đường ảnh hưởng chuyện vợ chồng", "tiểu đường có con được không"],
+    ask: ["tiểu đường gây yếu sinh lý", "tiểu đường rối loạn cương dương", "tiểu đường quan hệ được không", "tiểu đường ảnh hưởng chuyện vợ chồng"],
     sources: ["sexual"],
     next: ["complications", "clinic", "smoking"],
     doctor: true,

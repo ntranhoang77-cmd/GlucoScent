@@ -183,6 +183,16 @@ export const LIVING: HealthEntry[] = [
     next: ["heart", "prevention", "complications"],
   },
   {
+    id: "plan-pregnancy",
+    question: "Bị tiểu đường có mang thai được không?",
+    answer:
+      "Được, nhiều người vẫn sinh con khỏe mạnh. Quan trọng là **chuẩn bị trước**:\n- Gặp bác sĩ trước khi có thai vài tháng để đưa đường huyết về gần mức bình thường (HbA1c thường nên dưới 6,5% nếu đạt được an toàn).\n- Rà lại thuốc đang dùng, vì một số thuốc không dùng khi mang thai; bổ sung axit folic theo hướng dẫn.\n- Kiểm tra mắt, thận và huyết áp trước và trong thai kỳ.\n**Đừng tự ngưng thuốc.** Nếu đã có thai, hãy đi khám sớm nhất có thể.",
+    ask: ["bị tiểu đường có thai được không", "tiểu đường có sinh con được không", "bị tiểu đường có sinh con được không", "tiểu đường có con được không", "tiểu đường type 1 có sinh con được không", "tiểu đường muốn có con cần chuẩn bị gì", "tiểu đường có nên mang thai không", "vợ bị tiểu đường muốn sinh em bé"],
+    sources: ["planPregnancy"],
+    next: ["gdm", "a1c", "pregnancy-food"],
+    doctor: true,
+  },
+  {
     id: "gdm",
     question: "Tiểu đường thai kỳ là gì?",
     answer:
