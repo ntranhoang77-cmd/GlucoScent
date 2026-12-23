@@ -6,6 +6,7 @@ import { ArrowRight, BellRing, Droplets, Leaf, PackageOpen, Pause, Play, type Lu
 import { useEffect, useId, useState } from "react";
 import { COST_PER_FLUSH, FLUSH_STEP, MAX_FLUSHES, STAGES, remainingShare, stageOf, type StageId } from "@/lib/lifecycle";
 import { SITE, formatVnd } from "@/lib/site";
+import { TABLET_SPEC } from "@/lib/tablet";
 import { cn } from "@/lib/cn";
 
 const STAGE_ICONS: Record<StageId, LucideIcon> = {
@@ -15,18 +16,21 @@ const STAGE_ICONS: Record<StageId, LucideIcon> = {
   dissolved: Leaf,
 };
 
+const PX_PER_MM = 1.93;
+
 /** Minh họa két nước nhìn nghiêng, viên nén nhỏ dần đều theo số lần xả. */
 function TankIllustration({ flushes, animate }: { flushes: number; animate: boolean }) {
   const t = flushes / MAX_FLUSHES;
   const gone = flushes >= MAX_FLUSHES;
   const sx = 0.3 + 0.7 * Math.pow(1 - t, 0.75);
   const sy = 0.18 + 0.82 * Math.pow(1 - t, 0.85);
-  // Viên nén: tâm đáy (112, 222), bán kính 58 × 16, cao 44 (tỉ lệ cao/đường kính 25/60, lõi 20/60 = 1/3).
+  // Viên nén: tâm đáy (112, 222), nhìn hơi nghiêng từ trên xuống, vẽ đúng tỉ lệ TABLET_SPEC.
   const cx = 112;
   const by = 222;
-  const rx = 58;
-  const ry = 16;
-  const h = 44;
+  const rx = (TABLET_SPEC.outerDiameterMm / 2) * PX_PER_MM;
+  const ry = rx * 0.276;
+  const h = TABLET_SPEC.heightMm * PX_PER_MM * 0.96;
+  const core = TABLET_SPEC.innerDiameterMm / TABLET_SPEC.outerDiameterMm;
   const top = by - h;
 
   return (
@@ -94,7 +98,7 @@ function TankIllustration({ flushes, animate }: { flushes: number; animate: bool
           stroke="#dbe3ec"
         />
         <ellipse cx={cx} cy={top} rx={rx} ry={ry} fill="#f6f8fa" stroke="#dbe3ec" />
-        <ellipse cx={cx} cy={top} rx={rx / 3} ry={ry / 3} fill="#e3e9f0" />
+        <ellipse cx={cx} cy={top} rx={rx * core} ry={ry * core} fill="#e3e9f0" />
       </g>
 
       {/* Bọt nhỏ khi viên đang tan */}

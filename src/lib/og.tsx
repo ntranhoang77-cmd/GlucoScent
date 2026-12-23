@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { COLOR_SCALE } from "@/lib/site";
+import { TABLET_SPEC } from "@/lib/tablet";
 
 /**
  * Ảnh chia sẻ mạng xã hội (Open Graph / Zalo / Facebook) 1200×630, dựng lúc build.
@@ -18,8 +19,13 @@ const loadAssets = () =>
     readFile(join(ASSET_DIR, "brand/logo-mark.png")).then((png) => `data:image/png;base64,${png.toString("base64")}`),
   ]));
 
-/** Viên nén nhìn nghiêng, tỉ lệ theo thông số Ø60 × 25 mm, lõi Ø20 mm. */
+/** Viên nén nhìn nghiêng từ trên xuống, vẽ đúng tỉ lệ TABLET_SPEC. */
 function TabletArt() {
+  const rx = 160;
+  const ry = 66;
+  const core = TABLET_SPEC.innerDiameterMm / TABLET_SPEC.outerDiameterMm;
+  const h = Math.round(2 * rx * (TABLET_SPEC.heightMm / TABLET_SPEC.outerDiameterMm) * Math.sqrt(1 - (ry / rx) ** 2));
+  const top = Math.round(180 - h / 2);
   return (
     <svg width="400" height="360" viewBox="0 0 400 360">
       <defs>
@@ -37,10 +43,10 @@ function TabletArt() {
           <stop offset="1" stopColor="#EEF2F6" />
         </linearGradient>
       </defs>
-      <ellipse cx="200" cy="290" rx="170" ry="30" fill="url(#shadow)" />
-      <path d="M40 130 v96 c0 40 72 66 160 66 s160 -26 160 -66 V130" fill="url(#side)" stroke="#DBE3EC" strokeWidth="2" />
-      <ellipse cx="200" cy="130" rx="160" ry="66" fill="#F6F8FA" stroke="#DBE3EC" strokeWidth="2" />
-      <ellipse cx="200" cy="130" rx="53" ry="22" fill="url(#core)" />
+      <ellipse cx="200" cy={top + h + ry - 2} rx="170" ry="30" fill="url(#shadow)" />
+      <path d={`M40 ${top} v${h} c0 40 72 66 160 66 s160 -26 160 -66 V${top}`} fill="url(#side)" stroke="#DBE3EC" strokeWidth="2" />
+      <ellipse cx="200" cy={top} rx={rx} ry={ry} fill="#F6F8FA" stroke="#DBE3EC" strokeWidth="2" />
+      <ellipse cx="200" cy={top} rx={rx * core} ry={ry * core} fill="url(#core)" />
     </svg>
   );
 }

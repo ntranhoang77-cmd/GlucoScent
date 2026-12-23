@@ -7,10 +7,10 @@ export { TABLET_SPEC };
 
 /** Quy đổi: 1 unit = 10 mm. */
 export const TABLET_DIMENSIONS = {
-  outerRadius: TABLET_SPEC.outerDiameterMm / 20, // 3.0
-  innerRadius: TABLET_SPEC.innerDiameterMm / 20, // 1.0
-  height: TABLET_SPEC.heightMm / 10, // 2.5
-  bevel: TABLET_SPEC.bevelMm / 10, // 0.2
+  outerRadius: TABLET_SPEC.outerDiameterMm / 20,
+  innerRadius: TABLET_SPEC.innerDiameterMm / 20,
+  height: TABLET_SPEC.heightMm / 10,
+  bevel: TABLET_SPEC.bevelMm / 10,
 } as const;
 
 /**
