@@ -258,6 +258,12 @@ export const QUESTIONS: Array<[string, string]> = [
   ["mùa đông nước lạnh viên có tan không", "duration"],
   ["em bị tiểu đường có sinh con được không", "plan-pregnancy"],
   ["mua 6 tháng có giảm giá không", "price"],
+  ["me bi tieu duong an gi buoi sang", "food"],
+  ["người tiểu đường ăn chay được không", "vegetarian"],
+  ["tiêm insulin xong bị run tay toát mồ hôi", "low-sugar"],
+  ["bấm xả mấy lần thì thấy màu", "timing|how-to"],
+  ["bao giờ mở bán", "after-order"],
+  ["da nhạy cảm chạm vào có sao không", "safety"],
 ];
 
 /** Câu hỏi ngoài kho kiến thức: không được trả lời bừa bằng một mục có sẵn. */

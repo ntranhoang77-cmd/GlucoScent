@@ -270,6 +270,8 @@ const BUY_VERBS = ["dat mua", "dat hang", "dat truoc", "dat don", "dang ky mua",
 const BUY_INTENT = ["minh muon", "toi muon", "em muon", "minh can", "cho minh", "cho toi", "cho em", "giup minh", "giup toi", "giup em", "len don", "chot don", "dat ngay", "mua ngay"];
 /** Mua thứ khác (máy đo, thuốc, que thử…) thì không phải đặt GlucoScent. */
 const OTHER_GOODS = ["may do", "que thu", "thuoc", "insulin", "sua", "bao hiem", "gao", "duong an kieng"];
+/** "Đặt 1 viên thử", "lấy 3 gói". */
+const BUY_COUNT = / (?:dat|lay|mua) (?:thu |truoc )?(?:\d{1,2}|mot|hai|ba|sau) (?:vien|goi|hop|bo) /;
 const ASKING_PRICE = ["giam gia", "khuyen mai", "uu dai", "re hon", "bao nhieu tien", "gia bao nhieu", "het bao nhieu", "gia the nao"];
 const PROVINCE_ALIASES: Array<[string, readonly string[]]> = [
   ["TP. Hồ Chí Minh", ["ho chi minh", "sai gon", "tphcm", "hcm", "tp hcm"]],
@@ -284,12 +286,12 @@ const notBuying = (text: string) => {
 
 function parseOrder(text: string, asked: string): OrderPrefill | null {
   const q = notBuying(text) ? asked.replace(/ mua(?= )/g, "") : asked;
-  if (!has(q, BUY_VERBS) || has(q, OTHER_GOODS)) return null;
+  if (!(has(q, BUY_VERBS) || BUY_COUNT.test(q)) || has(q, OTHER_GOODS)) return null;
   const phone = text.match(/(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)/)?.[0];
   const months = Number(q.match(/ (\d{1,2}) (?:thang|vien) /)?.[1] ?? 0);
   const name = text.match(/(?:tên(?: (?:mình|tôi|em))?(?: là)?:?|mình là|tôi là|em là)\s+(\p{Lu}\p{L}*(?:\s+\p{Lu}\p{L}*){0,4})/u)?.[1];
   const address = text.match(/địa chỉ(?: là)?:?\s*([^\n;]{5,}?)(?=\s*(?:[;\n]|, ?(?:sđt|số điện thoại|đt)|\.\s|\.?$))/iu)?.[1];
-  if (!phone && !isPlanMonths(months) && !name && !has(q, BUY_INTENT)) return null;
+  if (!phone && !isPlanMonths(months) && !name && !has(q, BUY_INTENT) && !BUY_COUNT.test(q)) return null;
   // "Mua 6 tháng có giảm giá không?" là hỏi giá, chưa phải đặt.
   if (!phone && !name && has(q, ASKING_PRICE)) return null;
   return cleanPrefill({ phone, months, name, address, province: PROVINCE_ALIASES.find(([, words]) => has(q, words))?.[0] });
@@ -352,7 +354,7 @@ function isClear(hits: Match[], top: Match & { onTopic?: boolean }) {
  */
 const SUGAR_HIGH = / duong(?: huyet| trong mau)? (?:\w+ ){0,2}?(?:cao|tang|vot)(?= )/;
 const WANTS_LOWER = / (?:muon|cach|de|giup|meo|thuoc|lam sao|lam the nao|lam gi) (?:de |nao |nhanh |lam |cho )*(?:ha|giam) (?:nhanh )?duong | (?:muon|cach|de|giup|cho|lam sao) (?:\w+ ){0,3}?duong(?: huyet| trong mau)? (?:\w+ )?(?:ha|giam|xuong)(?= )/;
-const SUGAR_LOW = / (?:(?:bi|dang|hay|khi|luc|neu) ha|tut) duong |(?<! tieu| thao) duong(?: huyet| trong mau)? (?:\w+ ){0,2}?(?:ha|tut)(?= )(?! duoc| xuong duoc| can | huyet ap| noi| long| giang| tinh| nam| dong)| duong (?:huyet|trong mau) (?:\w+ ){0,2}?thap(?= )| duong(?: huyet)? (?:\w+ ){0,2}?xuong (?:qua |rat )?thap /;
+const SUGAR_LOW = / (?:(?:bi|dang|hay|khi|luc|neu) ha|tut) duong |(?<! tieu| thao) duong(?: huyet| trong mau)? (?:\w+ ){0,2}?(?:ha|tut)(?= )(?! duoc| xuong duoc| can | huyet ap| noi| long| giang| tinh| nam| dong)| duong (?:huyet|trong mau) (?:\w+ ){0,2}?thap(?= )| duong(?: huyet)? (?:\w+ ){0,2}?xuong (?:qua |rat )?thap | (?:insulin|thuoc tieu duong|thuoc ha duong(?: huyet)?) (?:\w+ ){0,5}?(?:run tay|run ray|bun run|mo hoi|muon xiu|la nguoi) /;
 /** Các mục vẫn được trả lời khi câu hỏi nhắc tới hạ đường huyết, vì chính các mục này nói về nguyên nhân gây hạ. */
 const EXPLAINS_LOW = new Set(["low-sugar", "alcohol", "fasting-diet", "exercise", "insulin", "medicines", "medicine-safety", "children", "elderly", "gdm", "travel"]);
 
@@ -526,7 +528,7 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
       use(answerWith(found.map((h) => h.entry)));
     } else {
       // Về tiểu đường hay sản phẩm mà không chắc thì hỏi lại, không lấy thông tin ngoài.
-      lookup = !aboutDisease(question, q) && !PRODUCT.test(q);
+      lookup = !aboutDisease(question, q) && !PRODUCT.test(q) && !ABOUT_KNOWN.test(q);
       use(unsure(q, close));
     }
   }

@@ -30,6 +30,16 @@ export const LIVING: HealthEntry[] = [
     next: ["carbs", "rice", "fruit"],
   },
   {
+    id: "vegetarian",
+    question: "Người tiểu đường ăn chay được không?",
+    answer:
+      "Được. Bữa chay nhiều rau, đậu và hạt nguyên cám còn giúp no lâu, dễ giữ cân nặng.\n- **Đủ đạm:** đậu phụ, các loại đậu, nấm, thêm trứng hoặc sữa nếu bạn ăn được.\n- **Coi chừng** món chay nhiều bún, xôi, miến, đồ chiên và nước sốt ngọt, vì vẫn làm đường huyết tăng nhanh.\n- Ăn chay lâu dài, nhất là khi đang uống metformin, nên hỏi bác sĩ về **vitamin B12**.\nMới đổi sang ăn chay thì đo đường huyết thường xuyên hơn; đừng tự giảm thuốc.",
+    ask: ["ăn chay có tốt cho người tiểu đường không", "tiểu đường ăn chay trường được không", "ăn chay có hạ đường huyết không", "người tiểu đường ăn chay ngày rằm"],
+    sources: ["vegetarian"],
+    anchor: ["an chay", "chay truong", "do chay", "mon chay", "bua chay"],
+    next: ["protein", "carbs", "food"],
+  },
+  {
     id: "carbs",
     question: "Chất bột đường là gì, có phải bỏ hẳn không?",
     answer:

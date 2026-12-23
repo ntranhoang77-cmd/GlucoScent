@@ -102,6 +102,7 @@ export const SOURCES = {
   pregnancyFood: { label: "MedlinePlus – Dinh dưỡng khi mang thai", href: "https://medlineplus.gov/pregnancyandnutrition.html" },
   glycemicIndex: { label: "MedlinePlus – Chỉ số đường huyết của thực phẩm", href: "https://medlineplus.gov/ency/patientinstructions/000941.htm" },
   planPregnancy: { label: "NIDDK – Mang thai khi bị tiểu đường", href: "https://www.niddk.nih.gov/health-information/diabetes/diabetes-pregnancy" },
+  vegetarian: { label: "MedlinePlus – Ăn chay", href: "https://medlineplus.gov/vegetariandiet.html" },
   jointPain: { label: "MedlinePlus – Thoái hóa khớp", href: "https://medlineplus.gov/osteoarthritis.html" },
   hemorrhoids: { label: "MedlinePlus – Trĩ", href: "https://medlineplus.gov/hemorrhoids.html" },
   badBreath: { label: "MedlinePlus – Hôi miệng", href: "https://medlineplus.gov/badbreath.html" },

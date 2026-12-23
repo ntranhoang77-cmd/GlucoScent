@@ -43,3 +43,9 @@ describe("câu hỏi nối tiếp", () => {
     }
   });
 });
+
+it("nhận ra câu đặt hàng, không nhầm câu hỏi giá hay bài thơ mùa xuân", () => {
+  const orders = (content: string) => ask(content).events.some((e) => e.type === "prefill");
+  for (const content of ["cho mình đặt 1 viên thử", "lấy 3 gói nhé", "mình muốn mua gói 3 tháng"]) expect(orders(content), content).toBe(true);
+  for (const content of ["mua 6 tháng có giảm giá không", "viết cho mình bài thơ về mùa xuân", "một viên giá bao nhiêu tiền"]) expect(orders(content), content).toBe(false);
+});
