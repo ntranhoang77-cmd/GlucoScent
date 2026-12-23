@@ -14,12 +14,12 @@ const CONCEPTS: Record<string, string> = {
   tientieuduong: "tiền tiểu đường|tiền đái tháo đường|rối loạn dung nạp đường|rối loạn đường huyết",
   "gaybenh+tieuduong":
     "có bị tiểu đường|có mắc tiểu đường|có bị bệnh tiểu đường|có mắc bệnh tiểu đường|gây tiểu đường|gây ra tiểu đường|gây bệnh tiểu đường|sinh ra tiểu đường|dẫn đến tiểu đường|có phải tiểu đường|có phải bị tiểu đường|có phải bệnh tiểu đường|có phải là tiểu đường|có phải do tiểu đường|là do tiểu đường|do tiểu đường|có thể bị tiểu đường|có bị đái tháo đường|có phải đái tháo đường|bị tiểu đường không|mắc tiểu đường không|bị tiểu đường chưa|có nguy cơ tiểu đường",
-  duonghuyet: "đường huyết|đường máu|đường trong máu|glucose|glucozo|lượng đường trong máu|chỉ số đường|chỉ số đường huyết|chỉ số tiểu đường|mức đường huyết",
+  duonghuyet: "đường huyết|đường máu|đường trong máu|gluco|gluco máu|gluco trong máu|glucose máu|glucose trong máu|glucose|glucozo|lượng đường trong máu|chỉ số đường|chỉ số đường huyết|chỉ số tiểu đường|mức đường huyết",
   "doduong+duonghuyet": "đo đường huyết|đo tiểu đường|thử tiểu đường|thử đường|đo đường|test đường|test tiểu đường|thử đường huyết|tự đo đường huyết|đo chỉ số đường huyết|đo máu|chích máu ra|thử máu ra",
   haduong: "hạ đường huyết|hạ đường|tụt đường|tụt đường huyết|đường huyết thấp|đường thấp|đường huyết tụt|đường tụt|bị hạ đường|bị tụt đường",
   giamduong: "giảm đường huyết|hạ đường trong máu|hạ được đường huyết|kiểm soát đường huyết|ổn định đường huyết|giảm đường trong máu|kiểm soát tiểu đường|làm giảm đường huyết|để hạ đường huyết|để giảm đường huyết|có hạ đường huyết|giúp hạ đường huyết|hạ đường huyết nhanh|đường huyết ổn định|giữ đường huyết|ổn đường huyết|duy trì đường huyết|không tăng đường|để không tăng đường|không bị tăng đường|đỡ tăng đường|không làm tăng đường|không tăng đường huyết|đường huyết xuống|hạ đường xuống|kéo đường xuống|giảm đường|muốn hạ đường|muốn giảm đường|cách hạ đường|cách giảm đường|giúp hạ đường|hạ đường bằng|hạ đường tự nhiên|giảm đường tự nhiên|để hạ đường|làm hạ đường|muốn hạ đường huyết|muốn giảm đường huyết|cách hạ đường huyết|cách giảm đường huyết|hạ đường huyết tự nhiên|hạ đường huyết bằng",
   caoduong:
-    "tăng đường huyết|đường huyết cao|đường cao|đường huyết tăng|đường tăng|cao đường|đường huyết tăng cao|đường huyết quá cao|đường huyết lên cao|đường lên cao|đường huyết tăng vọt|làm tăng đường huyết|đường huyết lên|lên đường|tăng đường|đường huyết lại cao|làm đường huyết tăng",
+    "tăng đường huyết|đường huyết cao|đường cao|đường huyết tăng|đường tăng|cao đường|đường huyết tăng cao|đường huyết quá cao|đường huyết lên cao|đường lên cao|đường huyết tăng vọt|làm tăng đường huyết|đường huyết lên|lên đường|tăng đường|đường huyết lại cao|làm đường huyết tăng|gluco trong máu cao|gluco máu cao|glucose máu cao|glucose cao|gluco cao|đường trong máu cao|đường máu cao|đường máu tăng",
   thaiky: "mang thai|mang bầu|có bầu|có thai|bầu bí|bà bầu|mẹ bầu|thai phụ|thai kỳ|thai kì|bầu|sản phụ|phụ nữ mang thai|sau sinh|em bé trong bụng",
   traicay:
     "trái cây|hoa quả|ăn quả|các loại quả|chuối|xoài|cam|quýt|nho|dưa hấu|sầu riêng|mít|táo|ổi|thanh long|vải|nhãn|chôm chôm|đu đủ|dứa|thơm|bưởi|lê|măng cụt|mãng cầu|na|bơ|dâu|dâu tây|kiwi|hồng|sapoche|sabo|mận|đào|chà là|cherry|lựu|chanh dây|dưa lưới|dưa leo|trái mận|hồng xiêm|mít tố nữ|quả vải|trái vải",
@@ -57,7 +57,7 @@ const CONCEPTS: Record<string, string> = {
   angi: "ăn gì|ăn những gì|ăn uống|chế độ ăn|thực đơn|kiêng gì|kiêng ăn|kiêng|kiêng ăn gì|khẩu phần|ăn cái gì|dinh dưỡng|chế độ dinh dưỡng|kiêng cữ|món gì|món nào|thực phẩm nào|thực phẩm|rau gì",
   timmach: "tim mạch|bệnh tim|nhồi máu|đột quỵ|tai biến|tai biến mạch máu não|nhồi máu cơ tim|tim|não|tổn thương não|tắc mạch",
   mateye: "mắt|mờ mắt|nhìn mờ|võng mạc|mù|mù loà|thị lực|mắt mờ|mắt nhìn mờ|mù mắt|mắt mờ dần|đáy mắt|nhòe|nhoè|mờ dần|nhìn đôi|nhìn không rõ",
-  than: "thận|suy thận|bệnh thận|chạy thận|lọc máu|hư thận|hại thận|thận yếu|yếu thận|đau thận|bị thận|bệnh về thận",
+  than: "protein niệu|đạm niệu|tiểu đạm|tiểu ra đạm|albumin niệu|microalbumin|creatinin|thận|suy thận|bệnh thận|chạy thận|lọc máu|hư thận|hại thận|thận yếu|yếu thận|đau thận|bị thận|bệnh về thận",
   banchan: "bàn chân|loét chân|loét|hoại tử|cắt cụt|đoạn chi|cắt chân|cưa chân|lở loét|vết thương|vết loét|lâu lành|chậm lành|chăm sóc chân|chân bị loét|nhiễm trùng chân|vết xước|trầy|trầy xước|xước|vết trầy|phồng rộp|chai chân|ngón chân|vết cắt|đứt tay|vết đứt",
   tebi: "tê|tê bì|tê chân|tê tay|châm chích|kiến bò|tê tay chân|tê rần|tê chân tay|đau thần kinh|bỏng rát|tê bàn chân|tê đầu ngón|nóng rát",
   kienbu: "kiến bu|kiến bâu|kiến đậu|kiến|kiến kéo đến|có kiến",
@@ -66,10 +66,10 @@ const CONCEPTS: Record<string, string> = {
   khat: "khát nước|khát|hay khát|uống nhiều nước|uống nước nhiều|hay khát nước",
   sutcan: "sụt cân|gầy đi|sút cân|ốm đi|tụt cân|giảm cân không rõ lý do",
   cannang: "giảm cân|béo|béo phì|thừa cân|cân nặng|mập|tăng cân|béo bụng|bụng mỡ|vòng eo|vòng bụng|giảm cân nặng|xuống cân|lên cân",
-  gay: "gầy|người gầy|ốm yếu|người ốm|không béo|không mập|ốm nhom",
+  gay: "gầy|người gầy|người gầy nhom|người gầy gò|người gầy còm|gầy nhom|gầy gò|gầy còm|gầy nhẳng|ốm yếu|người ốm|không béo|không mập|ốm nhom|ốm tong",
   ditruyen: "di truyền|bố mẹ bị|gia đình có người|nhà có người|bố mẹ mắc|ba mẹ bị|cha mẹ bị|bố bị|mẹ bị|ba bị|ba mẹ em bị|bố mẹ em bị|tính di truyền|có con không|nhà ngoại bị|nhà nội bị|bên ngoại bị|bên nội bị|cả nhà bị|họ hàng bị|bị theo",
   lay: "lây|lây nhiễm|truyền nhiễm|lây lan|lây không|bị lây|lây qua",
-  tuoitho: "tuổi thọ|sống được bao lâu|sống bao lâu|sống lâu|sống thọ|sống được mấy năm|sống được bao nhiêu năm|sống được lâu|rút ngắn tuổi thọ|chết sớm|giảm tuổi thọ|có chết không|chết không|thọ được|thọ bao nhiêu|thọ mấy tuổi|sống thọ",
+  tuoitho: "tuổi thọ|sống được bao lâu|sống bao lâu|sống lâu|sống thọ|sống được mấy năm|sống được bao nhiêu năm|sống được lâu|rút ngắn tuổi thọ|chết sớm|giảm tuổi thọ|có chết không|chết không|chết người|chết người không|tử vong|dẫn tới chết|thọ được|thọ bao nhiêu|thọ mấy tuổi|sống thọ",
   bacsi: "bác sĩ|bác sỹ",
   tacdungphu: "tác dụng phụ|phản ứng phụ|tác dụng không mong muốn|có hại|có hại gì|có hại không|hại gì|bị tiêu chảy khi uống|đau bụng khi uống",
   dongot: "đồ ngọt|bánh kẹo|ăn ngọt|ăn đường|kẹo|bánh ngọt|chè|socola|chocolate|ăn nhiều đường|kem|của ngọt|hảo ngọt|bánh quy|ngọt|gam đường|bao nhiêu đường|bao nhiêu gam đường|gram đường|muỗng đường|thìa đường|đường kính|đường cát|đường trắng|thèm ngọt|bánh trung thu|trà đường",
@@ -298,10 +298,32 @@ export function createSearch<T extends Searchable>(entries: readonly T[]) {
 const PAIR = 0.22;
 const sumOf = (terms: Map<string, Weighted>) => [...terms.values()].reduce((sum, t) => sum + t.w, 0);
 
-/** Tỉ lệ từ có nghĩa của câu hỏi xuất hiện trong đoạn văn (0–1), để kiểm tra kết quả tra cứu có đúng chủ đề không. */
-export function coverage(question: string, passage: string) {
-  const content = [...new Set(toWords(question).filter((w) => !isStop(w) && !isWeak(w) && w.base.length > 1).map((w) => w.base))];
-  if (!content.length) return 0;
-  const text = ` ${plainVi(passage).replace(/[^a-z0-9]+/g, " ")} `;
-  return content.filter((w) => text.includes(` ${w} `)).length / content.length;
+/**
+ * Câu văn có nói đúng điều đang hỏi không, để chọn kết quả tra cứu.
+ * `share`: tỉ lệ từ có nghĩa của câu hỏi xuất hiện trong tên bài hoặc câu văn (0–1).
+ * `names`: số từ xuất hiện trong câu văn dưới dạng tên riêng viết hoa, để "nước Pháp" thắng "cơ quan hành pháp".
+ * `titled`: tỉ lệ từ nằm ngay trong tên bài.
+ */
+export function coverage(question: string, title: string, sentence: string) {
+  const asked = toWords(question).filter((w, i, all) => !isStop(w) && !isWeak(w) && w.base.length > 1 && all.findIndex((x) => x.base === w.base) === i);
+  if (!asked.length) return { share: 0, names: 0, titled: 0 };
+  const forms = (text: string) => {
+    const raw = text.normalize("NFC").match(/[\p{L}\p{N}]+/gu) ?? [];
+    return toWords(text).map((word, i) => ({ word, name: i > 0 && /^\p{Lu}/u.test(raw[i]) }));
+  };
+  const matches = (said: ReturnType<typeof forms>, w: Word) =>
+    said.filter((f) => f.word.base === w.base && (!w.accented || !f.word.accented || f.word.accented === w.accented));
+  const heading = forms(title);
+  const body = forms(sentence);
+  let found = 0;
+  let names = 0;
+  let titled = 0;
+  for (const w of asked) {
+    const inTitle = matches(heading, w).length > 0;
+    const inBody = matches(body, w);
+    if (inTitle || inBody.length) found++;
+    if (inTitle) titled++;
+    if (inBody.some((f) => f.name)) names++;
+  }
+  return { share: found / asked.length, names, titled: titled / asked.length };
 }

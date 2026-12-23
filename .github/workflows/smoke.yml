@@ -43,3 +43,21 @@ jobs:
       - name: Bảng đơn bị khóa khi thiếu khóa
         run: |
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$SITE/api/orders")" = 404
+
+  # Chỉ khi bấm chạy tay: thử chất lượng tra cứu câu hỏi chung trên Wikipedia thật.
+  tra-cuu:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run src/lib/__tests__/lookupLive.test.ts
+        env:
+          LIVE_LOOKUP: "1"

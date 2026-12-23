@@ -46,13 +46,22 @@ export function canLookUp(question: string) {
 
 type Page = { title: string; index?: number; extract?: string; fullurl?: string; pageprops?: { disambiguation?: string } };
 
-/** Bỏ chú thích phiên âm trong ngoặc rồi cắt gọn ở cuối câu. */
-function shorten(extract: string, max = 420) {
-  const text = extract.replace(/\s*\([^()]{0,200}\)/g, "").replace(/\s+/g, " ").trim();
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max);
-  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
-  return end > 80 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+/** Bỏ chú thích phiên âm trong ngoặc, tách thành từng câu. */
+const sentencesOf = (extract: string) =>
+  extract
+    .replace(/\s*\([^()]{0,200}\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(/(?<=[.!?])\s+(?=[\p{Lu}\d"“])/u);
+
+/** Ghép các câu liền nhau từ vị trí `from`, dừng trước khi quá dài. */
+function passage(sentences: string[], from: number, max = 420) {
+  let text = sentences[from];
+  for (const next of sentences.slice(from + 1)) {
+    if (text.length + next.length + 1 > max) break;
+    text += ` ${next}`;
+  }
+  return text.length <= max ? text : `${text.slice(0, text.lastIndexOf(" ", max))}…`;
 }
 
 function choose(question: string, pages: Page[]): Lookup | null {
@@ -60,13 +69,24 @@ function choose(question: string, pages: Page[]): Lookup | null {
   const ranked = pages
     .filter((p) => p.extract && p.extract.length > 60 && p.fullurl?.startsWith("https://vi.wikipedia.org/") && p.pageprops?.disambiguation === undefined)
     .sort((a, b) => (a.index ?? 99) - (b.index ?? 99))
-    .map((page) => ({ page, exact: normalizeVi(page.title) === normalizeVi(topic), score: coverage(topic, `${page.title} ${page.extract}`) }));
-  const best = ranked.find((r) => r.exact) ?? ranked.find((r) => r.score >= MIN_COVERAGE);
-  if (!best) return null;
+    .map((page, rank) => {
+      const sentences = sentencesOf(page.extract ?? "");
+      // Câu trả lời đúng ý nhất trong bài: đủ các từ được hỏi, ưu tiên tên riêng, rồi tới câu đứng trước.
+      const best = sentences
+        .map((sentence, at) => ({ at, ...coverage(topic, page.title, sentence) }))
+        .reduce((a, b) => (b.share > a.share || (b.share === a.share && b.names > a.names) ? b : a));
+      return { page, sentences, best, score: best.share + 0.12 * best.names + 0.06 * best.titled - 0.02 * rank };
+    });
+  const exact = ranked.find((r) => normalizeVi(r.page.title) === normalizeVi(topic));
+  const pick = exact ?? ranked.filter((r) => r.best.share >= MIN_COVERAGE).sort((a, b) => b.score - a.score)[0];
+  if (!pick) return null;
+
+  const intro = passage(pick.sentences, 0);
+  const text = exact || intro.includes(pick.sentences[pick.best.at]) ? intro : passage(pick.sentences, pick.best.at);
   const note = HEALTH.test(normalizeVi(question))
     ? "Đây là thông tin chung mình tra nhanh từ Wikipedia, không phải lời khuyên y tế. Có triệu chứng thì bạn hãy hỏi bác sĩ."
     : "Mình tra nhanh từ Wikipedia tiếng Việt, nên có thể chưa đầy đủ hoặc chưa đúng hẳn ý bạn hỏi.";
-  return { text: `**${best.page.title}**\n${shorten(best.page.extract ?? "")}\n\n${note}`, source: { label: `Wikipedia – ${best.page.title}`, href: best.page.fullurl ?? "" } };
+  return { text: `**${pick.page.title}**\n${text}\n\n${note}`, source: { label: `Wikipedia – ${pick.page.title}`, href: pick.page.fullurl ?? "" } };
 }
 
 export async function lookUpTopic(question: string, signal?: AbortSignal, now = Date.now()): Promise<Lookup | null> {
@@ -82,13 +102,13 @@ export async function lookUpTopic(question: string, signal?: AbortSignal, now = 
     formatversion: "2",
     generator: "search",
     gsrsearch: topic,
-    gsrlimit: "5",
+    gsrlimit: "10",
     gsrnamespace: "0",
     prop: "extracts|info|pageprops",
     exintro: "1",
     explaintext: "1",
-    exlimit: "5",
-    exchars: "700",
+    exlimit: "10",
+    exchars: "1200",
     inprop: "url",
     ppprop: "disambiguation",
     redirects: "1",

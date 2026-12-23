@@ -4,6 +4,11 @@ const page = (title: string, extract: string, index = 1) => ({ title, index, ext
 const PARIS = page("Paris", "Paris (phiên âm: Pa-ri) là thủ đô và là thành phố lớn nhất của Pháp, nằm bên dòng sông Seine ở miền Bắc nước này.");
 const LYON = page("Lyon", "Lyon là thành phố ở miền đông nam, nằm nơi hai dòng sông gặp nhau và nổi tiếng về ẩm thực.", 2);
 
+const CAPITAL = page(
+  "Thủ đô",
+  "Thủ đô là trung tâm hành chính của một quốc gia. Thủ đô thường là nơi đặt các cơ quan quyền lực như cơ quan hành pháp, lập pháp và tư pháp tối cao.",
+);
+
 const urls: URL[] = [];
 const headers: Array<Record<string, string>> = [];
 function serve(...replies: Array<() => Response>) {
@@ -37,6 +42,22 @@ describe("tra cứu câu hỏi chung", () => {
     expect(headers[0]).toEqual({ "User-Agent": "web-assistant/1.0", Accept: "application/json" });
     expect(found?.text).toMatch(/^\*\*Paris\*\*\nParis là thủ đô/);
     expect(found?.source.href).toBe("https://vi.wikipedia.org/wiki/Paris");
+  });
+
+  it("chọn bài nói đúng tên riêng, không nhầm “Pháp” với “hành pháp”", async () => {
+    for (const question of ["Thủ đô của Pháp là gì?", "thủ đô của pháp là gì vậy"]) {
+      vi.resetModules();
+      serve(pages(CAPITAL, { ...LYON, index: 2 }, { ...PARIS, index: 3 }));
+      const { lookUpTopic } = await load();
+      expect((await lookUpTopic(question))?.source.label, question).toBe("Wikipedia – Paris");
+    }
+  });
+
+  it("câu trả lời nằm giữa bài thì trích đúng câu đó", async () => {
+    const filler = "Đây là một câu mở đầu khá dài nói về lịch sử, địa lý, con người và văn hóa của đất nước này qua nhiều thời kỳ khác nhau, kèm theo nhiều chi tiết không liên quan. ".repeat(3);
+    serve(pages(page("Pháp", `${filler}Thủ đô và thành phố lớn nhất của Pháp là Paris. Các đô thị lớn khác là Lyon và Marseille.`)));
+    const { lookUpTopic } = await load();
+    expect((await lookUpTopic("Thủ đô của Pháp là gì?"))?.text).toMatch(/^\*\*Pháp\*\*\nThủ đô và thành phố lớn nhất của Pháp là Paris\./);
   });
 
   it("nhớ kết quả, không hỏi lại cùng chủ đề", async () => {
