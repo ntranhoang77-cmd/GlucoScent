@@ -50,7 +50,7 @@ export function FourNo() {
         {ITEMS.map((item, i) => {
           const Icon = item.icon;
           return (
-            <Reveal as="li" key={item.title} delay={i * 0.07} className="group rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition hover:border-sky-200">
+            <Reveal as="li" key={item.title} delay={i * 0.07} className="glow rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
               <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-mist text-brand">
                 <Icon className="h-6 w-6" />
                 {item.crossed && (

@@ -1,7 +1,4 @@
-"use client";
-
-import { animate, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
 
 // Mỗi số liệu gắn với nguồn công bố (xem SOURCES bên dưới). Cập nhật cả hai khi có số liệu mới.
@@ -24,29 +21,6 @@ const SOURCES = [
   },
 ];
 
-function CountUp({ to }: { to: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const reduce = useReducedMotion();
-  const [value, setValue] = useState(to);
-
-  useEffect(() => {
-    if (!inView || reduce) return;
-    const controls = animate(0, to, {
-      duration: 1.4,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (v) => setValue(Math.round(v)),
-    });
-    return () => controls.stop();
-  }, [inView, reduce, to]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      {value}
-    </span>
-  );
-}
-
 export function StatStrip() {
   return (
     <section aria-labelledby="boi-canh" className="border-y border-slate-200/80 bg-surface">
@@ -60,7 +34,7 @@ export function StatStrip() {
             hiệu sớm hơn để chủ động thăm khám.
           </p>
         </Reveal>
-        <dl className="mt-10 grid gap-px overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-3">
+        <dl className="mt-10 grid gap-px overflow-clip rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-3">
           {STATS.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.08} className="bg-white p-6 sm:p-8">
               <dt className="sr-only">{s.label}</dt>

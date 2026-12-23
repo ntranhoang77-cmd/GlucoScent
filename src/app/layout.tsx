@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { Providers } from "@/components/layout/Providers";
+import { AssistantLauncher } from "@/components/layout/AssistantLauncher";
+import { SiteEffects } from "@/components/layout/SiteEffects";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -52,13 +53,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Bỏ qua tới nội dung chính
         </a>
-        <Providers>
-          <Navbar />
-          <main id="noi-dung" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </main>
-          <Footer />
-        </Providers>
+        <Navbar />
+        <main id="noi-dung" tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
+        <Footer />
+        <AssistantLauncher />
+        <SiteEffects />
       </body>
     </html>
   );

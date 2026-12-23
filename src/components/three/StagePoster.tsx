@@ -1,0 +1,40 @@
+import { cn } from "@/lib/cn";
+
+type StagePosterProps = {
+  src: string;
+  width: number;
+  height: number;
+  /** Mô hình 3D đã vẽ xong: ảnh tan dần nhường chỗ. */
+  hidden: boolean;
+  loading: boolean;
+  priority?: boolean;
+  className?: string;
+};
+
+/** Ảnh chụp sẵn từ chính mô hình 3D: hiện ngay khi mở trang, trong lúc khối 3D chưa tải. */
+export function StagePoster({ src, width, height, hidden, loading, priority, className }: StagePosterProps) {
+  return (
+    <div aria-hidden className={cn("pointer-events-none absolute inset-0 transition-opacity duration-700", hidden && "opacity-0")}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
+      <img
+        src={src}
+        width={width}
+        height={height}
+        alt=""
+        decoding="async"
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        className={cn("absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2", className)}
+      />
+      <span
+        className={cn(
+          "absolute left-1/2 top-4 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-sky-200/80 bg-white/90 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm transition-opacity duration-300",
+          loading && !hidden ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-sky-200 border-t-accent" />
+        Đang mở mô hình 3D
+      </span>
+    </div>
+  );
+}

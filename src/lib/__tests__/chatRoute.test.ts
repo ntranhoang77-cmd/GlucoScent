@@ -77,4 +77,27 @@ describe("/api/chat qua AI Gateway", () => {
     await (await POST(new Request("https://gluco.test/api/chat", { method: "POST", body: JSON.stringify({ messages: [{ role: "user", content: "Xin chào" }] }) }))).text();
     expect(sent).toHaveLength(1);
   });
+
+  it("câu hỏi về bệnh: đưa tài liệu cho AI, trả lời xong thì gửi nguồn và câu hỏi tiếp", async () => {
+    serve(() => reply([{ text: "Khát nhiều, tiểu nhiều." }]));
+    const { events } = await chat("Dấu hiệu của bệnh tiểu đường là gì?");
+    const messages = sent[0].body.messages as Array<{ content: Array<{ text: string }> }>;
+    expect(messages[0].content[0].text).toMatch(/^<tai_lieu>/);
+    expect(messages[0].content[1].text).toBe("Dấu hiệu của bệnh tiểu đường là gì?");
+    expect(events.at(-2)?.type).toBe("sources");
+    expect(events.at(-1)?.type).toBe("suggest");
+  });
+
+  it("không có AI: câu hỏi chung được tra cứu, tra không được thì vẫn trả lời", async () => {
+    vi.stubEnv("GLUCOSCENT_AI_MODE", "offline");
+    vi.stubGlobal("fetch", async () =>
+      Response.json({ query: { pages: [{ title: "Paris", index: 1, fullurl: "https://vi.wikipedia.org/wiki/Paris", extract: "Paris là thủ đô và là thành phố lớn nhất của Pháp, nằm bên dòng sông Seine." }] } }),
+    );
+    const { events, text } = await chat("Thủ đô của Pháp là gì?");
+    expect(text).toContain("Paris là thủ đô");
+    expect(events.at(-1)).toMatchObject({ type: "sources", sources: [{ href: "https://vi.wikipedia.org/wiki/Paris" }] });
+
+    vi.stubGlobal("fetch", async () => new Response("", { status: 500 }));
+    expect((await chat("Thủ đô của nước Ý là gì?")).text).toMatch(/\S/);
+  });
 });

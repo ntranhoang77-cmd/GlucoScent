@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +10,7 @@ import {
   Eye,
   Focus,
   Hand,
+  Play,
   PackageOpen,
   RotateCcw,
   Rotate3d,
@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ColorScaleSimulator } from "./ColorScaleSimulator";
+import { StagePoster } from "@/components/three/StagePoster";
+import { useDeferred3D } from "@/components/three/useDeferred3D";
 import {
   TIMELINE,
   segment,
@@ -28,14 +30,7 @@ import { COLOR_SCALE } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { scrollToElement } from "@/lib/scroll";
 
-const Toilet3DGuide = dynamic(() => import("@/components/three/Toilet3DGuide"), {
-  ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 flex items-center justify-center text-[13px] font-medium text-slate-500">
-      Đang tải mô hình 3D…
-    </div>
-  ),
-});
+const Toilet3DGuide = dynamic(() => import("@/components/three/Toilet3DGuide"), { ssr: false });
 
 type StepInfo = {
   id: GuideStep;
@@ -247,8 +242,10 @@ export function UsageGuide() {
   const [hudT, setHudT] = useState(0);
   const clock = useRef<StepClock>({ step: 1, t: 0 });
   const stageRef = useRef<HTMLDivElement>(null);
-  const inView = useRef(false);
-  const startedOnce = useRef(false);
+  const [visible, setVisible] = useState(false);
+  const [ready, setReady] = useState(false);
+  const { started, start } = useDeferred3D(stageRef);
+  const running = visible && ready;
 
   useEffect(() => {
     clock.current.step = step;
@@ -265,29 +262,21 @@ export function UsageGuide() {
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        inView.current = entry.isIntersecting;
-        if (entry.isIntersecting && !startedOnce.current) {
-          // Bắt đầu hoạt ảnh khi người xem thực sự nhìn thấy sân khấu.
-          startedOnce.current = true;
-          clock.current.t = 0;
-        }
-      },
-      { threshold: 0.35 },
-    );
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // Đồng hồ của hoạt ảnh chỉ chạy khi mô hình đã hiện và đang nằm trên màn hình.
   useEffect(() => {
+    if (!running) return;
     let raf = 0;
     let last = performance.now();
     let lastHud = 0;
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (inView.current) clock.current.t += dt;
+      clock.current.t += dt;
       if (now - lastHud > 90 && clock.current.t < 14) {
         lastHud = now;
         setHudT(clock.current.t);
@@ -296,7 +285,7 @@ export function UsageGuide() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [running]);
 
   const goTo = useCallback((next: number) => {
     const clamped = Math.min(4, Math.max(1, next)) as GuideStep;
@@ -305,10 +294,7 @@ export function UsageGuide() {
     const stage = stageRef.current;
     if (!stage || window.matchMedia("(min-width: 1024px)").matches) return;
     const rect = stage.getBoundingClientRect();
-    if (rect.top < 96 || rect.bottom > window.innerHeight) {
-      // Chờ Framer Motion đo xong chiều cao accordion (bước đo có khôi phục scrollY) rồi mới cuộn.
-      window.setTimeout(() => scrollToElement(stage), 80);
-    }
+    if (rect.top < 96 || rect.bottom > window.innerHeight) scrollToElement(stage);
   }, []);
 
   return (
@@ -319,13 +305,26 @@ export function UsageGuide() {
         className="relative aspect-[4/3.6] overflow-hidden rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface via-white to-[#eaf1f7] shadow-sm sm:aspect-[4/3] lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
       >
         <div className="bg-clinical-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <Toilet3DGuide
-          className="absolute inset-0"
-          step={step}
-          level={level}
-          clock={clock}
-          resetViewKey={resetViewKey}
-        />
+        <StagePoster src="/media/toilet.webp" width={800} height={727} hidden={ready} loading={started} />
+        {started ? (
+          <Toilet3DGuide
+            className="absolute inset-0"
+            step={step}
+            level={level}
+            clock={clock}
+            resetViewKey={resetViewKey}
+            onReady={() => setReady(true)}
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={start}
+            className="absolute left-1/2 top-1/2 z-10 inline-flex min-h-12 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-deep active:scale-[0.97]"
+          >
+            <Play className="h-4 w-4" aria-hidden />
+            Xem mô phỏng 3D
+          </button>
+        )}
 
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-semibold text-brand shadow-sm backdrop-blur">
@@ -356,17 +355,9 @@ export function UsageGuide() {
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 sm:p-4">
           <div className="pointer-events-auto origin-bottom-left scale-[0.9] sm:scale-100">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={step}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <StepHud step={step} t={hudT} level={level} onNext={() => goTo(4)} />
-              </motion.div>
-            </AnimatePresence>
+            <div key={step} className="rise-fast">
+              <StepHud step={step} t={hudT} level={level} onNext={() => goTo(4)} />
+            </div>
           </div>
           <span className="hidden items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm backdrop-blur sm:inline-flex">
             <Rotate3d className="h-3.5 w-3.5 text-accent" aria-hidden />
@@ -414,32 +405,24 @@ export function UsageGuide() {
                     </span>
                   </span>
                 </button>
-                <AnimatePresence initial={false}>
-                  {active && (
-                    <motion.div
-                      id={`step-panel-${s.id}`}
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      <div className="px-4 pb-4 sm:pl-[4.375rem]">
-                        <p className="text-[15px] leading-relaxed text-ink-soft">{s.text}</p>
-                        {s.tip && (
-                          <p className="mt-2.5 flex items-start gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] text-ink-soft">
-                            <Hand className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-                            {s.tip}
-                          </p>
-                        )}
-                        {s.id === 4 && (
-                          <div className="mt-3 sm:-ml-[3.375rem]">
-                            <ColorScaleSimulator level={level} onChange={setLevel} />
-                          </div>
-                        )}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <div id={`step-panel-${s.id}`} className="fold" data-open={active} inert={!active}>
+                  <div>
+                    <div className="px-4 pb-4 sm:pl-[4.375rem]">
+                      <p className="text-[15px] leading-relaxed text-ink-soft">{s.text}</p>
+                      {s.tip && (
+                        <p className="mt-2.5 flex items-start gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] text-ink-soft">
+                          <Hand className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+                          {s.tip}
+                        </p>
+                      )}
+                      {s.id === 4 && (
+                        <div className="mt-3 sm:-ml-[3.375rem]">
+                          <ColorScaleSimulator level={level} onChange={setLevel} />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </li>
             );
           })}

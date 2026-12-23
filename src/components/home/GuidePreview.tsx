@@ -36,7 +36,7 @@ export function GuidePreview() {
           {STEPS.map((s, i) => {
             const Icon = s.icon;
             return (
-              <Reveal as="li" key={s.title} delay={i * 0.08} className="relative rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
+              <Reveal as="li" key={s.title} delay={i * 0.08} className="glow rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mist text-brand">
                     <Icon className="h-5 w-5" aria-hidden />

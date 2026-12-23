@@ -12,7 +12,7 @@ import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Hỏi đáp AI & Đăng ký mua",
   description:
-    "Hỏi trợ lý GlucoScent AI về cách dùng, đọc màu nước từ ảnh, lưu ý sử dụng và đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
+    "Hỏi trợ lý GlucoScent về tiểu đường, chỉ số xét nghiệm, ăn uống, cách dùng và đọc màu nước từ ảnh; đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
   alternates: { canonical: "/hoi-dap-dang-ky" },
   openGraph: {
     type: "website",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     siteName: "GlucoScent",
     url: "/hoi-dap-dang-ky",
     title: "Hỏi đáp AI & Đăng ký mua · GlucoScent",
-    description: "Hỏi trợ lý GlucoScent AI về cách dùng, đọc màu nước từ ảnh, lưu ý sử dụng và đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
+    description: "Hỏi trợ lý GlucoScent về tiểu đường, chỉ số xét nghiệm, ăn uống, cách dùng và đọc màu nước từ ảnh; đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
   },
 };
 
@@ -48,7 +48,7 @@ export default function AskAndRegisterPage() {
       <PageHero
         eyebrow="Hỏi đáp & Đăng ký"
         title="Giải đáp mọi thắc mắc, sẵn sàng đồng hành cùng gia đình bạn."
-        description="Hỏi trợ lý GlucoScent AI bất cứ điều gì về cách dùng và cách đọc kết quả, sau đó đặt trước bộ trải nghiệm chỉ trong một phút."
+        description="Hỏi trợ lý GlucoScent về tiểu đường, chỉ số xét nghiệm, ăn uống hay cách dùng sản phẩm, sau đó đặt trước bộ trải nghiệm chỉ trong một phút."
         items={SUB_NAV}
       />
 
@@ -56,7 +56,7 @@ export default function AskAndRegisterPage() {
         <SectionHeading
           eyebrow="Trợ lý GlucoScent AI"
           title="Hỏi nhanh, đáp rõ — bằng tiếng Việt."
-          description="Trợ lý trả lời dựa trên thông tin chính thức của sản phẩm và có thể đọc màu nước từ ảnh bạn chụp (xử lý ngay trên máy của bạn). Với các vấn đề về bệnh lý hay điều trị, hãy trao đổi trực tiếp với bác sĩ."
+          description="Hỏi về tiểu đường, chỉ số xét nghiệm, ăn uống, sản phẩm hoặc một câu hỏi chung. Phần sức khỏe có dẫn nguồn để bạn kiểm tra. Trợ lý cũng đọc được màu nước từ ảnh bạn chụp, xử lý ngay trên máy của bạn. Việc chẩn đoán và dùng thuốc vẫn cần bác sĩ."
         />
         <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <Reveal>

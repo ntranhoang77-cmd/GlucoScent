@@ -30,6 +30,16 @@ jobs:
         run: |
           curl -fsS -X POST -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"Giá bao nhiêu tiền?"}]}' "$SITE/api/chat" | tee answer.txt
           grep -q '"type":"text"' answer.txt
+      - name: Trợ lý trả lời câu hỏi về tiểu đường, có dẫn nguồn
+        run: |
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"Dấu hiệu của bệnh tiểu đường là gì?"}]}' "$SITE/api/chat" > answer.txt
+          jq -rj 'select(.type == "text").text' answer.txt
+          grep -q '"type":"sources"' answer.txt
+      - name: Trợ lý trả lời câu hỏi chung (phụ thuộc dịch vụ ngoài nên chỉ cảnh báo)
+        run: |
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"messages":[{"role":"user","content":"Thủ đô của Pháp là gì?"}]}' "$SITE/api/chat" > answer.txt
+          jq -rj 'select(.type == "text").text' answer.txt
+          grep -q 'Paris' answer.txt || echo "::warning::Chưa trả lời được câu hỏi chung"
       - name: Bảng đơn bị khóa khi thiếu khóa
         run: |
           test "$(curl -sS -o /dev/null -w '%{http_code}' "$SITE/api/orders")" = 404

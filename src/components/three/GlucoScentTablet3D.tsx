@@ -2,11 +2,11 @@
 
 import { ContactShadows, Float, Line, OrbitControls } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useReducedMotion } from "framer-motion";
 import { Rotate3d, Ruler } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type RefObject } from "react";
 import * as THREE from "three";
 import { cn } from "@/lib/cn";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { CanvasShell } from "./CanvasShell";
 import { LabelProjector, SceneLabelLayer, type LabelAnchor } from "./sceneLabels";
 import { StudioLights } from "./StudioLights";
@@ -111,7 +111,7 @@ function TabletScene({
   const lineRefs = useRef<Array<LineRef | null>>([]);
   const progress = useRef(showSpecs ? 1 : 0);
   // Tôn trọng cài đặt "giảm chuyển động" của hệ điều hành: dừng tự xoay & lơ lửng.
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion();
   const labelAnchors = useMemo<LabelAnchor[]>(
     () => LABELS.map((l) => ({ object: dimsRef, position: l.position, align: l.align, opacity: () => progress.current })),
     [],
@@ -206,7 +206,7 @@ function TabletScene({
           </group>
         </group>
       </Float>
-      <ContactShadows position={[0, -H - 1.7, 0]} opacity={0.3} scale={16} blur={2.8} far={6} resolution={512} color="#0b2a4a" />
+      <ContactShadows key={showSpecs ? "specs" : "plain"} frames={90} position={[0, -H - 1.7, 0]} opacity={0.3} scale={16} blur={2.8} far={6} resolution={512} color="#0b2a4a" />
       <OrbitControls
         makeDefault
         enableZoom={false}
@@ -246,10 +246,11 @@ function TabletFallback() {
 type Props = {
   className?: string;
   defaultShowSpecs?: boolean;
+  onReady?: () => void;
 };
 
 /** Mô hình 3D viên nén GlucoScent: trụ rỗng lõi, kích thước theo TABLET_SPEC (src/lib/tablet.ts). */
-export default function GlucoScentTablet3D({ className, defaultShowSpecs = false }: Props) {
+export default function GlucoScentTablet3D({ className, defaultShowSpecs = false, onReady }: Props) {
   const [showSpecs, setShowSpecs] = useState(defaultShowSpecs);
   const labelEls = useRef<Array<HTMLElement | null>>([]);
 
@@ -259,6 +260,7 @@ export default function GlucoScentTablet3D({ className, defaultShowSpecs = false
         label="Mô hình 3D viên nén GlucoScent hình trụ rỗng lõi, có thể kéo để xoay"
         camera={{ position: CAMERA_POSITION, fov: CAMERA_FOV, near: 0.1, far: 100 }}
         fallback={<TabletFallback />}
+        onReady={onReady}
       >
         <TabletScene showSpecs={showSpecs} labelEls={labelEls} />
       </CanvasShell>

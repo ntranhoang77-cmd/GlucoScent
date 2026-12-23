@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useReducedMotion } from "framer-motion";
 import { ArrowRight, BellRing, Droplets, Leaf, PackageOpen, Pause, Play, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { COST_PER_FLUSH, FLUSH_STEP, MAX_FLUSHES, STAGES, remainingShare, stageOf, type StageId } from "@/lib/lifecycle";
 import { SITE, formatVnd } from "@/lib/site";
 import { TABLET_SPEC } from "@/lib/tablet";
 import { cn } from "@/lib/cn";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 const STAGE_ICONS: Record<StageId, LucideIcon> = {
   start: PackageOpen,
@@ -128,7 +128,7 @@ function TankIllustration({ flushes, animate }: { flushes: number; animate: bool
 export function Lifecycle() {
   const [flushes, setFlushes] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion();
   const sliderId = useId();
   const stage = stageOf(flushes);
   const pct = (flushes / MAX_FLUSHES) * 100;

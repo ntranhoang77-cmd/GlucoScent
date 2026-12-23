@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { COLOR_SCALE, RESULT_COPY } from "@/lib/site";
 import { cn } from "@/lib/cn";
@@ -69,40 +68,34 @@ export function ColorScaleSimulator({ level, onChange }: Props) {
       </div>
 
       <div aria-live="polite" className="mt-3">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={changed ? `changed-${level}` : "normal"}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        <div
+          key={changed ? `changed-${level}` : "normal"}
+          className={cn(
+            "rise-fast flex gap-3 rounded-xl border p-3.5",
+            changed ? "border-amber-200/80 bg-amber-50/70" : "border-emerald-200/80 bg-emerald-50/60",
+          )}
+        >
+          <span
             className={cn(
-              "flex gap-3 rounded-xl border p-3.5",
-              changed ? "border-amber-200/80 bg-amber-50/70" : "border-emerald-200/80 bg-emerald-50/60",
+              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+              changed ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700",
             )}
           >
-            <span
-              className={cn(
-                "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                changed ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700",
+            {changed ? <AlertTriangle className="h-4 w-4" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />}
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm font-semibold text-ink">{copy.title}</p>
+              {changed && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: current.hex }} />
+                  Mức {level}/4 · {current.intensity}
+                </span>
               )}
-            >
-              {changed ? <AlertTriangle className="h-4 w-4" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />}
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-semibold text-ink">{copy.title}</p>
-                {changed && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: current.hex }} />
-                    Mức {level}/4 · {current.intensity}
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{copy.body}</p>
             </div>
-          </motion.div>
-        </AnimatePresence>
+            <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{copy.body}</p>
+          </div>
+        </div>
       </div>
 
       <p className="mt-3 text-[11px] leading-relaxed text-slate-500">

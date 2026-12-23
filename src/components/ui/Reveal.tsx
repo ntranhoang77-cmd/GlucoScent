@@ -1,28 +1,22 @@
-"use client";
-
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
 type RevealProps = {
   children: ReactNode;
   className?: string;
+  /** Trễ nhẹ giữa các phần tử cùng hàng (0–0.5). */
   delay?: number;
-  y?: number;
   as?: "div" | "li" | "section" | "article";
 };
 
-/** Hiện dần khi cuộn tới — nhẹ nhàng, chuẩn mực y tế. */
-export function Reveal({ children, className, delay = 0, y = 18, as = "div" }: RevealProps) {
-  const Component = motion[as];
+/**
+ * Hiện dần khi cuộn tới, chỉ bằng CSS (.reveal trong globals.css) nên không tốn JavaScript.
+ * Trình duyệt chưa hỗ trợ hoặc đang bật "giảm chuyển động" thì nội dung hiện sẵn.
+ */
+export function Reveal({ children, className, delay = 0, as: Tag = "div" }: RevealProps) {
   return (
-    <Component
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <Tag className={cn("reveal", className)} style={delay ? ({ "--d": delay } as CSSProperties) : undefined}>
       {children}
-    </Component>
+    </Tag>
   );
 }

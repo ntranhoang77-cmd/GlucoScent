@@ -1,7 +1,11 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GREETING, KNOWLEDGE, answerOffline, matchQuestion, suggestedActions } from "@/lib/knowledge";
+import { ACTION, PHOTO_RESULT_ACTIONS, TOPICS } from "@/lib/assistant";
+import { matchEntries } from "@/lib/agent";
+import { HEALTH, SOURCES } from "@/lib/health";
+import { KNOWLEDGE, LIBRARY, entryById, questionsOf } from "@/lib/knowledge";
+import { PHRASES } from "@/lib/phrases";
 
 const SRC = path.resolve(__dirname, "../..");
 
@@ -13,41 +17,40 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe("answerOffline", () => {
-  it.each([
-    "Tôi có nên ngừng uống thuốc không?",
-    "Chỉ số HbA1c 7.2 có sao không?",
-    "Tôi có bị bệnh tiểu đường không?",
-    "Đường huyết 180 là cao không",
-    "liều insulin bao nhiêu là đủ",
-  ])("chuyển câu hỏi y khoa “%s” tới bác sĩ", (q) => {
-    expect(matchQuestion(q).kind).toBe("medical");
-    expect(answerOffline(q)).toMatch(/không thể đưa ra chẩn đoán/);
-    expect(suggestedActions(q)).toEqual([]);
+describe("kho kiến thức", () => {
+  it("mã mục không trùng và có câu trả lời", () => {
+    const ids = LIBRARY.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const e of LIBRARY) {
+      expect(e.question, e.id).toMatch(/\S/);
+      expect(e.answer.length, e.id).toBeGreaterThan(40);
+    }
   });
 
-  it("không phân biệt dấu tiếng Việt", () => {
-    expect(answerOffline("gia bao nhieu")).toBe(answerOffline("Giá bao nhiêu?"));
-    expect(answerOffline("Giá bao nhiêu?")).toMatch(/80\.000đ/);
+  it("gợi ý hỏi tiếp và câu mẫu đều trỏ tới mục có thật", () => {
+    for (const e of LIBRARY) {
+      expect(questionsOf(e.next ?? []), e.id).toHaveLength(e.next?.length ?? 0);
+      expect(e.next ?? [], e.id).not.toContain(e.id);
+    }
+    expect(Object.keys(PHRASES).filter((id) => !entryById(id))).toEqual([]);
   });
 
-  it.each([
-    ["Dùng như thế nào?", "how-to"],
-    ["Một viên dùng được bao lâu?", "duration"],
-    ["Nước chuyển xanh thì nên làm gì?", "blue"],
-    ["Có thay thế xét nghiệm máu không?", "diagnosis"],
-    ["Vì sao cần tránh Vitamin C liều cao?", "accuracy"],
-  ])("“%s” khớp mục %s", (q, id) => {
-    const match = matchQuestion(q);
-    expect(match.kind).toBe("entry");
-    expect(match.kind === "entry" && match.entry.id).toBe(id);
+  it("mục sức khỏe nào cũng có nguồn https", () => {
+    for (const e of HEALTH) expect(e.sources?.length, e.id).toBeGreaterThan(0);
+    for (const [id, s] of Object.entries(SOURCES)) {
+      expect(s.href, id).toMatch(/^https:\/\//);
+      expect(s.label, id).toMatch(/\S/);
+    }
   });
 
-  it("chào hỏi và câu hỏi ngoài phạm vi", () => {
-    expect(answerOffline("Xin chào")).toBe(GREETING);
-    expect(answerOffline("Thời tiết hôm nay thế nào?")).toMatch(/chưa có thông tin/);
-    expect(suggestedActions("Thời tiết hôm nay thế nào?")).toHaveLength(1);
-    expect(suggestedActions("Thời tiết hôm nay thế nào?", false)).toEqual([]);
+  it("bấm gợi ý hỏi tiếp thì nhận đúng câu trả lời của mục đó", () => {
+    const wrong = LIBRARY.filter((e) => matchEntries(e.question).found[0]?.entry.id !== e.id).map((e) => `${e.id}: ${e.question}`);
+    expect(wrong).toEqual([]);
+  });
+
+  it("câu hỏi mẫu trong khung chat không trùng nhau", () => {
+    const all = TOPICS.flatMap((t) => [...t.questions]);
+    expect(new Set(all).size).toBe(all.length);
   });
 });
 
@@ -57,12 +60,10 @@ describe("gợi ý hành động", () => {
   );
 
   it("mọi liên kết trỏ tới trang & mục có thật", () => {
-    for (const entry of KNOWLEDGE) {
-      for (const action of entry.actions ?? []) {
-        const [pathname, hash] = action.href.split("#");
-        expect(["/co-che-san-pham", "/hoi-dap-dang-ky", "/chinh-sach-bao-mat"]).toContain(pathname.split("?")[0]);
-        if (hash) expect(ids, `${entry.id} → #${hash}`).toContain(hash);
-      }
+    for (const action of [...Object.values(ACTION), ...PHOTO_RESULT_ACTIONS, ...LIBRARY.flatMap((e) => e.actions ?? [])]) {
+      const [pathname, hash] = action.href.split("#");
+      expect(["/", "/co-che-san-pham", "/hoi-dap-dang-ky", "/chinh-sach-bao-mat"]).toContain(pathname.split("?")[0]);
+      if (hash) expect(ids, `${action.label} → #${hash}`).toContain(hash);
     }
   });
 });

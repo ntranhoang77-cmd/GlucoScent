@@ -89,8 +89,13 @@ export default function PrivacyPage() {
             <p>
               <strong>Khi bạn trò chuyện với trợ lý AI:</strong> nội dung câu hỏi được gửi tới máy chủ để tạo câu trả lời.
               Khi trợ lý dùng dịch vụ AI của bên thứ ba (Claude của Anthropic, có thể kết nối qua Vercel AI Gateway), câu hỏi
-              được chuyển tới các nhà cung cấp này chỉ để tạo câu trả lời. Website không lưu lịch sử trò chuyện trên máy chủ; hội thoại chỉ được giữ tạm trên trình duyệt
-              của bạn và tự xóa khi bạn đóng thẻ hoặc bấm “Cuộc trò chuyện mới”.
+              được chuyển tới các nhà cung cấp này chỉ để tạo câu trả lời. Với một số câu hỏi chung ngoài chủ đề sức khỏe và
+              sản phẩm, máy chủ có thể tra cứu trên Wikipedia: chỉ vài từ khóa của câu hỏi được gửi đi, không kèm thông tin
+              về bạn. Website không lưu lịch sử trò chuyện trên máy chủ; hội thoại chỉ được giữ tạm trên trình duyệt của bạn
+              và tự xóa khi bạn đóng thẻ hoặc bấm “Hỏi mới”.
+            </p>
+            <p>
+              Khi bạn bấm “Nghe”, câu trả lời được đọc bằng giọng tiếng Việt có sẵn trong máy của bạn.
             </p>
             <p>
               <strong>Khi bạn dùng tính năng đọc màu từ ảnh:</strong> ảnh được xử lý ngay trên trình duyệt của bạn để so màu
@@ -104,8 +109,9 @@ export default function PrivacyPage() {
               (spam) và không được lưu cùng đơn đăng ký.
             </p>
             <p>
-              Vui lòng <strong>không nhập thông tin sức khỏe chi tiết</strong> (bệnh án, kết quả xét nghiệm) vào ô ghi chú hay
-              khung trò chuyện. Khi cần hướng dẫn, bạn chỉ cần nêu mức màu và tình huống chung, không cần kèm họ tên.
+              Khi hỏi về một chỉ số (ví dụ HbA1c, đường huyết), bạn chỉ cần nhập con số và tình huống chung; trợ lý dùng để trả
+              lời ngay lúc đó và máy chủ không lưu lại. Vui lòng <strong>không nhập bệnh án, họ tên hay giấy tờ cá nhân</strong>{" "}
+              vào khung trò chuyện, và không ghi thông tin sức khỏe vào ô ghi chú khi đặt hàng.
             </p>
           </Block>
 

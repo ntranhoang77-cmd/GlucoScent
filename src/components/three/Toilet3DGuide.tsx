@@ -2,10 +2,10 @@
 
 import { ContactShadows, OrbitControls, RoundedBox } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
 import * as THREE from "three";
 import { COLOR_SCALE } from "@/lib/site";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import { CanvasShell } from "./CanvasShell";
 import { LabelProjector, SceneLabelLayer, type LabelAnchor } from "./sceneLabels";
 import { StudioLights } from "./StudioLights";
@@ -75,8 +75,9 @@ function CameraRig({
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const animating = useRef(true);
+  const placed = useRef(false);
   const goal = useMemo(() => new THREE.Vector3(), []);
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     animating.current = true;
@@ -100,7 +101,9 @@ function CameraRig({
     const k = aspect < 0.9 ? 1.42 : aspect < 1.2 ? 1.2 : 1;
     goal.copy(preset.pos).sub(preset.target).multiplyScalar(k).add(preset.target);
     // Giảm chuyển động → chuyển góc nhìn tức thì thay vì bay camera.
-    const a = reduceMotion ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 2.4);
+    // Khung hình đầu đặt thẳng vào góc nhìn của bước (khớp với ảnh chờ), sau đó mới lướt êm.
+    const a = reduceMotion || !placed.current ? 1 : 1 - Math.exp(-Math.min(delta, 0.05) * 2.4);
+    placed.current = true;
     camera.position.lerp(goal, a);
     ctrl.target.lerp(preset.target, a);
     ctrl.update();
@@ -467,7 +470,7 @@ function ToiletScene({
           <meshBasicMaterial map={floorTex} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       )}
-      <ContactShadows position={[0, 0.01, 0]} opacity={0.42} scale={14} blur={2.4} far={6} resolution={512} color="#0b2a4a" />
+      <ContactShadows frames={60} position={[0, 0.01, 0]} opacity={0.42} scale={14} blur={2.4} far={6} resolution={512} color="#0b2a4a" />
 
       {/* Thân bồn cầu 1 khối */}
       <mesh geometry={pedestalGeo} material={porcelain} />
@@ -602,10 +605,10 @@ function ToiletFallback() {
   );
 }
 
-type Props = SceneProps & { className?: string; overlay?: ReactNode };
+type Props = SceneProps & { className?: string; overlay?: ReactNode; onReady?: () => void };
 
 /** Sân khấu 3D: bồn cầu 1 khối + két nước trong suốt + hoạt ảnh 4 bước. */
-export default function Toilet3DGuide({ className, overlay, ...sceneProps }: Props) {
+export default function Toilet3DGuide({ className, overlay, onReady, ...sceneProps }: Props) {
   const labelEls = useRef<Array<HTMLElement | null>>([]);
   return (
     <div className={className}>
@@ -613,6 +616,7 @@ export default function Toilet3DGuide({ className, overlay, ...sceneProps }: Pro
         label="Mô phỏng 3D bồn cầu và két nước minh họa 4 bước sử dụng GlucoScent"
         camera={{ position: [6, 10, 10], fov: 32, near: 0.1, far: 120 }}
         fallback={<ToiletFallback />}
+        onReady={onReady}
       >
         <ToiletScene {...sceneProps} labelEls={labelEls} />
       </CanvasShell>

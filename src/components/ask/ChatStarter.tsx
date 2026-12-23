@@ -1,0 +1,70 @@
+"use client";
+
+import { ArrowUpRight, Camera } from "lucide-react";
+import { useState } from "react";
+import { LogoMark } from "@/components/layout/Logo";
+import { TOPICS, WELCOME } from "@/lib/assistant";
+import { RichText } from "@/lib/RichText";
+import { cn } from "@/lib/cn";
+
+/** Màn hình mở đầu: chọn chủ đề rồi bấm một câu hỏi mẫu, không cần gõ. */
+export function ChatStarter({ onAsk, onPhoto }: { onAsk: (question: string) => void; onPhoto: () => void }) {
+  const [active, setActive] = useState<string>(TOPICS[0].id);
+  const topic = TOPICS.find((t) => t.id === active) ?? TOPICS[0];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2.5">
+        <LogoMark className="mt-0.5 h-7 w-7 shrink-0" />
+        <RichText text={WELCOME} className="rounded-2xl rounded-tl-md border border-slate-200/80 bg-white px-4 py-3 text-[15px] leading-relaxed text-ink-soft shadow-sm" />
+      </div>
+
+      <div>
+        <div role="group" aria-label="Chọn chủ đề" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {TOPICS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={t.id === topic.id}
+              onClick={() => setActive(t.id)}
+              className={cn(
+                "min-h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition",
+                t.id === topic.id ? "bg-brand text-white shadow-sm" : "border border-slate-200/80 bg-white text-ink-soft hover:border-sky-300 hover:text-brand",
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <ul key={topic.id} className="rise-fast mt-2 space-y-1.5">
+          {topic.questions.map((question) => (
+            <li key={question}>
+              <button
+                type="button"
+                onClick={() => onAsk(question)}
+                className="group flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-left text-[14px] font-medium text-ink transition hover:border-sky-300 hover:text-brand"
+              >
+                {question}
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-accent" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <button
+        type="button"
+        onClick={onPhoto}
+        className="flex w-full items-center gap-3 rounded-2xl border border-sky-200 bg-mist/60 p-3 text-left transition hover:border-sky-300 hover:bg-mist"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm">
+          <Camera className="h-5 w-5" aria-hidden />
+        </span>
+        <span>
+          <span className="block text-[14px] font-semibold text-brand">Quét màu nước từ ảnh</span>
+          <span className="block text-[13px] text-ink-soft">Xử lý ngay trên máy của bạn, ảnh không bị tải lên.</span>
+        </span>
+      </button>
+    </div>
+  );
+}

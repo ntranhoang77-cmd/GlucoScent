@@ -46,7 +46,11 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Logo và ảnh xem trước 3D ít khi đổi: trình duyệt giữ lại 7 ngày để lần mở sau không phải tải nữa.
+      { source: "/(brand|media)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+    ];
   },
 };
 

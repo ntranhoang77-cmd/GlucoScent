@@ -23,14 +23,14 @@ export const PARTNERS = ["Trung tâm FIIS (ĐH Ngoại thương)", "Vườn ươ
 
 export function Achievements() {
   return (
-    <section id="thanh-tich" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+    <section id="thanh-tich" className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-24">
       <SectionHeading
         eyebrow="Bảo chứng & Thành tích"
         title="Được ghi nhận tại các sân chơi đổi mới sáng tạo."
         description="Những cột mốc đồng hành cùng GlucoScent trên hành trình mang giải pháp tầm soát thụ động đến gia đình Việt."
       />
 
-      <ul className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2 lg:grid-cols-5">
+      <ul className="mt-12 grid gap-px overflow-clip rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2 lg:grid-cols-5">
         {AWARDS.map((a, i) => {
           const Icon = a.icon;
           return (

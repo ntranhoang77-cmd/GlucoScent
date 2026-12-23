@@ -1,17 +1,22 @@
+import { ACTION, type KnowledgeAction } from "./assistant";
 import type { ChatTurn } from "./chatInput";
-import { ACTION, KNOWLEDGE, answerOffline, matchQuestion, normalizeVi, suggestedActions, type KnowledgeAction } from "./knowledge";
+import { SOURCES, type Source } from "./health";
+import { explainNumbers } from "./health/numbers";
+import { KNOWLEDGE, entryById, findEntries, questionsOf, type KnowledgeEntry } from "./knowledge";
 import { EMERGENCY_TEXT, SITUATIONS, adviceText, isSituation, situationText, type SituationId } from "./medical";
-import { FIELD_LIMITS, PLAN_MONTHS, PROVINCES, cleanText, isPhone, isPlanMonths, normalizePhone } from "./registerSchema";
+import { cleanPrefill, type OrderPrefill } from "./orderPrefill";
+import { PLAN_MONTHS, PROVINCES, isPlanMonths } from "./registerSchema";
 import { PRICE_PER_FLUSH, SITE, formatVnd } from "./site";
+import { crisisReply, smallTalk } from "./smalltalk";
+import { expandShorthand, normalizeVi } from "./text";
 
 /**
  * Trợ lý GlucoScent: các công cụ của agent và bộ trả lời tại chỗ.
  *
  * Cùng một bộ công cụ được dùng ở hai nơi:
  * - /api/chat: mô hình AI tự chọn công cụ (AGENT_TOOLS → runTool).
- * - planOffline: khi chưa có AI, chọn công cụ theo luật; chạy được cả trên máy chủ lẫn trình duyệt.
+ * - planAnswer: khi chưa có AI, chọn công cụ theo luật và tìm trong kho kiến thức.
  */
-export type OrderPrefill = { name?: string; phone?: string; province?: string; address?: string; note?: string; months?: number };
 
 /** Mỗi dòng JSON trong luồng trả lời của /api/chat. */
 export type AgentEvent =
@@ -19,6 +24,8 @@ export type AgentEvent =
   | { type: "step"; label: string }
   | { type: "text"; text: string }
   | { type: "actions"; actions: KnowledgeAction[] }
+  | { type: "sources"; sources: Source[] }
+  | { type: "suggest"; questions: string[] }
   | { type: "prefill"; order: OrderPrefill };
 
 type ToolResult = { text: string; events: AgentEvent[]; failed?: boolean };
@@ -43,6 +50,18 @@ export const AGENT_TOOLS = [
         situations: { type: "array", items: { type: "string", enum: SITUATIONS.map((s) => s.id) }, description: "Các tình huống người dùng đã kể." },
       },
       required: ["level"],
+    },
+  },
+  {
+    name: "explain_numbers",
+    description:
+      "So chỉ số mà người dùng TỰ CUNG CẤP (HbA1c, đường huyết, huyết áp, chiều cao và cân nặng, vòng eo) với ngưỡng tham khảo đã công bố. Luôn gọi trước khi nhận xét một chỉ số. Không dùng cho màu nước.",
+    input_schema: {
+      type: "object" as const,
+      properties: {
+        statement: { type: "string", description: "Câu nêu chỉ số, đủ thời điểm đo và hoàn cảnh nếu có, ví dụ: 'đường huyết lúc đói 7.2 mmol/L, đang mang thai'." },
+      },
+      required: ["statement"],
     },
   },
   {
@@ -94,6 +113,8 @@ export function runTool(name: string, rawInput: unknown): ToolResult {
       if (!Number.isInteger(level) || level < 0 || level > 4) return fail("Mức màu phải là số nguyên từ 0 đến 4.");
       return explainResult(level, Array.isArray(input.situations) ? input.situations.filter(isSituation) : []);
     }
+    case "explain_numbers":
+      return readNumbers(String(input.statement ?? "").slice(0, 400)) ?? fail("Không thấy chỉ số nào đọc được. Hãy hỏi lại người dùng con số, đơn vị và thời điểm đo.");
     case "estimate_usage":
       return estimateUsage(Number(input.flushes_per_day));
     case "prefill_order":
@@ -119,8 +140,24 @@ function explainResult(level: number, situations: SituationId[]): ToolResult {
     events: [
       { type: "step", label: situations.length ? "Đã đối chiếu thang màu và tình huống của bạn" : "Đã đối chiếu thang màu" },
       { type: "actions", actions },
+      { type: "suggest", questions: questionsOf(level > 0 ? ["false-results", "dm-tests", "clinic"] : ["false-results", "dm-risk", "screening"]) },
     ],
   };
+}
+
+function readNumbers(statement: string): ToolResult | null {
+  const found = explainNumbers(statement);
+  return (
+    found && {
+      text: found.text,
+      events: [
+        { type: "step", label: found.label },
+        ...(found.doctor ? [{ type: "actions" as const, actions: [ACTION.doctor] }] : []),
+        ...(found.sources.length ? [{ type: "sources" as const, sources: found.sources.map((id) => SOURCES[id]) }] : []),
+        { type: "suggest", questions: questionsOf(found.next) },
+      ],
+    }
+  );
 }
 
 function estimateUsage(flushesPerDay: number): ToolResult {
@@ -140,21 +177,6 @@ function estimateUsage(flushesPerDay: number): ToolResult {
       { type: "actions", actions: [ACTION.order] },
     ],
   };
-}
-
-/** Chỉ giữ các trường hợp lệ để điền vào form. */
-export function cleanPrefill(raw: unknown): OrderPrefill {
-  const input = asRecord(raw);
-  const order: OrderPrefill = {};
-  for (const key of ["name", "province", "address", "note"] as const) {
-    const value = cleanText(input[key], FIELD_LIMITS[key]);
-    if (value) order[key] = value;
-  }
-  const phone = cleanText(input.phone, FIELD_LIMITS.phone);
-  if (isPhone(phone)) order.phone = normalizePhone(phone);
-  const months = Number(input.months);
-  if (isPlanMonths(months)) order.months = months;
-  return order;
 }
 
 const ORDER_FIELDS = [
@@ -190,7 +212,10 @@ function prefillOrder(input: unknown): ToolResult {
 
 const has = (q: string, phrases: readonly string[]) => phrases.some((p) => q.includes(` ${p} `));
 
-const EMERGENCY = ["lo mo", "hon me", "bat tinh", "ngat xiu", "co giat", "kho tho", "tho nhanh", "tho gap", "non nhieu", "non lien tuc", "li bi", "me sang", "hoi tho mui trai cay"];
+const EMERGENCY = ["lo mo", "hon me", "bat tinh", "ngat xiu", "co giat", "kho tho", "tho nhanh", "tho gap", "non nhieu", "non lien tuc", "li bi", "me sang", "hoi tho mui trai cay", "hoi tho co mui trai cay"];
+const STROKE_OR_HEART = ["meo mieng", "yeu nua nguoi", "liet nua nguoi", "te nua nguoi", "noi kho", "noi ngong", "dau nguc", "dau that nguc", "tuc nguc"];
+const HEART_TEXT =
+  "**Đau ngực, khó thở, méo miệng, yếu hoặc tê nửa người, nói khó có thể là nhồi máu cơ tim hoặc đột quỵ: gọi 115 ngay**, kể cả khi dấu hiệu chỉ thoáng qua.\n- Ghi lại giờ bắt đầu có dấu hiệu để báo nhân viên y tế.\n- Để người bệnh nằm nghỉ, không cho ăn uống, không tự lái xe đi viện.";
 
 const SITUATION_WORDS: Array<[SituationId, readonly string[]]> = [
   ["pregnant", ["mang thai", "mang bau", "co bau", "me bau", "ba bau", "bau", "thai ky", "co thai", "thai phu"]],
@@ -204,7 +229,7 @@ const SITUATION_WORDS: Array<[SituationId, readonly string[]]> = [
 
 function parseSituations(q: string): SituationId[] {
   // "Tôi có bị tiểu đường không?" là câu hỏi, chưa phải là đã có bệnh.
-  const asking = / co (bi|mac|phai|benh)?( \w+){0,3} (khong|chua|ko|k) /.test(q);
+  const asking = / co (bi|mac|phai|benh)?( \w+){0,3} (khong|chua) /.test(q);
   return SITUATION_WORDS.filter(([id, words]) => has(q, words) && !(id === "diabetes" && asking)).map(([id]) => id);
 }
 
@@ -222,6 +247,8 @@ export function parseLevel(text: string): number | null {
 }
 
 const FOLLOW_UP = ["nen lam gi", "lam gi tiep", "co sao khong", "sao khong", "nguy hiem khong", "phai lam sao", "lam sao bay gio", "thi sao"];
+/** Câu hỏi có nhắc tới sản phẩm hoặc màu nước (để không lẫn với câu hỏi về bệnh). */
+const WATER_WORDS = ["glucoscent", "nuoc", "mau", "xanh", "trang", "vien", "vien nen", "ket qua", "bon cau", "doi mau", "am tinh", "duong tinh", "san pham"];
 
 const USAGE_WORDS = ["bao lau", "bao nhieu ngay", "may ngay", "may vien", "bao nhieu vien", "chi phi", "ton", "het bao nhieu", "dung duoc", "tiet kiem"];
 const FLUSHES_PER_PERSON = 5;
@@ -230,21 +257,25 @@ function parseUsage(q: string): { flushes: number; assumed: boolean } | null {
   const number = (re: RegExp) => Number(q.match(re)?.[1] ?? 0);
   const people = number(/ (\d{1,2}) (?:nguoi|thanh vien|nhan khau|mieng an) /);
   const each = number(/ (?:moi|mot|1) nguoi (?:\w+ ){0,3}?(\d{1,2}) lan /);
-  if (each) return { flushes: each * Math.max(1, people), assumed: false };
+  const flushing = has(q, ["xa", "vien", "di ve sinh", "bon cau", "glucoscent", ...USAGE_WORDS]);
+  if (each && flushing) return { flushes: each * Math.max(1, people), assumed: false };
+  if (each && people) return { flushes: each * people, assumed: false };
   const perDay = number(/ (\d{1,3}) lan (?:xa )?(?:moi |mot |1 |tren )?ngay /) || number(/ (?:moi|mot|1) ngay (?:\w+ ){0,5}?(\d{1,3}) lan /);
-  if (perDay) return { flushes: perDay, assumed: false };
+  if (perDay && flushing) return { flushes: perDay, assumed: false };
   return people && has(q, USAGE_WORDS) ? { flushes: people * FLUSHES_PER_PERSON, assumed: true } : null;
 }
 
 const BUY_VERBS = ["dat mua", "dat hang", "dat truoc", "dat don", "dang ky mua", "mua", "len don", "chot don", "dat giup", "dat cho", "dat goi", "lay goi", "order"];
 const BUY_INTENT = ["minh muon", "toi muon", "em muon", "minh can", "cho minh", "cho toi", "cho em", "giup minh", "giup toi", "giup em", "len don", "chot don", "dat ngay", "mua ngay"];
+/** Mua thứ khác (máy đo, thuốc, que thử…) thì không phải đặt GlucoScent. */
+const OTHER_GOODS = ["may do", "que thu", "thuoc", "insulin", "sua", "bao hiem", "gao", "duong an kieng"];
 const PROVINCE_ALIASES: Array<[string, readonly string[]]> = [
   ["TP. Hồ Chí Minh", ["ho chi minh", "sai gon", "tphcm", "hcm", "tp hcm"]],
   ...PROVINCES.filter((p) => !p.startsWith("TP.")).map((p): [string, readonly string[]] => [p, [normalizeVi(p)]]),
 ];
 
 function parseOrder(text: string, q: string): OrderPrefill | null {
-  if (!has(q, BUY_VERBS)) return null;
+  if (!has(q, BUY_VERBS) || has(q, OTHER_GOODS)) return null;
   const phone = text.match(/(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)/)?.[0];
   const months = Number(q.match(/ (\d{1,2}) (?:thang|vien) /)?.[1] ?? 0);
   const name = text.match(/(?:tên(?: (?:mình|tôi|em))?(?: là)?:?|mình là|tôi là|em là)\s+(\p{Lu}\p{L}*(?:\s+\p{Lu}\p{L}*){0,4})/u)?.[1];
@@ -260,40 +291,138 @@ function recall(turns: readonly ChatTurn[]) {
   return { level, situations: recent.flatMap((t) => parseSituations(` ${normalizeVi(t.content)} `)) };
 }
 
-/** Các mục kiến thức khớp với từng vế của câu hỏi (tối đa 2 mục). */
-function lookUp(question: string) {
-  const found = question
-    .split(/[?!;\n]|\s+và\s+|,\s+(?=còn|với|thế)/iu)
-    .map((part) => matchQuestion(part))
-    .flatMap((m) => (m.kind === "entry" ? [m.entry] : []));
-  const whole = matchQuestion(question);
-  return [...new Set(found.length > 1 ? found : whole.kind === "entry" ? [whole.entry] : found)].slice(0, 2);
+/**
+ * Điểm tìm kiếm: từ SURE trở lên thì trả lời ngay. Câu ít từ lạ và có một mục trội hẳn thì chỉ cần LIKELY.
+ * Thấp hơn thì hỏi lại "có phải bạn muốn hỏi" (từ GUESS) hoặc tra cứu thêm.
+ */
+export const SURE = 0.44;
+const LIKELY = 0.3;
+const GUESS = 0.24;
+
+/** Vế câu là một câu hỏi thật sự, không phải phần kể thêm. */
+const ASKING = / (gi|nao|sao|khong|may|bao nhieu|dau|chua|bao lau|cach|gia|duoc|khi nao|the nao|tai sao) /;
+
+type Match = { entry: KnowledgeEntry; score: number; strange: number };
+
+const DISEASE = / (tieu duong|dai thao duong|duong huyet|dai duong|benh nay|(?:type|tuyp|tip|loai) [12]) /;
+
+const PRODUCT = / (glucoscent|san pham|vien|vien nen|bon cau|toilet|ket nuoc|nuoc xanh|mau nuoc|shop|don hang|giao hang|ship|dat mua|dat hang|lan xa) /;
+/** "Mẹ bầu có dùng được không?": dùng gì không nói rõ thì hiểu là dùng GlucoScent. */
+const USE_IT = / (dung|xai|su dung) (duoc |on )?(khong|chua) /;
+
+/** Kết quả tìm kiếm; `usable` = đủ rõ để trả lời thẳng (mục về bệnh thì câu hỏi phải nhắc tới bệnh). */
+function search(question: string): Array<Match & { usable: boolean; onTopic: boolean }> {
+  const q = ` ${normalizeVi(expandShorthand(question))} `;
+  const disease = DISEASE.test(q);
+  const product = PRODUCT.test(q) || (!disease && USE_IT.test(q));
+  const prior = (e: KnowledgeEntry) => (product === disease ? 1 : product === !e.topic ? 1.04 : 0.86);
+  return findEntries(question, 8)
+    .map((h) => {
+      const { anchor } = h.entry;
+      return { ...h, score: h.score * prior(h.entry), onTopic: disease || product, usable: !anchor || (anchor === true ? disease : has(q, anchor)) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
 }
 
-/** Tình huống đã có mục trả lời trọn vẹn trong kho kiến thức (dùng khi chưa biết mức màu). */
-const SITUATION_ENTRY: Partial<Record<SituationId, string>> = {
-  pregnant: "pregnancy",
-  symptoms: "when-doctor",
-  vitaminC: "accuracy",
-  cleaner: "cleaner",
-};
+function isClear(hits: Match[], top: Match & { onTopic?: boolean }) {
+  // Câu không nhắc gì tới bệnh hay sản phẩm thì phải khớp rõ hơn hẳn ("cách nấu phở bò" không phải câu hỏi về ăn kiêng).
+  if (!top.onTopic) return top.score * (1 - top.strange) >= SURE;
+  const second = hits.find((h) => h.entry.id !== top.entry.id)?.score ?? 0;
+  return top.score >= SURE || (top.score >= LIKELY && top.strange <= 0.4 && top.score - second >= 0.03);
+}
 
-function explainSituations(situations: SituationId[]): ToolResult {
-  const entry = situations.length === 1 && KNOWLEDGE.find((k) => k.id === SITUATION_ENTRY[situations[0]]);
+/** Các mục trả lời được câu hỏi: thường là một, hai khi câu hỏi có hai ý rõ ràng. */
+export function matchEntries(question: string, previous?: string): { found: Match[]; close: Match[] } {
+  const hits = search(question);
+  let top = hits.find((h) => h.usable);
+
+  const parts = question
+    .split(/[?!;\n]+|\.\s+/u)
+    .flatMap((part) => ((top?.score ?? 0) >= 0.72 ? [part] : part.split(/\s+và\s+|,\s+/iu)))
+    .filter((part) => ASKING.test(` ${normalizeVi(expandShorthand(part))} `));
+  if (parts.length > 1) {
+    const each = parts.flatMap((c) => search(c).find((h) => h.usable && h.score >= 0.56) ?? []);
+    const distinct = each.filter((h, i) => each.findIndex((x) => x.entry.id === h.entry.id) === i);
+    if (distinct.length > 1) return { found: distinct.slice(0, 2), close: hits };
+    if (distinct.length === 1 && distinct[0].score > (top?.score ?? 0)) top = distinct[0];
+  }
+
+  // Câu nối tiếp ngắn ("còn trái cây thì sao?"): ghép với câu hỏi trước rồi tìm lại.
+  if (previous && (top?.score ?? 0) < 0.56 && question.trim().split(/\s+/).length <= 9) {
+    const joined = search(`${previous} ${question}`);
+    const before = search(previous)[0]?.entry.id;
+    const fresh = joined.find((h) => h.usable && h.entry.id !== before);
+    if (fresh && fresh.score >= SURE && fresh.score > (top?.score ?? 0)) top = fresh;
+    // Hỏi tiếp trong cùng chủ đề ("còn xoài thì sao?" sau câu về trái cây).
+    else if (top && top.entry.id === before && top.score >= LIKELY) return { found: [top], close: hits };
+  }
+  return top && isClear(hits, top) ? { found: [top], close: hits } : { found: [], close: hits.filter((h) => h.score >= GUESS) };
+}
+
+function answerWith(entries: KnowledgeEntry[]): ToolResult {
+  const sources = entries.flatMap((e) => e.sources ?? []);
+  const actions = entries.length > 1 ? entries.flatMap((e) => e.actions?.slice(0, 1) ?? []) : (entries[0].actions ?? []);
+  const next = questionsOf([...new Set(entries.flatMap((e) => e.next))].filter((id) => !entries.some((e) => e.id === id)));
   return {
-    text: entry ? entry.answer : situationText(situations),
+    text: entries.length > 1 ? entries.map((e) => `**${e.question}**\n${e.answer}`).join("\n\n") : entries[0].answer,
     events: [
-      { type: "step", label: "Đã xem lưu ý cho tình huống của bạn" },
-      { type: "actions", actions: (entry && entry.actions) || [ACTION.falseResults, ACTION.doctor] },
+      ...(actions.length ? [{ type: "actions" as const, actions }] : []),
+      ...(sources.length ? [{ type: "sources" as const, sources }] : []),
+      ...(next.length ? [{ type: "suggest" as const, questions: next.slice(0, 3) }] : []),
     ],
   };
 }
 
-/** Trả lời tại chỗ: hiểu ý câu hỏi theo luật rồi gọi đúng công cụ. */
-export function planOffline(turns: readonly ChatTurn[]): AgentEvent[] {
+const ABOUT_HEALTH = ["tieu duong", "dai thao duong", "duong huyet", "duong", "insulin", "nuoc tieu", "benh", "hba1c", "glucoscent", "thuoc", "xet nghiem", "bac si", "suc khoe"];
+const MEDICINE_QUESTION = / (uong|dung|tiem|mua) (\w+ ){0,2}thuoc | lieu (\w+ ){0,2}| thuoc (gi|nao) /;
+
+function unsure(q: string, close: Match[]): ToolResult {
+  const questions = close.slice(0, 3).map((h) => h.entry.question);
+  if (MEDICINE_QUESTION.test(q)) {
+    return {
+      text: "Mình không tư vấn thuốc hay liều dùng, vì cần biết rõ bệnh, chỉ số và thuốc bạn đang uống. Bạn hãy hỏi bác sĩ hoặc dược sĩ, và đừng tự ngưng hay đổi thuốc nhé.\nMình có thể giúp bạn hiểu chỉ số xét nghiệm, ăn uống, vận động và dấu hiệu cần đi khám.",
+      events: [
+        { type: "actions", actions: [ACTION.doctor] },
+        { type: "suggest", questions: questions.length ? questions : questionsOf(["medicines", "medicine-safety", "clinic"]) },
+      ],
+    };
+  }
+  return {
+    text: questions.length
+      ? "Mình chưa chắc hiểu đúng ý bạn. Có phải bạn muốn hỏi một trong các câu dưới đây không?"
+      : has(q, ABOUT_HEALTH)
+        ? "Câu này mình chưa có thông tin đủ tin cậy nên không muốn đoán. Bạn thử hỏi cách khác, ngắn gọn hơn, hoặc hỏi bác sĩ nếu liên quan tới tình trạng của bạn nhé."
+        : "Mình chưa tìm được câu trả lời đủ chắc chắn cho câu này. Mình rành nhất về tiểu đường, ăn uống, vận động, đọc chỉ số xét nghiệm và sản phẩm GlucoScent.",
+    events: [
+      { type: "actions", actions: [ACTION.contact] },
+      { type: "suggest", questions: questions.length ? questions : questionsOf(["dm-symptoms", "food", "what"]) },
+    ],
+  };
+}
+
+export type Plan = {
+  events: AgentEvent[];
+  /** Câu hỏi chung ngoài kho kiến thức: máy chủ nên thử tra cứu trước, không được thì mới dùng `events`. */
+  lookup: boolean;
+};
+
+/** Trả lời tại chỗ: hiểu ý câu hỏi theo luật, gọi đúng công cụ, rồi mới tìm trong kho kiến thức. */
+export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
   const question = turns.at(-1)?.content ?? "";
-  const q = ` ${normalizeVi(question)} `;
-  if (has(q, EMERGENCY)) return [{ type: "text", text: EMERGENCY_TEXT }, { type: "actions", actions: [ACTION.doctor] }];
+  const q = ` ${normalizeVi(expandShorthand(question))} `;
+  const previous = turns.slice(0, -1).filter((t) => t.role === "user").at(-1)?.content;
+  const only = (text: string, ...events: AgentEvent[]): Plan => ({ events: [{ type: "text", text }, ...events], lookup: false });
+
+  const crisis = crisisReply(question);
+  if (crisis) return only(crisis);
+
+  const { found, close } = matchEntries(question, previous);
+  if (has(q, STROKE_OR_HEART)) return only(HEART_TEXT, { type: "suggest", questions: questionsOf(["heart", "blood-pressure"]) });
+  if (has(q, EMERGENCY)) {
+    const related = found[0]?.entry.sources && found[0].entry.id !== "when-doctor" ? `\n\n${found[0].entry.answer}` : "";
+    return only(EMERGENCY_TEXT + related, { type: "actions", actions: [ACTION.doctor] }, ...(related ? [{ type: "sources" as const, sources: found[0].entry.sources ?? [] }] : []));
+  }
 
   const texts: string[] = [];
   const events: AgentEvent[] = [];
@@ -308,31 +437,59 @@ export function planOffline(turns: readonly ChatTurn[]): AgentEvent[] {
   const before = recall(turns.slice(0, -1));
   const situations = parseSituations(q);
   const stated = parseLevel(question);
-  const level = stated ?? (situations.length || has(q, FOLLOW_UP) ? before.level : null);
+  const aboutHealth = Boolean(found[0]?.entry.sources && found[0].score >= 0.5);
+  const continues = before.level !== null && (has(q, FOLLOW_UP) || situations.length > 0) && !aboutHealth;
+  const level = stated ?? (continues ? before.level : null);
   if (level !== null) {
     use(explainResult(level, [...new Set([...situations, ...(stated === null ? before.situations : [])])]));
-  } else if (situations.length) {
-    use(explainSituations(situations));
+  } else if (situations.length > 1 && has(q, WATER_WORDS) && !aboutHealth) {
+    use({
+      text: situationText(situations),
+      events: [
+        { type: "step", label: "Đã xem lưu ý cho tình huống của bạn" },
+        { type: "actions", actions: [ACTION.falseResults, ACTION.doctor] },
+      ],
+    });
   }
 
-  const usage = order ? null : parseUsage(q);
+  const numbers = readNumbers(question);
+  if (numbers) use(numbers);
+
+  const usage = order || numbers ? null : parseUsage(q);
   if (usage) use(estimateUsage(usage.flushes), usage.assumed ? `Mình tạm tính mỗi người xả khoảng ${FLUSHES_PER_PERSON} lần mỗi ngày. ` : "");
 
+  let lookup = false;
   if (!texts.length) {
-    const entries = lookUp(question);
-    if (entries.length > 1) {
-      texts.push(...entries.map((e) => `**${e.question}**\n${e.answer}`));
-      events.push({ type: "actions", actions: entries.flatMap((e) => e.actions?.slice(0, 1) ?? []) });
+    const talk = smallTalk(question, now);
+    const strong = found[0]?.score >= 0.6;
+    if (talk && (talk.sure || !found.length || (!talk.soft && !strong))) {
+      use({ text: talk.text, events: talk.next ? [{ type: "suggest", questions: questionsOf(talk.next) }] : [] });
+    } else if (found.length) {
+      use(answerWith(found.map((h) => h.entry)));
     } else {
-      texts.push(entries[0]?.answer ?? answerOffline(question));
-      const actions = suggestedActions(question);
-      if (actions.length) events.push({ type: "actions", actions });
+      // Về tiểu đường hay sản phẩm mà không chắc thì hỏi lại, không lấy thông tin ngoài.
+      lookup = !DISEASE.test(q) && !PRODUCT.test(q);
+      use(unsure(q, close));
     }
   }
   const steps = events.filter((e) => e.type === "step");
   const rest = events.filter((e) => e.type !== "step");
-  return [...steps, { type: "text", text: texts.join("\n\n") }, ...rest];
+  return { events: [...steps, { type: "text", text: texts.join("\n\n") }, ...rest], lookup };
 }
+
+export const planOffline = (turns: readonly ChatTurn[]) => planAnswer(turns).events;
 
 /** Bối cảnh sản phẩm cho mô hình AI. */
 export const knowledgeAsContext = () => KNOWLEDGE.map((k) => `Hỏi: ${k.question}\nĐáp: ${k.answer}`).join("\n\n");
+
+/** Các mục sức khỏe khớp nhất với câu hỏi, kèm nguồn, để mô hình AI trả lời có căn cứ. */
+export function referencesFor(question: string) {
+  const hits = search(question).slice(0, 3).filter((h) => h.entry.sources && (h.onTopic ? h.score >= GUESS : h.score * (1 - h.strange) >= SURE));
+  return {
+    context: hits.map((h) => `Hỏi: ${h.entry.question}\nĐáp: ${h.entry.answer}`).join("\n\n"),
+    sources: hits.filter((h) => h.score >= SURE).flatMap((h) => h.entry.sources ?? []).slice(0, 3),
+    next: hits.length && hits[0].score >= SURE ? questionsOf(hits[0].entry.next) : [],
+  };
+}
+
+export { entryById };
