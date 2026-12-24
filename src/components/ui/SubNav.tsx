@@ -10,6 +10,7 @@ export type SubNavItem = { href: string; label: string };
 export function SubNav({ items }: { items: SubNavItem[] }) {
   const [active, setActive] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const clicked = useRef<string | null>(null);
   const pill = useActivePill(listRef, active);
 
   useEffect(() => {
@@ -25,12 +26,14 @@ export function SubNav({ items }: { items: SubNavItem[] }) {
           if (entry.isIntersecting) visible.add(entry.target.id);
           else visible.delete(entry.target.id);
         }
-        // Mục đầu tiên (theo thứ tự trang) đang nằm trong dải quan sát phía trên màn hình.
-        const first = sections.find((s) => visible.has(s.id));
-        if (first) setActive(first.id);
+        // Mục cuối cùng (theo thứ tự trang) đã chạm dải từ 20% đến 35% chiều cao màn hình.
+        // Mục nằm ở cột bên (câu hỏi thường gặp trên máy tính) chỉ sáng khi vừa được bấm.
+        const full = Math.max(...sections.map((s) => s.offsetWidth));
+        const current = sections.findLast((s) => visible.has(s.id) && (s.offsetWidth > full * 0.6 || s.id === clicked.current));
+        if (current) setActive(current.id);
         else if (window.scrollY < sections[0].offsetTop - 200) setActive(null);
       },
-      { rootMargin: "-140px 0px -55% 0px" },
+      { rootMargin: "-20% 0px -65% 0px" },
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
@@ -58,11 +61,15 @@ export function SubNav({ items }: { items: SubNavItem[] }) {
           />
         )}
         {items.map((item) => {
-          const isActive = active === item.href.replace(/^#/, "");
+          const id = item.href.replace(/^#/, "");
+          const isActive = active === id;
           return (
             <li key={item.href} className="relative shrink-0">
               <a
                 href={item.href}
+                onClick={() => {
+                  clicked.current = id;
+                }}
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
                   "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors",

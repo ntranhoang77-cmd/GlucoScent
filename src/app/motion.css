@@ -710,7 +710,7 @@ html[data-motion] .fold[data-open="true"] .fold-list > li {
 }
 
 @media screen {
-  html[data-motion] :is([data-shown=""], .assistant-panel) {
+  html[data-motion] :is([data-shown=""], .assistant-panel:not([data-greeted])) {
     .greet {
       animation: greet 1.35s cubic-bezier(0.4, 0, 0.1, 1) 0.2s backwards;
     }

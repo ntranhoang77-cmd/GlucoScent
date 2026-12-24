@@ -97,6 +97,8 @@ export function AssistantLauncher() {
     closing.current = window.setTimeout(() => {
       delete dialog.dataset.closing;
       dialog.close();
+      // Lời chào chỉ gõ ở lần mở đầu; mở lại thì hiện sẵn, không bắt chờ (motion.css).
+      dialog.dataset.greeted = "";
     }, wait);
   }, []);
 
@@ -174,7 +176,7 @@ export function AssistantLauncher() {
           close();
         }}
         onClose={(e) => {
-          if (e.target !== e.currentTarget) return;
+          if (e.target !== e.currentTarget || e.currentTarget.open) return;
           syncScrollLock();
           window.speechSynthesis?.cancel();
           setOpen(false);
