@@ -11,13 +11,11 @@ const GlucoScentTablet3D = dynamic(() => import("./GlucoScentTablet3D"), { ssr: 
 
 type TabletViewerProps = {
   defaultShowSpecs?: boolean;
-  /** Ảnh nằm ở đầu trang: tải ngay. */
-  priority?: boolean;
   /** Trên điện thoại chỉ mở 3D khi người dùng chạm. */
   tapOnTouch?: boolean;
 };
 
-export function TabletViewer({ defaultShowSpecs, priority, tapOnTouch }: TabletViewerProps) {
+export function TabletViewer({ defaultShowSpecs, tapOnTouch }: TabletViewerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { started, start } = useDeferred3D(ref, { tapOnTouch });
   const [ready, setReady] = useState(false);
@@ -30,7 +28,7 @@ export function TabletViewer({ defaultShowSpecs, priority, tapOnTouch }: TabletV
         height={720}
         hidden={ready}
         loading={started}
-        priority={priority}
+        eager
         className={started ? undefined : "float-soft"}
       />
       {started ? (

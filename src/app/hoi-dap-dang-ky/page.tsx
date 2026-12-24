@@ -7,6 +7,7 @@ import { FaqJsonLd } from "@/components/seo/JsonLd";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
+import { Waterline } from "@/components/ui/Waterline";
 import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -68,7 +69,8 @@ export default function AskAndRegisterPage() {
         </div>
       </section>
 
-      <section id="dang-ky" className="border-t border-slate-200/80 bg-surface">
+      <section id="dang-ky" className="relative bg-surface">
+        <Waterline className="text-surface" />
         <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
           <div>
             <SectionHeading

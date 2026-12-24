@@ -1,6 +1,7 @@
 import { Info, Palette, Sparkle, Waves } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
+import { Waterline } from "@/components/ui/Waterline";
 import { COLOR_SCALE } from "@/lib/site";
 
 const PHASES = [
@@ -26,7 +27,8 @@ const PHASES = [
 
 export function HowItWorks() {
   return (
-    <section id="co-che" className="border-y border-slate-200/80 bg-surface">
+    <section id="co-che" className="relative border-b border-slate-200/80 bg-surface">
+      <Waterline className="text-surface" />
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
         <SectionHeading
           eyebrow="Cách hoạt động"
@@ -34,15 +36,20 @@ export function HowItWorks() {
           description="GlucoScent hoạt động hoàn toàn thụ động trong sinh hoạt hằng ngày. Bạn chỉ cần quan sát màu nước — không cần dụng cụ hay thao tác đo."
         />
 
-        <ol className="relative mt-12 grid gap-4 lg:grid-cols-3">
-          <span aria-hidden className="absolute left-0 right-0 top-[52px] hidden h-px bg-gradient-to-r from-transparent via-sky-300 to-transparent lg:block" />
+        <ol className="mt-12 grid gap-4 lg:grid-cols-3">
           {PHASES.map((p, i) => {
             const Icon = p.icon;
             return (
-              <Reveal as="li" key={p.title} delay={i * 0.1} className="relative rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-white shadow-sm">
+              <Reveal as="li" key={p.title} delay={i * 0.1} className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
+                <div className="flex items-center gap-3" data-scroll="cover" data-step={i}>
+                  <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-mist text-brand">
                     <Icon className="h-6 w-6" />
+                    <span aria-hidden className="flow-icon scrub absolute inset-0 flex items-center justify-center bg-brand text-white">
+                      <Icon className="h-6 w-6" />
+                    </span>
+                  </span>
+                  <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-mist">
+                    <span className="flow-line scrub block h-full origin-left rounded-full bg-gradient-to-r from-sky-300 to-accent" />
                   </span>
                   <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-brand">{p.when}</span>
                 </div>

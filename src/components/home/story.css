@@ -1,0 +1,215 @@
+/* Cảnh minh họa 4 bước (StoryScene.tsx), tải cùng gói mã của cảnh. */
+
+/* Dùng `transform` vì đây là phần tử SVG. */
+.st-mid {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.st-hand {
+  transform-origin: 452px 142px;
+}
+
+.st-tint {
+  fill: #dcf0fb;
+}
+
+.st-label,
+.st-number {
+  fill: var(--color-ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.st-unit {
+  fill: var(--color-ink-soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.st-card-title {
+  fill: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+@keyframes st-lid {
+  from {
+    transform: translate(118px, -36px) rotate(9deg);
+  }
+}
+
+@keyframes st-drop {
+  0% {
+    transform: translateY(-196px) rotate(-9deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  38% {
+    transform: translateY(-104px) rotate(7deg);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  78% {
+    transform: translateY(-14px) rotate(-3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes st-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes st-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  25%,
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-82px);
+  }
+}
+
+@keyframes st-press {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes st-tank {
+  0%,
+  100% {
+    transform: none;
+  }
+  34% {
+    transform: translateY(98px);
+  }
+}
+
+@keyframes st-flow {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  40%,
+  60% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes st-film {
+  from {
+    opacity: 0.9;
+    stroke-dashoffset: 1;
+  }
+  to {
+    opacity: 0.4;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes st-bowl {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-20px);
+  }
+  65% {
+    transform: translateY(9px);
+  }
+}
+
+@keyframes st-tint {
+  0% {
+    fill: #dcf0fb;
+  }
+  45% {
+    fill: #bae6fd;
+  }
+  100% {
+    fill: #38bdf8;
+  }
+}
+
+@keyframes st-show {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  12%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes st-arc {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes st-hand {
+  to {
+    transform: rotate(60deg);
+  }
+}
+
+@keyframes st-card {
+  from {
+    opacity: 0;
+    transform: translateX(46px) rotate(4deg);
+  }
+}
+
+@keyframes st-marker {
+  0% {
+    transform: translateX(-82px);
+  }
+  35%,
+  55% {
+    transform: translateX(-41px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes st-link {
+  from {
+    opacity: 0;
+  }
+}

@@ -7,12 +7,13 @@ type StagePosterProps = {
   /** Mô hình 3D đã vẽ xong: ảnh tan dần nhường chỗ. */
   hidden: boolean;
   loading: boolean;
-  priority?: boolean;
+  /** Khung nằm ngay màn hình đầu: tải cùng lúc với trang. */
+  eager?: boolean;
   className?: string;
 };
 
 /** Ảnh chụp sẵn từ chính mô hình 3D: hiện ngay khi mở trang, trong lúc khối 3D chưa tải. */
-export function StagePoster({ src, width, height, hidden, loading, priority, className }: StagePosterProps) {
+export function StagePoster({ src, width, height, hidden, loading, eager, className }: StagePosterProps) {
   return (
     <div aria-hidden className={cn("pointer-events-none absolute inset-0 transition-opacity duration-700", hidden && "opacity-0")}>
       {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
@@ -22,8 +23,7 @@ export function StagePoster({ src, width, height, hidden, loading, priority, cla
         height={height}
         alt=""
         decoding="async"
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        loading={eager ? "eager" : "lazy"}
         className={cn("absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2", className)}
       />
       <span

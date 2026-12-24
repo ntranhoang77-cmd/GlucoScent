@@ -1,0 +1,427 @@
+/* Hiệu ứng riêng của trang chủ. Cơ chế chung (.scrub, [data-reveal]…) nằm ở app/motion.css. */
+
+/* ---------- Câu chuyện 4 bước ----------
+   Mặc định (giảm chuyển động, màn hình quá thấp, tắt JavaScript): 4 thẻ cạnh nhau, không có cảnh minh họa. */
+.story-steps {
+  display: grid;
+  gap: 1rem;
+}
+
+.story-stage,
+.story-bars,
+.story-rail {
+  display: none;
+}
+
+.story-step {
+  border: 1px solid rgb(226 232 240 / 0.8);
+  border-radius: 24px;
+  background: #ffffff;
+  padding: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .story-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .story-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 519px) {
+  html[data-motion] .story .scrub {
+    animation: none;
+  }
+}
+
+@media screen and (min-height: 520px) {
+  html[data-motion] {
+    .story {
+      height: 360svh;
+    }
+
+    .story-pin {
+      position: sticky;
+      top: 64px;
+      display: grid;
+      height: calc(100svh - 64px);
+      align-content: center;
+      gap: 1.25rem;
+    }
+
+    .story-stage {
+      display: block;
+      width: 100%;
+      aspect-ratio: 600 / 520;
+      max-height: 52svh;
+    }
+
+    .story-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      animation: gs-appear 0.5s both;
+    }
+
+    /* Điện thoại, máy tính bảng dọc: chữ của từng bước thay nhau ở cùng một chỗ */
+    .story-steps {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .story-step {
+      --k: step-pass;
+      grid-area: 1 / 1;
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+
+    .story-step:first-child {
+      --k: step-pass-first;
+    }
+
+    .story-step:last-child {
+      --k: step-pass-last;
+    }
+
+    .story-swatches {
+      display: none;
+    }
+
+    .story-bars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+
+      > span {
+        height: 4px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #dbe7f1;
+      }
+
+      > span > span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--color-accent);
+        transform-origin: 0 50%;
+      }
+    }
+  }
+}
+
+@media screen and (min-height: 520px) and (min-width: 1024px) {
+  html[data-motion] {
+    .story-pin {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: 4rem;
+    }
+
+    .story-stage {
+      order: 2;
+      max-height: min(600px, calc(100svh - 150px));
+    }
+
+    .story-bars {
+      display: none;
+    }
+
+    .story-list {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .story-rail {
+      position: absolute;
+      inset: 0.35rem auto 0.35rem 0;
+      display: block;
+      width: 4px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dbe7f1;
+
+      > span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(var(--color-scale-1), var(--color-scale-2), var(--color-scale-3), var(--color-scale-4));
+        transform-origin: 50% 0;
+      }
+    }
+
+    .story-steps {
+      gap: clamp(1.25rem, 3.6svh, 2.25rem);
+    }
+
+    .story-step {
+      --k: step-focus;
+      grid-area: auto;
+    }
+
+    .story-step:first-child {
+      --k: step-focus-first;
+    }
+
+    .story-step:last-child {
+      --k: step-focus-last;
+    }
+  }
+}
+
+@keyframes gs-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes step-focus {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-focus-first {
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes step-focus-last {
+  0% {
+    opacity: 0.55;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-pass {
+  0% {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  12%,
+  88% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -22px;
+  }
+}
+
+@keyframes step-pass-first {
+  88% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -22px;
+  }
+}
+
+@keyframes step-pass-last {
+  0% {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  12% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---------- Bốn biểu tượng "4 KHÔNG" tự diễn tả khi thẻ hiện ra (FourIcons.tsx) ---------- */
+@keyframes ic-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ic-shake {
+  20%,
+  60% {
+    transform: rotate(-9deg);
+  }
+  40%,
+  80% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes ic-spin {
+  from {
+    transform: rotate(-720deg);
+  }
+}
+
+@keyframes ic-spin-slow {
+  from {
+    transform: rotate(-120deg);
+  }
+}
+
+@keyframes ic-coin {
+  0% {
+    opacity: 0;
+    transform: translateY(-17px);
+  }
+  25% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ic-catch {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  72% {
+    transform: translateY(1.8px);
+  }
+}
+
+.ic {
+  overflow: visible;
+}
+
+.ic :is(.ic-needle, .ic-minute, .ic-hour, .ic-wallet) {
+  transform-origin: 12px 12px;
+}
+
+@media screen {
+  html[data-motion] {
+    [data-reveal]:not([data-shown]) :is(.ic-slash, .ic-beat) {
+      stroke-dashoffset: 1;
+    }
+
+    [data-shown=""] {
+      .ic-needle {
+        animation: ic-shake 0.5s ease-in-out calc(var(--d, 0) * 1s + 0.35s);
+      }
+
+      .ic-slash {
+        animation: ic-draw 0.45s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--d, 0) * 1s + 0.8s) both;
+      }
+
+      .ic-minute {
+        animation: ic-spin 1.8s cubic-bezier(0.3, 0, 0.1, 1) calc(var(--d, 0) * 1s + 0.25s) both;
+      }
+
+      .ic-hour {
+        animation: ic-spin-slow 1.8s cubic-bezier(0.3, 0, 0.1, 1) calc(var(--d, 0) * 1s + 0.25s) both;
+      }
+
+      .ic-coin {
+        animation: ic-coin 1s cubic-bezier(0.5, 0, 0.6, 1) calc(var(--d, 0) * 1s + 0.35s) both;
+      }
+
+      .ic-wallet {
+        animation: ic-catch 1.1s ease-out calc(var(--d, 0) * 1s + 0.45s);
+      }
+
+      .ic-beat {
+        animation: ic-draw 1.5s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--d, 0) * 1s + 0.3s) both;
+      }
+    }
+  }
+}
+
+/* ---------- Bồn nước dâng đầy ở lần xem đầu ---------- */
+@keyframes bowl-fill {
+  from {
+    translate: 0 74%;
+  }
+}
+
+@media screen {
+  html[data-motion] {
+    [data-reveal]:not([data-shown]) .bowl-fill {
+      translate: 0 74%;
+    }
+
+    [data-shown=""] .bowl-fill {
+      animation: bowl-fill 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+    }
+  }
+}
+
+/* ---------- Phần đầu trang chìm dần khi cuộn đi, dải câu hỏi trôi theo tay cuộn ---------- */
+@keyframes hero-text {
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+    translate: 0 64px;
+  }
+}
+
+@keyframes hero-stage {
+  to {
+    translate: 0 30px;
+    scale: 0.965;
+  }
+}
+
+@keyframes hero-chip-up {
+  to {
+    translate: 0 -54px;
+  }
+}
+
+@keyframes hero-chip-down {
+  to {
+    translate: 0 46px;
+  }
+}
+
+@keyframes slide-left {
+  from {
+    translate: 5vw 0;
+  }
+  to {
+    translate: -9vw 0;
+  }
+}
+
+@keyframes slide-right {
+  from {
+    translate: -9vw 0;
+  }
+  to {
+    translate: 5vw 0;
+  }
+}

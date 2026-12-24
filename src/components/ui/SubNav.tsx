@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { useActivePill } from "./useActivePill";
 
 export type SubNavItem = { href: string; label: string };
 
-/** Dải mục lục dính (sticky): tô sáng mục đang xem khi cuộn trang. */
+/** Dải mục lục dính (sticky): viên nền trượt tới mục đang xem khi cuộn trang. */
 export function SubNav({ items }: { items: SubNavItem[] }) {
   const [active, setActive] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const pill = useActivePill(listRef, active);
 
   useEffect(() => {
     const sections = items
@@ -48,16 +50,23 @@ export function SubNav({ items }: { items: SubNavItem[] }) {
   return (
     <nav aria-label="Mục lục trang" className="sticky top-16 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
       <ul ref={listRef} className="no-scrollbar relative mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 py-2 sm:px-8">
+        {pill && (
+          <li
+            aria-hidden
+            className="absolute inset-y-2 left-0 rounded-full bg-mist transition-[transform,width] duration-500 ease-soft"
+            style={{ transform: `translateX(${pill.left}px)`, width: pill.width }}
+          />
+        )}
         {items.map((item) => {
           const isActive = active === item.href.replace(/^#/, "");
           return (
-            <li key={item.href} className="shrink-0">
+            <li key={item.href} className="relative shrink-0">
               <a
                 href={item.href}
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition",
-                  isActive ? "bg-mist text-brand" : "text-ink-soft hover:bg-surface hover:text-brand",
+                  "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors",
+                  isActive ? "text-brand" : "text-ink-soft hover:text-brand",
                 )}
               >
                 {item.label}

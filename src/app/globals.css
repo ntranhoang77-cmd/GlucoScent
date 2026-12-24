@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Chỉ quét lớp dùng trong src/, để tệp mẫu index.html cũ ở gốc dự án không làm phình CSS */
+@import "tailwindcss" source("..");
 
 /*
   GlucoScent — Clinical Minimalism
@@ -202,113 +203,7 @@ html:has(dialog:modal) {
   overflow: hidden;
 }
 
-/* ------------------------------------------------------------------
-   Chuyển động: chỉ dùng CSS (transform, opacity) để máy yếu vẫn mượt.
-   Mọi hiệu ứng đều tắt khi người dùng bật "giảm chuyển động".
-------------------------------------------------------------------- */
-@keyframes gs-rise {
-  from {
-    opacity: 0.001;
-    transform: translateY(var(--rise, 18px));
-  }
-}
-
-@keyframes gs-float {
-  from {
-    transform: translate(-50%, 0.6%);
-  }
-  to {
-    transform: translate(-50%, -1.6%);
-  }
-}
-
-@keyframes gs-drift {
-  from {
-    transform: translate3d(-2%, -1.5%, 0);
-  }
-  to {
-    transform: translate3d(4%, 3%, 0) scale(1.08);
-  }
-}
-
-@keyframes gs-grow-x {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes gs-header {
-  from {
-    background-color: rgb(255 255 255 / 0.55);
-    border-color: transparent;
-    box-shadow: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Hiện ngay khi mở trang, lần lượt theo --d (giây) */
-  .rise {
-    animation: gs-rise 0.7s var(--ease-soft) calc(var(--d, 0) * 1s) both;
-  }
-
-  .rise-fast {
-    --rise: 8px;
-    animation: gs-rise 0.32s var(--ease-soft) both;
-  }
-
-  .float-soft {
-    animation: gs-float 3.6s ease-in-out infinite alternate;
-  }
-
-  /* Hiện dần theo thao tác cuộn */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: gs-rise var(--ease-soft) both;
-      animation-timeline: view();
-      animation-range: cover calc(var(--d, 0) * 260px) cover calc(var(--d, 0) * 260px + 180px);
-    }
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .site-header {
-      animation: gs-header linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 64px;
-    }
-
-    .scroll-progress {
-      animation: gs-grow-x linear both;
-      animation-timeline: scroll(root);
-    }
-  }
-}
-
-@media print {
-  .reveal,
-  .rise {
-    animation: none;
-  }
-}
-
-.site-header {
-  border-color: rgb(226 232 240 / 0.8);
-  box-shadow: 0 1px 3px rgb(15 23 42 / 0.05);
-  view-transition-name: site-header;
-}
-
-.scroll-progress {
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--color-scale-1), var(--color-scale-2), var(--color-scale-3), var(--color-scale-4));
-}
-
-@supports not (animation-timeline: scroll()) {
-  .scroll-progress {
-    display: none;
-  }
-}
+/* Hiệu ứng mở web, xuất hiện và cuộn: xem motion.css */
 
 /* Nền trời nước rất nhẹ ở đầu trang: dải màu mềm sẵn nên không cần làm mờ (tốn GPU) */
 .aurora {
@@ -318,6 +213,15 @@ html:has(dialog:modal) {
     radial-gradient(38% 48% at 78% 26%, rgb(186 230 253 / 0.75), transparent 72%),
     radial-gradient(34% 44% at 16% 16%, rgb(224 242 254 / 0.95), transparent 72%),
     radial-gradient(30% 36% at 52% 82%, rgb(224 242 254 / 0.8), transparent 72%);
+}
+
+@keyframes gs-drift {
+  from {
+    transform: translate3d(-2%, -1.5%, 0);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-/** Con số chạy từ 0 khi cuộn tới. HTML gốc luôn chứa số thật (tốt cho SEO và trình đọc màn hình). */
-export function CountUp({ to }: { to: number }) {
+/** Con số chạy từ 0 khi cuộn tới (trễ `delay` giây). HTML gốc luôn chứa số thật (tốt cho SEO và trình đọc màn hình). */
+export function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -14,9 +14,9 @@ export function CountUp({ to }: { to: number }) {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        const begin = performance.now();
+        const begin = performance.now() + delay * 1000;
         const tick = (now: number) => {
-          const t = Math.min(1, (now - begin) / 1200);
+          const t = Math.min(1, Math.max(0, now - begin) / 1200);
           el.textContent = String(Math.round(to * (1 - (1 - t) ** 4)));
           if (t < 1) raf = requestAnimationFrame(tick);
         };
@@ -30,7 +30,7 @@ export function CountUp({ to }: { to: number }) {
       cancelAnimationFrame(raf);
       el.textContent = String(to);
     };
-  }, [to]);
+  }, [to, delay]);
 
   return (
     <span ref={ref} className="tabular-nums">

@@ -15,8 +15,8 @@ export default function HomePage() {
       <Hero />
       <StatStrip />
       <FourNo />
-      <WaterDemo />
       <GuidePreview />
+      <WaterDemo />
       <QuestionMarquee />
       <Achievements />
       <CtaBand />

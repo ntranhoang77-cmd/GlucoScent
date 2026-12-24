@@ -6,7 +6,9 @@ import { ProductShowcase } from "@/components/mechanism/ProductShowcase";
 import { UsageGuide } from "@/components/mechanism/UsageGuide";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { PageHero } from "@/components/ui/PageHero";
+import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
+import { Waterline } from "@/components/ui/Waterline";
 import { PRICE_PER_FLUSH, formatVnd } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -72,20 +74,21 @@ export default function MechanismPage() {
         </div>
       </section>
 
-      <section id="vong-doi" className="border-t border-slate-200/80">
+      <section id="vong-doi" className="relative border-t border-slate-200/80">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
           <SectionHeading
             eyebrow="Vòng đời viên nén"
             title="Lên tới 500 lần xả — rồi tự tan."
             description="Kéo thanh trượt hoặc bấm tua nhanh để xem vòng đời một viên: từ lúc thả viên mới, tan dần đều qua từng lần xả, nhắc thay viên qua Zalo OA đến khi viên nén tự tiêu sinh học."
           />
-          <div className="mt-10">
+          <Reveal className="mt-10">
             <Lifecycle />
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      <div className="border-t border-slate-200/80 bg-surface">
+      <div className="relative bg-surface">
+        <Waterline className="text-surface" />
         <Precautions />
       </div>
       <div className="bg-surface">

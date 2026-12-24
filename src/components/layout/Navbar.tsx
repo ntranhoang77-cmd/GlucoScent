@@ -2,39 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
+import { useActivePill } from "@/components/ui/useActivePill";
 import { NAV_LINKS } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const pill = useActivePill(listRef, pathname);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  // Viên nền trượt tới mục đang xem.
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const place = () => {
-      const item = list.querySelector<HTMLElement>('[aria-current="page"]')?.parentElement;
-      setPill(item?.offsetWidth ? { left: item.offsetLeft, width: item.offsetWidth } : null);
-    };
-    place();
-    const observer = new ResizeObserver(place);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [pathname]);
-
   return (
     <header className="site-header sticky top-0 z-50 border-b bg-white/85 backdrop-blur-xl">
-      <nav aria-label="Điều hướng chính" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+      <nav aria-label="Điều hướng chính" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:gap-6">
         <Link href="/" aria-label="GlucoScent — Trang chủ" className="shrink-0">
           <Logo />
         </Link>
@@ -55,7 +42,7 @@ export function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "block rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    "block whitespace-nowrap rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors lg:px-4 lg:text-sm",
                     active ? "text-brand" : "text-ink-soft hover:text-ink",
                     active && !pill && "bg-mist",
                   )}
@@ -70,9 +57,11 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             href="/hoi-dap-dang-ky#dang-ky"
-            className="btn-sheen hidden items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-deep active:scale-[0.97] sm:inline-flex"
+            className="btn-sheen press hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-deep active:scale-[0.97] sm:inline-flex"
           >
-            Đăng ký trải nghiệm
+            <span>
+              Đăng ký<span className="md:hidden lg:inline"> trải nghiệm</span>
+            </span>
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
           <button
@@ -90,11 +79,11 @@ export function Navbar() {
 
       <div id="mobile-menu" className="fold md:hidden" data-open={open} inert={!open}>
         <div className="bg-white/95">
-          <ul className="space-y-1 border-t border-slate-200/80 px-5 py-4">
-            {NAV_LINKS.map((link) => {
+          <ul className="fold-list space-y-1 border-t border-slate-200/80 px-5 py-4">
+            {NAV_LINKS.map((link, i) => {
               const active = pathname === link.href;
               return (
-                <li key={link.href}>
+                <li key={link.href} style={{ "--n": i } as CSSProperties}>
                   <Link
                     href={link.href}
                     onClick={() => setOpen(false)}
@@ -110,7 +99,7 @@ export function Navbar() {
                 </li>
               );
             })}
-            <li className="pt-2">
+            <li style={{ "--n": NAV_LINKS.length } as CSSProperties} className="pt-2">
               <Link
                 href="/hoi-dap-dang-ky#dang-ky"
                 onClick={() => setOpen(false)}

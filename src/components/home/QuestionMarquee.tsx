@@ -4,6 +4,8 @@ import { MessageCircleQuestion } from "lucide-react";
 import type { CSSProperties } from "react";
 import { SectionHeading } from "@/components/ui/Section";
 import { openAssistant } from "@/lib/assistantBus";
+import { at } from "@/lib/scrub";
+import "./home.css";
 
 const ROWS = [
   [
@@ -59,7 +61,7 @@ function Row({ questions, reverse }: { questions: string[]; reverse: boolean }) 
 /** Dải câu hỏi hay gặp: bấm vào là trợ lý mở ra và trả lời ngay. */
 export function QuestionMarquee() {
   return (
-    <section className="overflow-hidden py-20 sm:py-24">
+    <section className="overflow-x-clip pb-20 pt-4 sm:pb-24 sm:pt-6">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           align="center"
@@ -68,9 +70,11 @@ export function QuestionMarquee() {
           description="Trả lời bằng tiếng Việt, có dẫn nguồn: dấu hiệu, chỉ số xét nghiệm, ăn uống, vận động và cách dùng sản phẩm."
         />
       </div>
-      <div className="mt-10 space-y-2">
+      <div className="mt-10 space-y-2" data-scroll="cover">
         {ROWS.map((questions, i) => (
-          <Row key={i} questions={questions} reverse={i % 2 === 1} />
+          <div key={i} className="scrub" style={at(i % 2 ? "slide-right" : "slide-left", 0, 1)}>
+            <Row questions={questions} reverse={i % 2 === 1} />
+          </div>
         ))}
       </div>
     </section>

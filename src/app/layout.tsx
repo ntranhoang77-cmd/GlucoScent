@@ -3,9 +3,12 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { AssistantLauncher } from "@/components/layout/AssistantLauncher";
+import { Intro } from "@/components/layout/Intro";
 import { SiteEffects } from "@/components/layout/SiteEffects";
+import { MOTION_BOOT } from "@/lib/motionBoot";
 import { SITE } from "@/lib/site";
 import "./globals.css";
+import "./motion.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -45,7 +48,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" data-scroll-behavior="smooth" className={`${jakarta.variable} h-full antialiased`}>
+    <html lang="vi" data-scroll-behavior="smooth" className={`${jakarta.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#noi-dung"
@@ -53,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Bỏ qua tới nội dung chính
         </a>
+        <Intro />
         <Navbar />
         <main id="noi-dung" tabIndex={-1} className="flex-1 outline-none">
           {children}

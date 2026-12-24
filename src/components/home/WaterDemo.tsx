@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { ArrowRight, MessageCircleQuestion } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Reveal } from "@/components/ui/Reveal";
 import { Badge } from "@/components/ui/Section";
 import { openAssistant } from "@/lib/assistantBus";
 import { cn } from "@/lib/cn";
 import { LEVEL_GUIDES, SUGAR_LEVELS } from "@/lib/medical";
 import { COLOR_SCALE } from "@/lib/site";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import "./home.css";
 
 /** Nửa sau lặp lại nửa đầu nên dịch −50% là nối liền mạch. */
 const WAVE = "M0 24 C 75 0 125 0 200 24 S 325 48 400 24 S 525 0 600 24 S 725 48 800 24 V 400 H 0 Z";
@@ -66,8 +68,8 @@ export function WaterDemo() {
   };
 
   return (
-    <section aria-labelledby="thu-mau-nuoc" className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 sm:pb-24">
-      <div className="reveal grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[32px] border border-slate-200/80 bg-gradient-to-br from-white via-surface to-mist/60 p-5 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
+    <section aria-labelledby="thu-mau-nuoc" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
+      <Reveal className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[32px] border border-slate-200/80 bg-gradient-to-br from-white via-surface to-mist/60 p-5 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
         <div
           ref={boxRef}
           aria-hidden
@@ -75,7 +77,7 @@ export function WaterDemo() {
           style={{ "--water": color.hex } as CSSProperties}
         >
           <div className="relative h-full w-full overflow-hidden rounded-full bg-gradient-to-b from-[#eef4f9] to-white shadow-[inset_0_10px_30px_rgba(15,23,42,0.12)]">
-            <div className="absolute inset-x-0 bottom-0 top-[34%]">
+            <div className="bowl-fill absolute inset-x-0 bottom-0 top-[34%]">
               <svg viewBox="0 0 800 400" preserveAspectRatio="none" className="water-wave opacity-55" style={{ "--speed": "13s", top: "-10px" } as CSSProperties}>
                 <path d={WAVE} fill="currentColor" stroke="rgb(11 79 138 / 0.18)" strokeWidth="1.5" />
               </svg>
@@ -149,7 +151,7 @@ export function WaterDemo() {
             <button
               type="button"
               onClick={() => openAssistant(`Nước ở mức ${level} (${color.name.toLowerCase()}) thì mình nên làm gì?`)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white shadow-sm transition hover:bg-brand-deep active:scale-[0.97]"
+              className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-[14px] font-semibold text-white shadow-sm transition hover:bg-brand-deep active:scale-[0.97]"
             >
               <MessageCircleQuestion className="h-4 w-4" aria-hidden />
               Hỏi trợ lý về mức này
@@ -164,7 +166,7 @@ export function WaterDemo() {
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-500">Mô phỏng minh họa. Màu nước chỉ để tầm soát cảnh báo sớm ban đầu, không thay thế xét nghiệm hay chẩn đoán.</p>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

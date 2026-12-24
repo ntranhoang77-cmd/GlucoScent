@@ -11,11 +11,11 @@ export function LogoMark({ className }: { className?: string }) {
     <img
       src="/brand/logo-mark.webp"
       alt=""
-      width={160}
-      height={160}
+      width={240}
+      height={240}
       decoding="async"
       draggable={false}
-      className={cn("shrink-0 select-none rounded-full", className ?? "h-9 w-9")}
+      className={cn("logo-mark shrink-0 select-none rounded-full", className ?? "h-9 w-9")}
     />
   );
 }
@@ -42,7 +42,7 @@ export function Logo({ className, light = false }: { className?: string; light?:
       <LogoMark className="h-10 w-10" />
       <span
         className={cn(
-          "text-[1.15rem] font-bold tracking-tight",
+          "logo-word text-[1.15rem] font-bold tracking-tight",
           light ? "text-white" : "text-ink",
         )}
       >

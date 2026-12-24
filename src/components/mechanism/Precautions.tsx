@@ -78,13 +78,13 @@ export function Precautions() {
 
       <ul className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {LEVEL_GUIDES.map((guide, i) => (
-          <Reveal as="li" key={guide.tone} delay={i * 0.08} className={cn("rounded-3xl border p-6 sm:p-7", TONE[guide.tone])}>
+          <Reveal as="li" key={guide.tone} delay={i * 0.1} className={cn("rounded-3xl border p-6 sm:p-7", TONE[guide.tone])}>
             <div className="flex items-center gap-3">
               <span className="flex" aria-hidden>
                 {guide.levels.map((level) => (
                   <span
                     key={level}
-                    className="-ml-2 h-9 w-9 rounded-full border-2 border-white shadow-sm ring-1 ring-slate-300/70 first:ml-0"
+                    className="part-pop -ml-2 h-9 w-9 rounded-full border-2 border-white shadow-sm ring-1 ring-slate-300/70 first:ml-0"
                     style={{ backgroundColor: COLOR_SCALE[level].hex }}
                   />
                 ))}

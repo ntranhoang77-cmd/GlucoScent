@@ -1,5 +1,5 @@
 import { Award, Building2, Medal, Sprout, Star, Trophy } from "lucide-react";
-import type { ComponentType } from "react";
+import type { ComponentType, CSSProperties } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
 
@@ -30,20 +30,22 @@ export function Achievements() {
         description="Những cột mốc đồng hành cùng GlucoScent trên hành trình mang giải pháp tầm soát thụ động đến gia đình Việt."
       />
 
-      <ul className="mt-12 grid gap-px overflow-clip rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2 lg:grid-cols-5">
+      <Reveal as="ul" className="mt-12 grid gap-px overflow-clip rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2 lg:grid-cols-5">
         {AWARDS.map((a, i) => {
           const Icon = a.icon;
           return (
-            <Reveal as="li" key={a.event} delay={i * 0.06} className="flex flex-col bg-white p-6 sm:last:col-span-2 lg:last:col-span-1">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-mist text-brand">
+            <li key={a.event} style={{ "--d": 0.15 + i * 0.1 } as CSSProperties} className="bg-white p-6 sm:last:col-span-2 lg:last:col-span-1">
+              <span className="part-pop flex h-10 w-10 items-center justify-center rounded-xl bg-mist text-brand">
                 <Icon className="h-5 w-5" />
               </span>
-              <p className="mt-5 text-[17px] font-bold leading-snug text-ink">{a.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{a.event}</p>
-            </Reveal>
+              <div className="part">
+                <p className="mt-5 text-[17px] font-bold leading-snug text-ink">{a.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{a.event}</p>
+              </div>
+            </li>
           );
         })}
-      </ul>
+      </Reveal>
 
       <Reveal className="mt-6 flex flex-col gap-4 rounded-3xl border border-slate-200/80 bg-surface p-6 sm:flex-row sm:items-center">
         <p className="flex shrink-0 items-center gap-2 text-sm font-semibold text-ink">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { LogoBadge } from "./Logo";
+import { Waterline } from "@/components/ui/Waterline";
 import { MEDICAL_DISCLAIMER, SITE } from "@/lib/site";
 
 const COLUMNS = [
@@ -33,7 +34,8 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200/80 bg-surface">
+    <footer className="relative bg-surface">
+      <Waterline className="text-surface" />
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)]">
           <div className="max-w-sm">

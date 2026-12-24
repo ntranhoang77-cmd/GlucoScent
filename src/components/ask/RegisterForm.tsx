@@ -151,7 +151,7 @@ export function RegisterForm() {
     <div ref={rootRef} className="rounded-[28px] border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
       {success ? (
         <div className="rise-fast py-6 text-center" role="status">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <span className="done-mark mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-8 w-8" aria-hidden />
           </span>
           <h3 className="mt-5 text-2xl font-bold text-ink">Đăng ký đặt trước thành công!</h3>
@@ -396,7 +396,7 @@ export function RegisterForm() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-[15px] font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-70"
+              className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-[15px] font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-70"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
               Gửi đăng ký đặt trước

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Reveal } from "./Reveal";
 
@@ -41,18 +41,24 @@ export function SectionHeading({
 }) {
   return (
     <Reveal
+      effect="parts"
       className={cn(
         "max-w-3xl",
         align === "center" && "mx-auto text-center",
         className,
       )}
     >
-      {eyebrow && <Badge className={align === "center" ? "mx-auto" : undefined}>{eyebrow}</Badge>}
-      <h2 className="text-balance mt-4 text-[2rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.6rem]">
+      {eyebrow && <Badge className={cn("part", align === "center" && "mx-auto")}>{eyebrow}</Badge>}
+      <h2
+        style={{ "--d": 0.06 } as CSSProperties}
+        className="part-emerge text-balance mt-4 text-[2rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.6rem]"
+      >
         {title}
       </h2>
       {description && (
-        <p className="text-pretty mt-4 text-[17px] leading-relaxed text-ink-soft">{description}</p>
+        <p style={{ "--d": 0.24 } as CSSProperties} className="part text-pretty mt-4 text-[17px] leading-relaxed text-ink-soft">
+          {description}
+        </p>
       )}
     </Reveal>
   );

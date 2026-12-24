@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import { ViewTransition, type CSSProperties } from "react";
 import { CircleDot, Droplet, Recycle } from "lucide-react";
 import { TabletViewer } from "@/components/three/TabletViewer";
 import { Reveal } from "@/components/ui/Reveal";
@@ -54,21 +54,19 @@ export function ProductShowcase() {
             title="Viên nén trắng tinh khiết, rỗng lõi."
             description="Xoay mô hình để quan sát mọi góc. Bật “Xem thông số kỹ thuật” để hiển thị kích thước chuẩn của viên nén."
           />
-          <Reveal delay={0.08}>
-            <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80">
-              {SPECS.map((s) => (
-                <div key={s.label} className="bg-white px-4 py-3.5">
-                  <dt className="text-xs font-medium text-slate-500">{s.label}</dt>
-                  <dd className="mt-1 whitespace-nowrap text-[15px] font-semibold text-ink">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
+          <Reveal as="dl" className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80">
+            {SPECS.map((s, i) => (
+              <div key={s.label} style={{ "--d": 0.15 + i * 0.05 } as CSSProperties} className="bg-white px-4 py-3.5">
+                <dt className="part text-xs font-medium text-slate-500">{s.label}</dt>
+                <dd className="part mt-1 whitespace-nowrap text-[15px] font-semibold text-ink">{s.value}</dd>
+              </div>
+            ))}
           </Reveal>
-          <ul className="mt-6 space-y-4">
+          <Reveal as="ul" effect="cascade" className="mt-6 space-y-4">
             {NOTES.map((n, i) => {
               const Icon = n.icon;
               return (
-                <Reveal as="li" key={n.title} delay={0.1 + i * 0.06} className="flex gap-3.5">
+                <li key={n.title} style={{ "--n": i } as CSSProperties} className="flex gap-3.5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
                     <Icon className="h-5 w-5" />
                   </span>
@@ -76,10 +74,10 @@ export function ProductShowcase() {
                     <p className="text-[15px] font-semibold text-ink">{n.title}</p>
                     <p className="mt-0.5 text-[15px] leading-relaxed text-ink-soft">{n.text}</p>
                   </div>
-                </Reveal>
+                </li>
               );
             })}
-          </ul>
+          </Reveal>
         </div>
       </div>
     </section>

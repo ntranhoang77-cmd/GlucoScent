@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import { CountUp } from "@/components/ui/CountUp";
 import { Reveal } from "@/components/ui/Reveal";
+import { Waterline } from "@/components/ui/Waterline";
 
 // Mỗi số liệu gắn với nguồn công bố (xem SOURCES bên dưới). Cập nhật cả hai khi có số liệu mới.
 const STATS = [
@@ -23,25 +25,26 @@ const SOURCES = [
 
 export function StatStrip() {
   return (
-    <section aria-labelledby="boi-canh" className="border-y border-slate-200/80 bg-surface">
+    <section aria-labelledby="boi-canh" className="relative border-b border-slate-200/80 bg-surface">
+      <Waterline className="text-surface" />
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
-        <Reveal className="max-w-2xl">
-          <h2 id="boi-canh" className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-[1.9rem]">
+        <Reveal effect="parts" className="max-w-2xl">
+          <h2 id="boi-canh" className="part-emerge text-balance text-2xl font-bold tracking-tight text-ink sm:text-[1.9rem]">
             Vì sao cần tầm soát thụ động tại nhà?
           </h2>
-          <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">
+          <p style={{ "--d": 0.18 } as CSSProperties} className="part mt-3 text-[16px] leading-relaxed text-ink-soft">
             Tiểu đường thường diễn tiến âm thầm. Một thói quen theo dõi nhẹ nhàng mỗi ngày giúp gia đình nhận biết dấu
             hiệu sớm hơn để chủ động thăm khám.
           </p>
         </Reveal>
         <dl className="mt-10 grid gap-px overflow-clip rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-3">
           {STATS.map((s, i) => (
-            <Reveal key={s.label} delay={i * 0.08} className="bg-white p-6 sm:p-8">
+            <Reveal key={s.label} effect="drain" delay={i * 0.14} className="bg-white p-6 sm:p-8">
               <dt className="sr-only">{s.label}</dt>
               <dd>
                 <p className="text-[2.6rem] font-extrabold leading-none tracking-tight text-brand sm:text-5xl">
                   {s.prefix}
-                  <CountUp to={s.value} />
+                  <CountUp to={s.value} delay={0.35 + i * 0.14} />
                   <span className="text-[0.62em] font-bold">{s.suffix}</span>
                 </p>
                 <p className="mt-3 text-[15px] leading-snug text-ink-soft">

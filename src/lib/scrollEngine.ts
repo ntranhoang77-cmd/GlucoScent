@@ -1,0 +1,151 @@
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/** Thanh điều hướng cao 64px: khung ghim ("contain") dừng ngay dưới thanh này. Khớp với motion.css. */
+const PIN_TOP = 64;
+
+/**
+ * Tiến độ của một khối khi cuộn, cùng định nghĩa với CSS view():
+ * - `cover`: từ lúc mép trên chạm đáy màn hình đến lúc mép dưới rời đỉnh màn hình;
+ * - `contain`: đoạn khối cao phủ kín màn hình (phần dưới thanh điều hướng), dùng cho khung ghim;
+ * - `exit`: đoạn khối rời khỏi phía trên.
+ */
+export function sceneProgress(kind: string | undefined, top: number, height: number, viewport: number) {
+  if (kind === "contain") {
+    const room = height - (viewport - PIN_TOP);
+    return room > 0 ? clamp01((PIN_TOP - top) / room) : Number(top <= PIN_TOP);
+  }
+  if (kind === "exit") {
+    const start = Math.min(0, viewport - height);
+    return clamp01((start - top) / (start + height));
+  }
+  return clamp01((viewport - top) / (viewport + height));
+}
+
+/** Hoạt ảnh .scrub dài 1000 ms, chạy trong đoạn a → b của tiến độ: đang ở mốc nào? */
+export function scrubTime(progress: number, a: number, b: number) {
+  return b > a ? clamp01((progress - a) / (b - a)) * 1000 : progress >= b ? 1000 : 0;
+}
+
+/** Độ gợn của mặt nước (0…1): dâng nhanh theo tốc độ cuộn, lắng chậm dần. `speed` tính bằng px/ms. */
+export function nextEnergy(energy: number, speed: number, dt: number) {
+  const target = Math.min(1, speed / 2.6);
+  return energy + (target - energy) * (1 - Math.exp(-dt / (target > energy ? 80 : 460)));
+}
+
+/** Một chu kỳ sóng trong Waterline.tsx dài 200 đơn vị. */
+const PERIOD = 200;
+const CALM = 0.012;
+
+type Range = { a: number; b: number; time: number } | null;
+
+const numberOr = (text: string, fallback: number) => {
+  const value = Number.parseFloat(text);
+  return Number.isFinite(value) ? value : fallback;
+};
+
+/**
+ * Bộ máy cuộn: một vòng lặp duy nhất, chỉ chạy khi đang cuộn hoặc mặt nước chưa lắng.
+ * - Mặt nước ở mép các phần (.waterline) gợn theo tốc độ cuộn rồi lắng xuống.
+ * - Khi có html[data-scroll-js] (Safari, trình duyệt cũ): tua các hoạt ảnh .scrub, thanh điều hướng và thanh tiến độ
+ *   theo tay cuộn, thay cho animation-timeline của CSS. Hoạt ảnh nào không đổi thì không đụng tới.
+ */
+export function startScrollEngine() {
+  const root = document.documentElement;
+  if (!root.hasAttribute("data-motion")) return { scan() {}, stop() {} };
+
+  const manual = root.hasAttribute("data-scroll-js");
+  const near = new Set<HTMLElement>();
+  const ranges = new WeakMap<Animation, Range>();
+  let raf = 0;
+  let last = 0;
+  let lastY = window.scrollY;
+  let energy = 0;
+  let drift = 0;
+
+  const ripple = (line: HTMLElement) => {
+    const wave = line.querySelector<SVGElement>("g");
+    const glint = line.querySelector<SVGElement>(".waterline-glint");
+    if (!wave || !glint) return;
+    wave.style.transform = `translate(${-(((drift % PERIOD) + PERIOD) % PERIOD)}px, 14px) scale(1, ${CALM + energy}) translate(0, -14px)`;
+    glint.style.opacity = energy.toFixed(3);
+  };
+
+  /** Tua các hoạt ảnh của một khối tới tiến độ `progress`. */
+  const seek = (el: Element | null, progress: number, subtree = false) => {
+    for (const animation of el?.getAnimations({ subtree }) ?? []) {
+      let range = ranges.get(animation);
+      if (range === undefined) {
+        const target = (animation.effect as KeyframeEffect | null)?.target;
+        const style = target && (!subtree || target.classList.contains("scrub")) ? getComputedStyle(target) : null;
+        range = style && { a: numberOr(style.getPropertyValue("--a"), 0), b: numberOr(style.getPropertyValue("--b"), 1), time: -1 };
+        ranges.set(animation, range);
+      }
+      if (!range) continue;
+      const time = scrubTime(progress, range.a, range.b);
+      if (time === range.time) continue;
+      range.time = time;
+      animation.currentTime = time;
+    }
+  };
+
+  const draw = () => {
+    const viewport = window.innerHeight;
+    // Đo hết rồi mới vẽ, để trình duyệt không phải tính bố cục nhiều lần trong một khung hình.
+    const scenes = manual
+      ? [...near].filter((el) => el.dataset.scroll).map((el) => ({ el, box: el.getBoundingClientRect() }))
+      : [];
+    const room = manual ? root.scrollHeight - viewport : 0;
+    for (const el of near) if (!el.dataset.scroll) ripple(el);
+    if (!manual) return;
+    for (const { el, box } of scenes) seek(el, sceneProgress(el.dataset.scroll, box.top, box.height, viewport), true);
+    seek(document.querySelector(".site-header"), clamp01(lastY / 64));
+    seek(document.querySelector(".scroll-progress"), room > 0 ? clamp01(lastY / room) : 0);
+  };
+
+  const frame = (now: number) => {
+    const dt = Math.min(64, Math.max(1, now - last));
+    const y = window.scrollY;
+    const moved = y - lastY;
+    last = now;
+    lastY = y;
+    energy = nextEnergy(energy, Math.abs(moved) / dt, dt);
+    drift += moved * 0.35 + dt * 0.05;
+    if (energy < 0.004 && moved === 0) energy = 0;
+    draw();
+    raf = energy > 0 || moved !== 0 ? requestAnimationFrame(frame) : 0;
+  };
+
+  const kick = () => {
+    if (raf) return;
+    last = performance.now() - 16;
+    raf = requestAnimationFrame(frame);
+  };
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) near.add(entry.target as HTMLElement);
+        else near.delete(entry.target as HTMLElement);
+      }
+      kick();
+    },
+    { rootMargin: "20% 0px" },
+  );
+
+  window.addEventListener("scroll", kick, { passive: true });
+  window.addEventListener("resize", kick);
+
+  return {
+    /** Tìm các cảnh, mặt nước của trang vừa mở (gọi lại mỗi khi chuyển trang). */
+    scan() {
+      document.querySelectorAll<HTMLElement>(manual ? ".waterline, [data-scroll]" : ".waterline").forEach((el) => io.observe(el));
+      kick();
+    },
+    stop() {
+      window.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", kick);
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    },
+  };
+}

@@ -117,7 +117,10 @@ function TabletScene({
     [],
   );
   const camera = useThree((s) => s.camera);
+  const canvas = useThree((s) => s.gl.domElement);
   const size = useThree((s) => s.size);
+  const lean = useRef(0);
+  const lastTop = useRef<number | null>(null);
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3 } | null;
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const offset = useMemo(() => new THREE.Vector3(), []);
@@ -127,9 +130,18 @@ function TabletScene({
     progress.current = THREE.MathUtils.damp(progress.current, showSpecs ? 1 : 0, 5, dt);
     const p = progress.current;
 
-    if (spinRef.current && !reduceMotion) spinRef.current.rotation.y += dt * THREE.MathUtils.lerp(0.4, 0.1, p);
+    // Theo tay cuộn: viên ở thấp thì thấy nhiều mặt trên, ở cao thì thấy cạnh bên (như nhìn vật thật); cuộn nhanh thì quay thêm.
+    if (!reduceMotion) {
+      const box = canvas.getBoundingClientRect();
+      const moved = lastTop.current === null ? 0 : lastTop.current - box.top;
+      lastTop.current = box.top;
+      const height = THREE.MathUtils.clamp((box.top + box.height / 2) / window.innerHeight - 0.5, -0.6, 0.6);
+      lean.current = THREE.MathUtils.damp(lean.current, height * 0.7 * (1 - p), 7, dt);
+      const push = THREE.MathUtils.clamp(moved * 0.0035, -0.1, 0.1) * (1 - p);
+      if (spinRef.current) spinRef.current.rotation.y += dt * THREE.MathUtils.lerp(0.4, 0.1, p) + push;
+    }
     if (tiltRef.current) {
-      tiltRef.current.rotation.x = THREE.MathUtils.lerp(0.62, 0.34, p);
+      tiltRef.current.rotation.x = THREE.MathUtils.lerp(0.62, 0.34, p) + lean.current;
       tiltRef.current.rotation.z = THREE.MathUtils.lerp(-0.2, 0, p);
     }
     if (dimsRef.current && tiltRef.current) {
