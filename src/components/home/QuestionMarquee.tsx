@@ -5,7 +5,6 @@ import type { CSSProperties } from "react";
 import { SectionHeading } from "@/components/ui/Section";
 import { openAssistant } from "@/lib/assistantBus";
 import { at } from "@/lib/scrub";
-import "./home.css";
 
 const ROWS = [
   [
@@ -49,7 +48,7 @@ function Row({ questions, reverse }: { questions: string[]; reverse: boolean }) 
     </ul>
   );
   return (
-    <div className="marquee py-1.5">
+    <div className="marquee py-1.5" data-loop>
       <div className="marquee-track" data-reverse={reverse} style={{ "--speed": reverse ? "70s" : "58s" } as CSSProperties}>
         {list(false)}
         {list(true)}

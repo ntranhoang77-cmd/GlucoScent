@@ -68,8 +68,12 @@ function TankIllustration({ flushes, animate }: { flushes: number; animate: bool
         ống xả
       </text>
 
+      {/* Vòng nước lúc viên nén rơi xuống */}
+      <ellipse className="lc-ring" cx={cx} cy={77} rx={40} ry={7} fill="none" stroke="#7dd3fc" strokeWidth={2} />
+
       {/* Bóng đổ */}
       <ellipse
+        className="lc-shade"
         cx={cx}
         cy={by + 4}
         rx={rx * 1.1}
@@ -83,22 +87,24 @@ function TankIllustration({ flushes, animate }: { flushes: number; animate: bool
         }}
       />
 
-      {/* Viên nén */}
-      <g
-        style={{
-          transform: gone ? "scale(0.2, 0.1)" : `scale(${sx}, ${sy})`,
-          transformOrigin: `${cx}px ${by}px`,
-          opacity: gone ? 0 : 1,
-          transition: animate ? "transform 500ms var(--ease-soft), opacity 500ms" : undefined,
-        }}
-      >
-        <path
-          d={`M ${cx - rx} ${top} L ${cx - rx} ${by} A ${rx} ${ry} 0 0 0 ${cx + rx} ${by} L ${cx + rx} ${top} Z`}
-          fill="url(#lc-side)"
-          stroke="#dbe3ec"
-        />
-        <ellipse cx={cx} cy={top} rx={rx} ry={ry} fill="#f6f8fa" stroke="#dbe3ec" />
-        <ellipse cx={cx} cy={top} rx={rx * core} ry={ry * core} fill="#e3e9f0" />
+      {/* Viên nén: nhóm ngoài thả rơi khi khối hiện ra, nhóm trong nhỏ dần theo số lần xả */}
+      <g className="lc-drop">
+        <g
+          style={{
+            transform: gone ? "scale(0.2, 0.1)" : `scale(${sx}, ${sy})`,
+            transformOrigin: `${cx}px ${by}px`,
+            opacity: gone ? 0 : 1,
+            transition: animate ? "transform 500ms var(--ease-soft), opacity 500ms" : undefined,
+          }}
+        >
+          <path
+            d={`M ${cx - rx} ${top} L ${cx - rx} ${by} A ${rx} ${ry} 0 0 0 ${cx + rx} ${by} L ${cx + rx} ${top} Z`}
+            fill="url(#lc-side)"
+            stroke="#dbe3ec"
+          />
+          <ellipse cx={cx} cy={top} rx={rx} ry={ry} fill="#f6f8fa" stroke="#dbe3ec" />
+          <ellipse cx={cx} cy={top} rx={rx * core} ry={ry * core} fill="#e3e9f0" />
+        </g>
       </g>
 
       {/* Bọt nhỏ khi viên đang tan */}
@@ -172,7 +178,7 @@ export function Lifecycle() {
           </span>
         </div>
 
-        <div className="relative mx-auto my-3 aspect-[360/260] w-full max-w-[520px] lg:my-auto lg:py-4">
+        <div data-loop className="relative mx-auto my-3 aspect-[360/260] w-full max-w-[520px] lg:my-auto lg:py-4">
           <TankIllustration flushes={flushes} animate={!reduceMotion} />
           {flushes >= MAX_FLUSHES && (
             <div className="absolute inset-x-0 bottom-[12%] flex justify-center px-4">

@@ -15,7 +15,7 @@ type StagePosterProps = {
 /** Ảnh chụp sẵn từ chính mô hình 3D: hiện ngay khi mở trang, trong lúc khối 3D chưa tải. */
 export function StagePoster({ src, width, height, hidden, loading, eager, className }: StagePosterProps) {
   return (
-    <div aria-hidden className={cn("pointer-events-none absolute inset-0 transition-opacity duration-700", hidden && "opacity-0")}>
+    <div aria-hidden data-loop className={cn("pointer-events-none absolute inset-0 transition-opacity duration-700", hidden && "opacity-0")}>
       {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
       <img
         src={src}
@@ -32,7 +32,7 @@ export function StagePoster({ src, width, height, hidden, loading, eager, classN
           loading && !hidden ? "opacity-100" : "opacity-0",
         )}
       >
-        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-sky-200 border-t-accent" />
+        <span className={cn("h-3.5 w-3.5 rounded-full border-2 border-sky-200 border-t-accent", loading && !hidden && "animate-spin")} />
         Đang mở mô hình 3D
       </span>
     </div>

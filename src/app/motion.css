@@ -50,7 +50,7 @@
   display: inline-block;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   /* --intro: thời gian chờ nước rút khi mở web (0 khi chuyển trang) */
   .rise {
     animation: gs-rise 0.75s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s) both;
@@ -76,6 +76,17 @@
 
   .float-soft {
     animation: gs-float 3.6s ease-in-out infinite alternate;
+  }
+}
+
+/* ---------- Bấm quay lại, tiến tới hoặc mở thẳng một mục (#) ----------
+   Trang hiện ngay ở đúng chỗ: không trượt dài, không diễn lại hiệu ứng xuất hiện. */
+html[data-instant] {
+  scroll-behavior: auto;
+
+  :is(.rise, .rise-fast, .rise-pop, .rise-words .word > span, .story-svg) {
+    animation-duration: 0s;
+    animation-delay: 0s;
   }
 }
 
@@ -601,6 +612,12 @@
   stroke: #38bdf8;
   stroke-width: 2;
   opacity: 0;
+}
+
+/* ---------- Hoạt ảnh lặp ngủ khi khuất màn hình (layout/SiteEffects.tsx) ---------- */
+.aurora[data-asleep],
+[data-asleep] :is(.water-wave, .water-bubble, .marquee-track, .float-soft, .lc-bubble) {
+  animation-play-state: paused;
 }
 
 /* ---------- Trình đơn điện thoại: từng dòng nổi lên khi mở ---------- */

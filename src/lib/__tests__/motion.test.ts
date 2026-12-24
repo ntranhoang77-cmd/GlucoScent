@@ -137,6 +137,13 @@ describe("MOTION_BOOT", () => {
     }
   });
 
+  it("mở thẳng một mục thì nhảy ngay tới đó, không trượt dài cả trang", () => {
+    const { attributes, listeners } = boot({ hash: "#dang-ky" });
+    expect(attributes.has("data-instant")).toBe(true);
+    expect([...listeners.keys()]).toEqual(["load"]);
+    expect(boot().attributes.has("data-instant")).toBe(false);
+  });
+
   it("chạm, cuộn hoặc gõ phím thì cho cảnh mở web tan ngay", () => {
     const { attributes, listeners } = boot();
     expect([...listeners.keys()].sort()).toEqual(["keydown", "pointerdown", "touchmove", "wheel"]);

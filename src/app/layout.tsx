@@ -9,6 +9,7 @@ import { MOTION_BOOT } from "@/lib/motionBoot";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 import "./motion.css";
+import "@/components/home/home.css";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",

@@ -7,7 +7,6 @@ import { Waterline } from "@/components/ui/Waterline";
 import { at } from "@/lib/scrub";
 import { COLOR_SCALE } from "@/lib/site";
 import { StoryStage } from "./StoryStage";
-import "./home.css";
 
 const STEPS = [
   { icon: PackageOpen, title: "Thả viên nén", text: "Thả 01 viên vào góc két nước, cách xa ống xả." },

@@ -3,7 +3,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
 import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 import { NoNeedle, SelfRunning, SmallCost, Uninterrupted } from "./FourIcons";
-import "./home.css";
 
 const ITEMS: Array<{
   title: string;

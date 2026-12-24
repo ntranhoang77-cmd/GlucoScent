@@ -14,6 +14,7 @@ export function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
+        if (el.closest('[data-shown="now"]')) return;
         const begin = performance.now() + delay * 1000;
         const tick = (now: number) => {
           const t = Math.min(1, Math.max(0, now - begin) / 1200);

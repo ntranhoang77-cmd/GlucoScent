@@ -13,7 +13,7 @@ export function Hero() {
   return (
     <section id="tong-quan" data-scroll="exit" className="relative overflow-hidden">
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="aurora" />
+        <div className="aurora" data-loop />
         <div className="bg-clinical-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
       </div>
 

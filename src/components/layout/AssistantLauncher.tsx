@@ -25,6 +25,20 @@ const isPhone = () => window.matchMedia("(max-width: 639px)").matches;
 const CONTROLS = "a, button, input, textarea, select, [role=slider], [role=tab]";
 const LIFTS = [0, 64, 128];
 
+/** Thời gian khung chat thu về nút, khớp với panel-close trong globals.css. */
+const CLOSE_MS = 320;
+
+/** Hình của nút trợ lý tính theo khung chat, để khung nở ra từ đúng chỗ nút đang đứng và thu về đó. */
+function outline(button: HTMLElement, panel: HTMLElement) {
+  const b = button.getBoundingClientRect();
+  const p = panel.getBoundingClientRect();
+  // Lấy cỡ gốc của nút: lúc này nút có thể đang thu nhỏ dở.
+  const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
+  const [w, h] = [button.offsetWidth / 2, button.offsetHeight / 2];
+  const edges = [y - h - p.top, p.right - x - w, p.bottom - y - h, x - w - p.left];
+  return `inset(${edges.map((n) => `${n.toFixed(1)}px`).join(" ")} round ${h}px)`;
+}
+
 /** Nút nổi cần nhích lên bao nhiêu px để không che nút bấm, đường dẫn nằm bên dưới. */
 function liftFor(button: HTMLElement) {
   // Tính từ vị trí gốc trong CSS, không tính các chuyển động đang chạy.
@@ -50,6 +64,7 @@ export function AssistantLauncher() {
   const [question, setQuestion] = useState<{ id: number; text: string } | null>(null);
   const [atTop, setAtTop] = useState(true);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const closing = useRef<number>(undefined);
 
   const show = useCallback((text?: string) => {
     const dialog = dialogRef.current;
@@ -57,13 +72,31 @@ export function AssistantLauncher() {
     setUsed(true);
     setOpen(true);
     if (text) setQuestion({ id: Date.now(), text });
+    window.clearTimeout(closing.current);
+    delete dialog.dataset.closing;
     if (dialog.open) return;
+    // Mở khung để đo trước, rồi mới cho hoạt ảnh chạy.
+    dialog.style.animation = "none";
     // Điện thoại: chiếm cả màn hình và khóa trang phía sau. Máy tính: khung nhỏ, vẫn cuộn đọc trang được.
     if (isPhone()) dialog.showModal();
     else dialog.show();
+    if (buttonRef.current) dialog.style.setProperty("--button", outline(buttonRef.current, dialog));
+    dialog.style.animation = "";
   }, []);
 
-  const close = useCallback(() => dialogRef.current?.close(), []);
+  const close = useCallback(() => {
+    const dialog = dialogRef.current;
+    if (!dialog?.open || "closing" in dialog.dataset) return;
+    setOpen(false);
+    if (buttonRef.current) dialog.style.setProperty("--button", outline(buttonRef.current, dialog));
+    dialog.dataset.closing = "";
+    // Chờ khung thu về nút rồi mới đóng hẳn (bật "giảm chuyển động" thì đóng ngay).
+    const wait = dialog.getAnimations().length ? CLOSE_MS : 0;
+    closing.current = window.setTimeout(() => {
+      delete dialog.dataset.closing;
+      dialog.close();
+    }, wait);
+  }, []);
 
   useEffect(() => (hidden ? undefined : onOpenAssistant(show)), [hidden, show]);
 
@@ -114,6 +147,7 @@ export function AssistantLauncher() {
         type="button"
         onClick={() => show()}
         onPointerEnter={() => void loadChat()}
+        onPointerDown={() => void loadChat()}
         onFocus={() => void loadChat()}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -129,6 +163,11 @@ export function AssistantLauncher() {
         aria-label="Trợ lý GlucoScent"
         className="assistant-panel"
         onClick={onLink}
+        onCancel={(e) => {
+          if (e.target !== e.currentTarget) return;
+          e.preventDefault();
+          close();
+        }}
         onClose={(e) => {
           if (e.target !== e.currentTarget) return;
           window.speechSynthesis?.cancel();

@@ -10,7 +10,6 @@ import { cn } from "@/lib/cn";
 import { LEVEL_GUIDES, SUGAR_LEVELS } from "@/lib/medical";
 import { COLOR_SCALE } from "@/lib/site";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import "./home.css";
 
 /** Nửa sau lặp lại nửa đầu nên dịch −50% là nối liền mạch. */
 const WAVE = "M0 24 C 75 0 125 0 200 24 S 325 48 400 24 S 525 0 600 24 S 725 48 800 24 V 400 H 0 Z";
@@ -47,6 +46,8 @@ export function WaterDemo() {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
+        // Vừa bấm quay lại, hoặc đang đi bằng phím Tab: không tự lướt nữa.
+        if (box.closest('[data-shown="now"]')) return;
         let step = 0;
         timer = setInterval(() => {
           if (touched.current || step >= TOUR.length) return clearInterval(timer);
@@ -73,6 +74,7 @@ export function WaterDemo() {
         <div
           ref={boxRef}
           aria-hidden
+          data-loop
           className="water-demo relative mx-auto aspect-square w-full max-w-[340px] rounded-full bg-white p-4 shadow-[0_30px_60px_-30px_rgba(8,58,102,0.45),inset_0_0_0_1px_rgba(226,232,240,0.9)] lg:max-w-[400px]"
           style={{ "--water": color.hex } as CSSProperties}
         >

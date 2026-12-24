@@ -1,4 +1,5 @@
-/* Hiệu ứng riêng của trang chủ. Cơ chế chung (.scrub, [data-reveal]…) nằm ở app/motion.css. */
+/* Hiệu ứng riêng của trang chủ. Cơ chế chung (.scrub, [data-reveal]…) nằm ở app/motion.css.
+   Nạp ở app/layout.tsx để gộp vào một tệp kiểu dáng chung, trang chủ bớt được một lượt tải. */
 
 /* ---------- Câu chuyện 4 bước ----------
    Mặc định (giảm chuyển động, màn hình quá thấp, tắt JavaScript): 4 thẻ cạnh nhau, không có cảnh minh họa. */
