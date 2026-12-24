@@ -6,6 +6,8 @@
   - html[data-scroll-js] : Safari hoặc trình duyệt cũ, lib/scrollEngine.ts tua các hoạt ảnh theo tay cuộn
 
   Chỉ đổi translate / scale / rotate / opacity để máy yếu vẫn mượt và không đè `transform` của hiệu ứng rê chuột.
+  Hoạt ảnh xuất hiện dùng `backwards`, không dùng `both`: chạy xong thì trình duyệt trả lại lớp hình riêng của khối đó,
+  nếu không thì càng cuộn càng tốn bộ nhớ.
   Thiếu data-motion (giảm chuyển động, tắt JavaScript) hoặc khi in: mọi nội dung hiện sẵn.
 */
 
@@ -52,27 +54,27 @@
 }
 
 .word,
-.word > span {
+.word-in {
   display: inline-block;
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   /* --intro: thời gian chờ nước rút khi mở web (0 khi chuyển trang) */
   .rise {
-    animation: gs-rise 0.75s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s) both;
+    animation: gs-rise 0.75s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s) backwards;
   }
 
   .rise-fast {
     --rise: 8px;
-    animation: gs-rise 0.32s var(--ease-soft) both;
+    animation: gs-rise 0.32s var(--ease-soft) backwards;
   }
 
   .rise-pop {
-    animation: pop 0.6s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s) both;
+    animation: pop 0.6s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s) backwards;
   }
 
-  .rise-words .word > span {
-    animation: word-up 0.8s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s + var(--i) * 0.04s) both;
+  .rise-words .word-in {
+    animation: word-up 0.8s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s + var(--i) * 0.04s) backwards;
   }
 
   /* Khung cắt của từng từ, chừa chỗ cho dấu tiếng Việt phía trên và phía dưới */
@@ -90,7 +92,7 @@
 html[data-instant] {
   scroll-behavior: auto;
 
-  :is(.rise, .rise-fast, .rise-pop, .rise-words .word > span, .story-svg) {
+  :is(.rise, .rise-fast, .rise-pop, .rise-words .word-in, .story-svg) {
     animation-duration: 0s;
     animation-delay: 0s;
   }
@@ -307,13 +309,13 @@ html[data-instant] {
   }
 
   html[data-intro="run"] .site-header .logo-word {
-    animation: gs-rise 0.5s var(--ease-soft) 1.2s both;
+    animation: gs-rise 0.5s var(--ease-soft) 1.2s backwards;
   }
 
   /* Điện thoại: nút này ẩn khi còn ở đầu trang nên không cần hiệu ứng */
   @media (min-width: 640px) {
     html[data-intro="run"] .assistant-button {
-      animation: pop 0.5s var(--ease-soft) 1.5s both;
+      animation: pop 0.5s var(--ease-soft) 1.5s backwards;
     }
   }
 }
@@ -326,16 +328,23 @@ html[data-instant] {
   }
 }
 
-/* Tiêu đề nhô lên khỏi mặt nước: vạch cắt đứng yên ở chân chữ trong lúc chữ dâng lên */
+/* Tiêu đề nhô lên khỏi mặt nước (ui/Emerge.tsx): khung ngoài đứng yên và cắt ở chân chữ, chữ bên trong dâng lên */
 @keyframes emerge {
   from {
-    clip-path: inset(-0.3em -0.3em 100%);
-    translate: 0 100%;
+    translate: 0 calc(100% + 0.3em);
   }
-  to {
-    clip-path: inset(-0.3em -0.3em -0.3em);
-    translate: 0 0;
-  }
+}
+
+/* Chừa 0.3em quanh chữ để khung không cắt vào dấu tiếng Việt */
+.emerge-line {
+  display: block;
+  overflow: clip;
+  margin: -0.3em;
+  padding: 0.3em;
+}
+
+.part-emerge {
+  display: block;
 }
 
 @keyframes zoom {
@@ -347,8 +356,8 @@ html[data-instant] {
 }
 
 @keyframes drain {
-  to {
-    translate: 0 calc(100% + 2px);
+  from {
+    translate: 0 0;
   }
 }
 
@@ -364,46 +373,41 @@ html[data-instant] {
 
     [data-reveal]:not([data-shown]) {
       &:is([data-reveal="surface"], [data-reveal="zoom"], [data-reveal="pop"]),
-      &[data-reveal="cascade"] > *,
       .part,
       .part-pop,
       .part-emerge,
-      .word > span {
+      .word-in {
         opacity: 0;
       }
     }
 
     [data-shown=""] {
       &[data-reveal="surface"] {
-        animation: surface 0.85s var(--ease-soft) calc(var(--d, 0) * var(--stagger)) both;
+        animation: surface 0.85s var(--ease-soft) calc(var(--d, 0) * var(--stagger)) backwards;
       }
 
       &[data-reveal="zoom"] {
-        animation: zoom 1s var(--ease-soft) calc(var(--d, 0) * var(--stagger)) both;
+        animation: zoom 1s var(--ease-soft) calc(var(--d, 0) * var(--stagger)) backwards;
       }
 
       &[data-reveal="pop"] {
-        animation: pop 0.6s var(--ease-soft) calc(var(--d, 0) * var(--stagger)) both;
-      }
-
-      &[data-reveal="cascade"] > * {
-        animation: surface 0.7s var(--ease-soft) calc((var(--d, 0) + var(--n, 0) * 0.055) * 1s) both;
+        animation: pop 0.6s var(--ease-soft) calc(var(--d, 0) * var(--stagger)) backwards;
       }
 
       .part {
-        animation: surface 0.75s var(--ease-soft) calc(var(--d, 0) * 1s) both;
+        animation: surface 0.75s var(--ease-soft) calc(var(--d, 0) * 1s) backwards;
       }
 
       .part-emerge {
-        animation: emerge 0.95s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--d, 0) * 1s) both;
+        animation: emerge 0.95s cubic-bezier(0.2, 0.75, 0.2, 1) calc(var(--d, 0) * 1s) backwards;
       }
 
       .part-pop {
-        animation: pop 0.6s var(--ease-soft) calc(var(--d, 0) * 1s) both;
+        animation: pop 0.6s var(--ease-soft) calc(var(--d, 0) * 1s) backwards;
       }
 
-      .word > span {
-        animation: word-up 0.8s var(--ease-soft) calc(var(--d, 0) * 1s + var(--i) * 0.04s) both;
+      .word-in {
+        animation: word-up 0.8s var(--ease-soft) calc(var(--d, 0) * 1s + var(--i) * 0.04s) backwards;
       }
     }
 
@@ -423,7 +427,8 @@ html[data-instant] {
       }
 
       &[data-shown=""]::after {
-        animation: drain 1.15s cubic-bezier(0.6, 0, 0.2, 1) calc(0.12s + var(--d, 0) * 1s) both;
+        translate: 0 calc(100% + 2px);
+        animation: drain 1.15s cubic-bezier(0.6, 0, 0.2, 1) calc(0.12s + var(--d, 0) * 1s) backwards;
       }
     }
 
@@ -448,7 +453,7 @@ html[data-instant] {
       }
 
       &[data-shown=""]::before {
-        animation: fill 1.05s cubic-bezier(0.5, 0, 0.15, 1) both;
+        animation: fill 1.05s cubic-bezier(0.5, 0, 0.15, 1) backwards;
       }
     }
   }
@@ -655,7 +660,7 @@ html[data-instant] {
 /* ---------- Trình đơn điện thoại: từng dòng nổi lên khi mở ---------- */
 html[data-motion] .fold[data-open="true"] .fold-list > li {
   --rise: 14px;
-  animation: gs-rise 0.45s var(--ease-soft) calc(var(--n, 0) * 0.05s + 0.06s) both;
+  animation: gs-rise 0.45s var(--ease-soft) calc(var(--n, 0) * 0.05s + 0.06s) backwards;
 }
 
 /* ---------- Trợ lý chào (ask/ChatStarter.tsx) ----------
@@ -707,19 +712,19 @@ html[data-motion] .fold[data-open="true"] .fold-list > li {
 @media screen {
   html[data-motion] :is([data-shown=""], .assistant-panel) {
     .greet {
-      animation: greet 1.35s cubic-bezier(0.4, 0, 0.1, 1) 0.2s both;
+      animation: greet 1.35s cubic-bezier(0.4, 0, 0.1, 1) 0.2s backwards;
     }
 
     .greet-text {
-      animation: greet-text 1.35s ease-out 0.2s both;
+      animation: greet-text 1.35s ease-out 0.2s backwards;
     }
 
     .greet-dots {
-      animation: greet-dots 1.35s linear 0.2s both;
+      animation: greet-dots 1.35s linear 0.2s backwards;
     }
 
     .greet-next {
-      animation: surface 0.6s var(--ease-soft) calc(1.05s + var(--n) * 0.06s) both;
+      animation: surface 0.6s var(--ease-soft) calc(1.05s + var(--n) * 0.06s) backwards;
     }
   }
 }
@@ -808,9 +813,11 @@ html[data-motion] .fold[data-open="true"] .fold-list > li {
 
 @keyframes scan-beam {
   from {
+    opacity: 1;
     translate: 0 -100%;
   }
   to {
+    opacity: 1;
     translate: 0 340%;
   }
 }
@@ -863,17 +870,16 @@ html[data-motion] {
   }
 
   .scan-beam {
-    opacity: 1;
-    animation: scan-beam 0.9s cubic-bezier(0.45, 0, 0.4, 1) 0.12s both;
+    animation: scan-beam 0.9s cubic-bezier(0.45, 0, 0.4, 1) 0.12s backwards;
   }
 
   .scan-found {
-    animation: scan-found 0.45s var(--ease-soft) 0.72s both;
+    animation: scan-found 0.45s var(--ease-soft) 0.72s backwards;
   }
 
   .scan-result {
     --needle: 0.95s;
-    animation: surface 0.6s var(--ease-soft) 0.78s both;
+    animation: surface 0.6s var(--ease-soft) 0.78s backwards;
   }
 
   .needle {
@@ -887,7 +893,7 @@ html[data-motion] {
 }
 
 html[data-motion] .done-mark {
-  animation: pop 0.6s var(--ease-soft) 0.1s both;
+  animation: pop 0.6s var(--ease-soft) 0.1s backwards;
 
   &::before,
   &::after {

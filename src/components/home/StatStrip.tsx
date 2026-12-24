@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { CountUp } from "@/components/ui/CountUp";
+import { Emerge } from "@/components/ui/Emerge";
 import { Reveal } from "@/components/ui/Reveal";
 import { Waterline } from "@/components/ui/Waterline";
 
@@ -29,8 +30,8 @@ export function StatStrip() {
       <Waterline className="text-surface" />
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
         <Reveal effect="parts" className="max-w-2xl">
-          <h2 id="boi-canh" className="part-emerge text-balance text-2xl font-bold tracking-tight text-ink sm:text-[1.9rem]">
-            Vì sao cần tầm soát thụ động tại nhà?
+          <h2 id="boi-canh" className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-[1.9rem]">
+            <Emerge>Vì sao cần tầm soát thụ động tại nhà?</Emerge>
           </h2>
           <p style={{ "--d": 0.18 } as CSSProperties} className="part mt-3 text-[16px] leading-relaxed text-ink-soft">
             Tiểu đường thường diễn tiến âm thầm. Một thói quen theo dõi nhẹ nhàng mỗi ngày giúp gia đình nhận biết dấu

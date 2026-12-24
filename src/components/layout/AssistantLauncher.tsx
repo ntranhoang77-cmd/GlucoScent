@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { MessageCircleQuestion } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { onOpenAssistant } from "@/lib/assistantBus";
+import { syncScrollLock } from "@/lib/scrollLock";
 
 const loadChat = () => import("@/components/ask/AIChat");
 const AIChat = dynamic(() => loadChat().then((m) => m.AIChat), {
@@ -80,6 +81,7 @@ export function AssistantLauncher() {
     // Điện thoại: chiếm cả màn hình và khóa trang phía sau. Máy tính: khung nhỏ, vẫn cuộn đọc trang được.
     if (isPhone()) dialog.showModal();
     else dialog.show();
+    syncScrollLock();
     if (buttonRef.current) dialog.style.setProperty("--button", outline(buttonRef.current, dialog));
     dialog.style.animation = "";
   }, []);
@@ -99,6 +101,9 @@ export function AssistantLauncher() {
   }, []);
 
   useEffect(() => (hidden ? undefined : onOpenAssistant(show)), [hidden, show]);
+
+  // Sang trang hỏi đáp thì khung này bị gỡ khi còn đang mở: phải mở khóa cuộn.
+  useEffect(() => syncScrollLock, [hidden]);
 
   useEffect(() => {
     // Xét lại thêm hai lần, vì các khối đang nổi lên còn dịch chuyển tới gần 2 giây sau khi cuộn.
@@ -170,6 +175,7 @@ export function AssistantLauncher() {
         }}
         onClose={(e) => {
           if (e.target !== e.currentTarget) return;
+          syncScrollLock();
           window.speechSynthesis?.cancel();
           setOpen(false);
         }}

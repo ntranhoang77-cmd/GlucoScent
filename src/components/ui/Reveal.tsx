@@ -3,12 +3,12 @@ import type { CSSProperties, ReactNode } from "react";
 /**
  * Cách một khối hiện ra khi cuộn tới (kiểu dáng ở app/motion.css):
  * - `surface`: nổi lên (mặc định)            - `zoom`: khung lớn tiến lại gần
- * - `pop`: bật nhẹ                            - `cascade`: từng phần tử con hiện lần lượt theo `--n` của nó
- * - `drain`: lớp nước phủ thẻ rút xuống       - `fill`: nước màu thương hiệu dâng đầy khung
+ * - `pop`: bật nhẹ                            - `drain`: lớp nước phủ thẻ rút xuống
+ * - `fill`: nước màu thương hiệu dâng đầy khung
  * - `parts`: khối đứng yên, chỉ các chi tiết bên trong chuyển động: .part (nổi lên), .part-pop (bật nhẹ),
- *   .part-emerge (tiêu đề nhô lên khỏi mặt nước), Words (từng từ) và biểu tượng
+ *   Emerge (tiêu đề nhô lên khỏi mặt nước), Words (từng từ) và biểu tượng
  */
-export type RevealEffect = "surface" | "zoom" | "pop" | "cascade" | "drain" | "fill" | "parts";
+export type RevealEffect = "surface" | "zoom" | "pop" | "drain" | "fill" | "parts";
 
 type RevealProps = {
   children?: ReactNode;

@@ -62,11 +62,11 @@ export function ProductShowcase() {
               </div>
             ))}
           </Reveal>
-          <Reveal as="ul" effect="cascade" className="mt-6 space-y-4">
+          <Reveal as="ul" effect="parts" className="mt-6 space-y-4">
             {NOTES.map((n, i) => {
               const Icon = n.icon;
               return (
-                <li key={n.title} style={{ "--n": i } as CSSProperties} className="flex gap-3.5">
+                <li key={n.title} style={{ "--d": i * 0.07 } as CSSProperties} className="part flex gap-3.5">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
                     <Icon className="h-5 w-5" />
                   </span>

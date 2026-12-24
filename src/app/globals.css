@@ -237,7 +237,7 @@ body {
 @media screen {
   html[data-motion] [data-shown=""] {
     .lc-drop {
-      animation: lc-drop 1.5s 0.5s both;
+      animation: lc-drop 1.5s 0.5s backwards;
     }
 
     .lc-ring {
@@ -245,13 +245,13 @@ body {
     }
 
     .lc-shade {
-      animation: gs-appear 0.5s 1.6s both;
+      animation: gs-appear 0.5s 1.6s backwards;
     }
   }
 }
 
-/* Khóa cuộn trang phía sau khi mở hộp thoại (ví dụ: đọc màu từ ảnh). */
-html:has(dialog:modal) {
+/* Khóa cuộn trang phía sau khi mở hộp thoại, ví dụ: đọc màu từ ảnh (lib/scrollLock.ts). */
+html[data-modal] {
   overflow: hidden;
 }
 

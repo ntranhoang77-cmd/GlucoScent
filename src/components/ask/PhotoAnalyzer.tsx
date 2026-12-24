@@ -18,6 +18,7 @@ import {
   type TestResult,
 } from "@/lib/colorAnalysis";
 import { NOT_BLOOD_SUGAR, SITUATIONS, adviceFor, type SituationId } from "@/lib/medical";
+import { syncScrollLock } from "@/lib/scrollLock";
 import { COLOR_SCALE } from "@/lib/site";
 import { detectWater } from "@/lib/waterDetect";
 import { cn } from "@/lib/cn";
@@ -125,12 +126,16 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) {
       dialog.showModal();
+      syncScrollLock();
       pickRef.current?.focus();
     }
     const canvas = canvasRef.current;
     const photoId = photoIdRef;
     return () => {
-      // Đóng hộp thoại → bỏ ảnh khỏi bộ nhớ.
+      // Rời trang khi hộp thoại còn mở (vuốt quay lại) thì đóng hẳn, nếu không lúc trở lại sẽ kẹt.
+      dialog?.close();
+      syncScrollLock();
+      // Bỏ ảnh khỏi bộ nhớ.
       photoId.current = 0;
       pixelsRef.current = null;
       if (canvas) {
@@ -319,7 +324,11 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
         e.preventDefault();
         close();
       }}
-      onClose={onClose}
+      onClose={(e) => {
+        syncScrollLock();
+        // Đóng rồi được mở lại ngay (React chạy hiệu ứng hai lần khi phát triển) thì không tính là đóng.
+        if (!e.currentTarget.open) onClose();
+      }}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
       aria-labelledby="photo-analyzer-title"

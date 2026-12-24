@@ -14,7 +14,9 @@ export function Words({ children }: { children: string }) {
         <Fragment key={i}>
           {i > 0 && " "}
           <span className="word">
-            <span style={{ "--i": i } as CSSProperties}>{word}</span>
+            <span className="word-in" style={{ "--i": i } as CSSProperties}>
+              {word}
+            </span>
           </span>
         </Fragment>
       ))}

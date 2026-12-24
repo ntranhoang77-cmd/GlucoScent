@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Emerge } from "./Emerge";
 import { Reveal } from "./Reveal";
 
 export function Badge({
@@ -49,11 +50,8 @@ export function SectionHeading({
       )}
     >
       {eyebrow && <Badge className={cn("part", align === "center" && "mx-auto")}>{eyebrow}</Badge>}
-      <h2
-        style={{ "--d": 0.06 } as CSSProperties}
-        className="part-emerge text-balance mt-4 text-[2rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.6rem]"
-      >
-        {title}
+      <h2 className="text-balance mt-4 text-[2rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.6rem]">
+        <Emerge delay={0.06}>{title}</Emerge>
       </h2>
       {description && (
         <p style={{ "--d": 0.24 } as CSSProperties} className="part text-pretty mt-4 text-[17px] leading-relaxed text-ink-soft">

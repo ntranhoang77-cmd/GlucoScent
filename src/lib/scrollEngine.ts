@@ -36,7 +36,17 @@ export function nextEnergy(energy: number, speed: number, dt: number) {
 const PERIOD = 200;
 const CALM = 0.012;
 
-type Range = { a: number; b: number; time: number } | null;
+/** Hỏi trình duyệt danh sách hoạt ảnh khá tốn, nên chỉ hỏi lại sau chừng này mili giây (cảnh minh họa có thể tải muộn). */
+const REFRESH = 400;
+
+const SCENE_READY = "glucoscent:scene-ready";
+
+/** Báo có cảnh .scrub vừa tải xong, để bộ máy cuộn tua ngay tới đúng chỗ (tải lại trang khi đang ở giữa câu chuyện). */
+export function announceScene() {
+  window.dispatchEvent(new Event(SCENE_READY));
+}
+
+type Scrub = { animation: Animation; a: number; b: number; time: number };
 
 const numberOr = (text: string, fallback: number) => {
   const value = Number.parseFloat(text);
@@ -55,7 +65,8 @@ export function startScrollEngine() {
 
   const manual = root.hasAttribute("data-scroll-js");
   const near = new Set<HTMLElement>();
-  const ranges = new WeakMap<Animation, Range>();
+  const known = new WeakMap<Animation, Scrub | null>();
+  let lists = new WeakMap<Element, { at: number; scrubs: Scrub[] }>();
   let raf = 0;
   let last = 0;
   let lastY = window.scrollY;
@@ -70,21 +81,38 @@ export function startScrollEngine() {
     glint.style.opacity = energy.toFixed(3);
   };
 
-  /** Tua các hoạt ảnh của một khối tới tiến độ `progress`. */
-  const seek = (el: Element | null, progress: number, subtree = false) => {
-    for (const animation of el?.getAnimations({ subtree }) ?? []) {
-      let range = ranges.get(animation);
-      if (range === undefined) {
+  /** Các hoạt ảnh chạy theo tay cuộn của một khối, kèm đoạn --a → --b của từng cái. */
+  const scrubsOf = (el: Element, subtree: boolean) => {
+    const list = lists.get(el);
+    if (list && last - list.at < REFRESH) return list.scrubs;
+    const scrubs: Scrub[] = [];
+    for (const animation of el.getAnimations({ subtree })) {
+      let scrub = known.get(animation);
+      if (scrub === undefined) {
         const target = (animation.effect as KeyframeEffect | null)?.target;
         const style = target && (!subtree || target.classList.contains("scrub")) ? getComputedStyle(target) : null;
-        range = style && { a: numberOr(style.getPropertyValue("--a"), 0), b: numberOr(style.getPropertyValue("--b"), 1), time: -1 };
-        ranges.set(animation, range);
+        scrub = style && {
+          animation,
+          a: numberOr(style.getPropertyValue("--a"), 0),
+          b: numberOr(style.getPropertyValue("--b"), 1),
+          time: -1,
+        };
+        known.set(animation, scrub);
       }
-      if (!range) continue;
-      const time = scrubTime(progress, range.a, range.b);
-      if (time === range.time) continue;
-      range.time = time;
-      animation.currentTime = time;
+      if (scrub) scrubs.push(scrub);
+    }
+    lists.set(el, { at: last, scrubs });
+    return scrubs;
+  };
+
+  /** Tua các hoạt ảnh của một khối tới tiến độ `progress`; cái nào không đổi thì không đụng tới. */
+  const seek = (el: Element | null, progress: number, subtree = false) => {
+    if (!el) return;
+    for (const scrub of scrubsOf(el, subtree)) {
+      const time = scrubTime(progress, scrub.a, scrub.b);
+      if (time === scrub.time) continue;
+      scrub.time = time;
+      scrub.animation.currentTime = time;
     }
   };
 
@@ -132,8 +160,15 @@ export function startScrollEngine() {
     { rootMargin: "20% 0px" },
   );
 
+  // Cảnh mới tải xong, xoay máy hoặc đổi cỡ cửa sổ: hoạt ảnh có thể là cái mới nên phải hỏi lại.
+  const refresh = () => {
+    lists = new WeakMap();
+    kick();
+  };
+
   window.addEventListener("scroll", kick, { passive: true });
-  window.addEventListener("resize", kick);
+  window.addEventListener("resize", refresh);
+  window.addEventListener(SCENE_READY, refresh);
 
   return {
     /** Tìm các cảnh, mặt nước của trang vừa mở (gọi lại mỗi khi chuyển trang). */
@@ -143,7 +178,8 @@ export function startScrollEngine() {
     },
     stop() {
       window.removeEventListener("scroll", kick);
-      window.removeEventListener("resize", kick);
+      window.removeEventListener("resize", refresh);
+      window.removeEventListener(SCENE_READY, refresh);
       cancelAnimationFrame(raf);
       io.disconnect();
     },

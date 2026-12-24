@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { announceScene } from "@/lib/scrollEngine";
 import { at } from "@/lib/scrub";
 import { COLOR_SCALE } from "@/lib/site";
 import "./story.css";
@@ -14,6 +16,8 @@ const MATCH = 2;
  * Hoạt ảnh st-* ở story.css, chạy theo tay cuộn; mỗi bước chiếm 1/4 đoạn đường.
  */
 export function StoryScene() {
+  useEffect(announceScene, []);
+
   return (
     <svg viewBox="0 0 600 520" className="story-svg" aria-hidden>
       <defs>
