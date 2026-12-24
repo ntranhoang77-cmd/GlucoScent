@@ -32,9 +32,34 @@ export function nextEnergy(energy: number, speed: number, dt: number) {
   return energy + (target - energy) * (1 - Math.exp(-dt / (target > energy ? 80 : 460)));
 }
 
-/** Một chu kỳ sóng trong Waterline.tsx dài 200 đơn vị. */
+/** Một chu kỳ sóng trong Waterline.tsx: 200 đơn vị, bằng 1/8 bề rộng của lớp sóng. */
 const PERIOD = 200;
-const CALM = 0.012;
+/** Gợn dưới mức này thì đường kẻ mảnh lúc yên còn hiện, trên mức này chỉ còn sóng. */
+const FLAT = 0.16;
+
+/** Hoạt ảnh đứng yên để tua bằng currentTime (0…1000). */
+function still(el: Element, from: Keyframe, to: Keyframe) {
+  const animation = el.animate([from, to], { duration: 1000, fill: "both" });
+  animation.pause();
+  return animation;
+}
+
+/**
+ * Một mặt nước đang gợn. Tua hoạt ảnh thay vì sửa style: trình duyệt dời thẳng lớp hình trên card đồ họa,
+ * còn sửa style thì nó phải sắp lại lớp hình của cả trang ở từng khung hình.
+ */
+function wake(line: HTMLElement) {
+  const wave = line.firstElementChild;
+  const glint = wave?.lastElementChild;
+  const rest = line.lastElementChild;
+  if (!wave || !glint || !rest) return null;
+  return {
+    lift: still(wave, { transform: "scaleY(0)" }, { transform: "scaleY(1)" }),
+    drift: still(wave, { translate: "0 0" }, { translate: "-12.5% 0" }),
+    glint: still(glint, { opacity: 0 }, { opacity: 1 }),
+    rest: still(rest, { opacity: 1 }, { opacity: 0 }),
+  };
+}
 
 /** Hỏi trình duyệt danh sách hoạt ảnh khá tốn, nên chỉ hỏi lại sau chừng này mili giây (cảnh minh họa có thể tải muộn). */
 const REFRESH = 400;
@@ -65,6 +90,7 @@ export function startScrollEngine() {
 
   const manual = root.hasAttribute("data-scroll-js");
   const near = new Set<HTMLElement>();
+  const awake = new Map<HTMLElement, ReturnType<typeof wake>>();
   const known = new WeakMap<Animation, Scrub | null>();
   let lists = new WeakMap<Element, { at: number; scrubs: Scrub[] }>();
   let raf = 0;
@@ -73,12 +99,22 @@ export function startScrollEngine() {
   let energy = 0;
   let drift = 0;
 
+  /** Lắng hẳn (hoặc ra khỏi màn hình) thì bỏ hoạt ảnh, trả lại lớp hình; CSS lo phần đứng yên. */
+  const calm = (line: HTMLElement) => {
+    const water = awake.get(line);
+    if (water) Object.values(water).forEach((animation) => animation.cancel());
+    awake.delete(line);
+  };
+
   const ripple = (line: HTMLElement) => {
-    const wave = line.querySelector<SVGElement>("g");
-    const glint = line.querySelector<SVGElement>(".waterline-glint");
-    if (!wave || !glint) return;
-    wave.style.transform = `translate(${-(((drift % PERIOD) + PERIOD) % PERIOD)}px, 14px) scale(1, ${CALM + energy}) translate(0, -14px)`;
-    glint.style.opacity = energy.toFixed(3);
+    if (energy === 0) return calm(line);
+    if (!awake.has(line)) awake.set(line, wake(line));
+    const water = awake.get(line);
+    if (!water) return;
+    water.lift.currentTime = energy * 1000;
+    water.glint.currentTime = energy * 1000;
+    water.rest.currentTime = Math.min(1, energy / FLAT) * 1000;
+    water.drift.currentTime = ((((drift % PERIOD) + PERIOD) % PERIOD) / PERIOD) * 1000;
   };
 
   /** Các hoạt ảnh chạy theo tay cuộn của một khối, kèm đoạn --a → --b của từng cái. */
@@ -153,7 +189,10 @@ export function startScrollEngine() {
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) near.add(entry.target as HTMLElement);
-        else near.delete(entry.target as HTMLElement);
+        else {
+          near.delete(entry.target as HTMLElement);
+          calm(entry.target as HTMLElement);
+        }
       }
       kick();
     },
@@ -182,6 +221,7 @@ export function startScrollEngine() {
       window.removeEventListener(SCENE_READY, refresh);
       cancelAnimationFrame(raf);
       io.disconnect();
+      [...awake.keys()].forEach(calm);
     },
   };
 }

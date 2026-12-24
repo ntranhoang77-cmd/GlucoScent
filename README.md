@@ -52,6 +52,13 @@ Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng tr
 
 Quy tắc khi thêm hiệu ứng: chỉ đổi `transform`/`opacity`; nội dung phải đọc được khi tắt JavaScript, khi in và khi máy bật "Giảm chuyển động"; hoạt ảnh lặp vô hạn phải có `data-loop` để ngủ khi khuất.
 
+Để cuộn mượt trên máy yếu:
+
+- Muốn dời một nét trong hình vẽ thì tách nét đó thành `<svg>` riêng rồi dời cả `<svg>` (xem `FourIcons.tsx`, `StoryScene.tsx`). Dời `<g>`, `<path>` bên trong khiến trình duyệt tính lại bố cục ở từng khung hình.
+- Giá trị đổi theo từng khung hình thì tua một hoạt ảnh đang dừng bằng `currentTime` (xem `wake()` trong `scrollEngine.ts`), không ghi `style.transform`.
+- Phần nặng như 3D chỉ tải khi người xem đã dừng cuộn (`useDeferred3D.ts`).
+- Dải màu mờ dần về đúng màu đó với độ đục 0, không dùng `transparent`: Safari cũ sẽ pha xám.
+
 ## Triển khai lên Vercel
 
 1. Đăng nhập https://vercel.com bằng **Continue with GitHub**.

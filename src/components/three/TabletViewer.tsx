@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Rotate3d } from "lucide-react";
 import { useRef, useState } from "react";
 import { StagePoster } from "./StagePoster";
+import { TabletPicture } from "./TabletPicture";
 import { useDeferred3D } from "./useDeferred3D";
 
 /** Khối 3D (three.js) nằm ở gói riêng, chỉ tải khi cần. */
@@ -22,15 +23,9 @@ export function TabletViewer({ defaultShowSpecs, tapOnTouch }: TabletViewerProps
 
   return (
     <div ref={ref} className="relative h-full w-full" onPointerEnter={(e) => e.pointerType === "mouse" && start()}>
-      <StagePoster
-        src="/media/tablet.webp"
-        width={720}
-        height={720}
-        hidden={ready}
-        loading={started}
-        eager
-        className={started ? undefined : "float-soft"}
-      />
+      <StagePoster hidden={ready} loading={started}>
+        <TabletPicture still={started} />
+      </StagePoster>
       {started ? (
         <GlucoScentTablet3D defaultShowSpecs={defaultShowSpecs} onReady={() => setReady(true)} />
       ) : (

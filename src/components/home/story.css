@@ -1,17 +1,35 @@
-/* Cảnh minh họa 4 bước (StoryScene.tsx), tải cùng gói mã của cảnh. */
+/* Cảnh minh họa 4 bước (StoryScene.tsx), tải cùng gói mã của cảnh.
+   Kích thước trong hoạt ảnh tính theo --u: một đơn vị của bản vẽ 600 × 520. */
 
-/* Dùng `transform` vì đây là phần tử SVG. */
-.st-mid {
-  transform-box: fill-box;
-  transform-origin: center;
+.story-art {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: 600 / 520;
+  margin: auto;
+  container-type: inline-size;
 }
 
-.st-hand {
-  transform-origin: 452px 142px;
+.st-layer {
+  --u: calc(100cqw / 600);
+  position: absolute;
+  overflow: visible;
 }
 
-.st-tint {
-  fill: #dcf0fb;
+.st-tank,
+.st-bowl {
+  overflow: hidden;
+}
+
+.st-tank {
+  border-radius: 6.5% / 7.8313%;
+  background: #f4f9fd;
+}
+
+/* Nửa hình elip, trùng với nét BOWL */
+.st-bowl {
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  background: #edf4f9;
 }
 
 .st-label,
@@ -35,21 +53,21 @@
 
 @keyframes st-lid {
   from {
-    transform: translate(118px, -36px) rotate(9deg);
+    transform: translate(calc(118 * var(--u)), calc(-36 * var(--u))) rotate(9deg);
   }
 }
 
 @keyframes st-drop {
   0% {
-    transform: translateY(-196px) rotate(-9deg);
+    transform: translateY(calc(-196 * var(--u))) rotate(-9deg);
     animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
   }
   38% {
-    transform: translateY(-104px) rotate(7deg);
+    transform: translateY(calc(-104 * var(--u))) rotate(7deg);
     animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
   }
   78% {
-    transform: translateY(-14px) rotate(-3deg);
+    transform: translateY(calc(-14 * var(--u))) rotate(-3deg);
   }
   100% {
     transform: none;
@@ -81,7 +99,7 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(-82px);
+    transform: translateY(calc(-82 * var(--u)));
   }
 }
 
@@ -91,7 +109,7 @@
     transform: none;
   }
   50% {
-    transform: translateY(7px);
+    transform: translateY(calc(7 * var(--u)));
   }
 }
 
@@ -101,7 +119,7 @@
     transform: none;
   }
   34% {
-    transform: translateY(98px);
+    transform: translateY(calc(98 * var(--u)));
   }
 }
 
@@ -138,22 +156,16 @@
     transform: none;
   }
   40% {
-    transform: translateY(-20px);
+    transform: translateY(calc(-20 * var(--u)));
   }
   65% {
-    transform: translateY(9px);
+    transform: translateY(calc(9 * var(--u)));
   }
 }
 
 @keyframes st-tint {
-  0% {
-    fill: #dcf0fb;
-  }
-  45% {
-    fill: #bae6fd;
-  }
-  100% {
-    fill: #38bdf8;
+  from {
+    opacity: 0;
   }
 }
 
@@ -191,17 +203,17 @@
 @keyframes st-card {
   from {
     opacity: 0;
-    transform: translateX(46px) rotate(4deg);
+    transform: translateX(calc(46 * var(--u))) rotate(4deg);
   }
 }
 
 @keyframes st-marker {
   0% {
-    transform: translateX(-82px);
+    transform: translateX(calc(-82 * var(--u)));
   }
   35%,
   55% {
-    transform: translateX(-41px);
+    transform: translateX(calc(-41 * var(--u)));
   }
   100% {
     transform: none;

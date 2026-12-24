@@ -2,12 +2,14 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { foldDetails } from "@/lib/foldDetails";
 import { startScrollEngine } from "@/lib/scrollEngine";
 
 /**
  * Hiệu ứng dùng chung cho cả trang, mỗi loại một bộ lắng nghe:
  * - quầng sáng đi theo con trỏ trên các thẻ .glow (chỉ khi dùng chuột);
  * - vòng nước lan từ chỗ bấm trên các nút .press;
+ * - câu hỏi thường gặp mở ra, khép lại êm (lib/foldDetails.ts);
  * - mặt nước và các cảnh chạy theo thanh cuộn (lib/scrollEngine.ts);
  * - bấm quay lại hoặc tiến tới: trang hiện ngay ở đúng chỗ cũ, không trượt dài và không diễn lại hiệu ứng xuất hiện;
  * - đi bằng phím Tab tới một khối chưa hiện: khối đó hiện ngay;
@@ -74,6 +76,7 @@ export function SiteEffects() {
       button.dataset.press = button.dataset.press === "a" ? "b" : "a";
     };
     document.addEventListener("pointerdown", onDown, { passive: true });
+    document.addEventListener("click", foldDetails);
 
     let raf = 0;
     const onMove = (event: PointerEvent) => {
@@ -86,6 +89,7 @@ export function SiteEffects() {
     if (mouse) document.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("click", foldDetails);
       document.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(raf);
     };

@@ -12,9 +12,11 @@ export function FAQ() {
           <details key={item.id} className="group px-4" open={i === 0}>
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-[15px] font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">
               {item.question}
-              <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180" aria-hidden />
+              <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180 group-data-[folding]:rotate-0" aria-hidden />
             </summary>
-            <RichText text={item.answer} className="pb-4 text-[14px] leading-relaxed text-ink-soft" />
+            <div className="overflow-clip">
+              <RichText text={item.answer} className="pb-4 text-[14px] leading-relaxed text-ink-soft" />
+            </div>
           </details>
         ))}
       </div>

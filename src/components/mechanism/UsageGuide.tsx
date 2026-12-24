@@ -305,7 +305,18 @@ export function UsageGuide() {
         className="relative aspect-[4/3.6] overflow-hidden rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface via-white to-[#eaf1f7] shadow-sm sm:aspect-[4/3] lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
       >
         <div className="bg-clinical-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <StagePoster src="/media/toilet.webp" width={800} height={727} hidden={ready} loading={started} />
+        <StagePoster hidden={ready} loading={started}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
+          <img
+            src="/media/toilet.webp"
+            width={800}
+            height={727}
+            alt=""
+            decoding="async"
+            loading="lazy"
+            className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2"
+          />
+        </StagePoster>
         {started ? (
           <Toilet3DGuide
             className="absolute inset-0"
