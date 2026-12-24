@@ -841,7 +841,7 @@ html[data-motion] .fold[data-open="true"] .fold-list > li {
   height: 30%;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(transparent, rgb(56 189 248 / 0.4) 90%, #f0f9ff 98%, transparent);
+  background: linear-gradient(rgb(56 189 248 / 0), rgb(56 189 248 / 0.4) 90%, #f0f9ff 98%, rgb(240 249 255 / 0));
 }
 
 @media (min-width: 640px) {
