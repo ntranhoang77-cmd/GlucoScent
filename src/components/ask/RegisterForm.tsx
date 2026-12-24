@@ -231,7 +231,7 @@ export function RegisterForm() {
                     <span className="mt-2 whitespace-nowrap text-sm font-semibold text-brand">
                       {formatVnd(p.months * SITE.pricePerMonth)}
                     </span>
-                    {active && <CheckCircle2 className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" aria-hidden />}
+                    {active && <CheckCircle2 className="pick absolute right-2.5 top-2.5 h-4 w-4 text-brand" aria-hidden />}
                   </label>
                 );
               })}
@@ -342,7 +342,7 @@ export function RegisterForm() {
 
           <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl border border-slate-200/80 bg-surface p-4">
             <span className="flex gap-3">
-              <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+              <BellRing className={cn("mt-0.5 h-5 w-5 shrink-0 transition-colors", form.zaloReminder ? "shake text-accent" : "text-slate-400")} aria-hidden />
               <span>
                 <span className="block text-[15px] font-semibold text-ink">Nhắc lịch thay viên qua Zalo OA</span>
                 <span className="mt-0.5 block text-[13px] text-ink-soft">Nhắc thay viên kịp thời để việc theo dõi không bị gián đoạn.</span>
@@ -391,7 +391,9 @@ export function RegisterForm() {
           <div className="flex flex-col gap-4 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs text-slate-500">Tạm tính · {form.months} tháng</p>
-              <p className="text-2xl font-extrabold tracking-tight text-ink">{formatVnd(total)}</p>
+              <p key={total} className="tick text-2xl font-extrabold tracking-tight text-ink">
+                {formatVnd(total)}
+              </p>
             </div>
             <button
               type="submit"

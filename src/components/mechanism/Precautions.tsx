@@ -84,7 +84,7 @@ export function Precautions() {
                 {guide.levels.map((level) => (
                   <span
                     key={level}
-                    className="part-pop -ml-2 h-9 w-9 rounded-full border-2 border-white shadow-sm ring-1 ring-slate-300/70 first:ml-0"
+                    className="part-pop tint relative -ml-2 h-9 w-9 rounded-full border-2 border-white shadow-sm ring-1 ring-slate-300/70 first:ml-0"
                     style={{ backgroundColor: COLOR_SCALE[level].hex }}
                   />
                 ))}
@@ -160,7 +160,7 @@ export function Precautions() {
         <Reveal delay={0.08} className="rounded-3xl border border-rose-200 bg-rose-50/70 p-6 sm:p-7">
           <div className="flex items-center gap-3.5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white">
-              <Siren className="h-6 w-6" aria-hidden />
+              <Siren className="part-shake h-6 w-6" aria-hidden />
             </span>
             <h3 className="text-lg font-bold leading-snug text-ink">Gọi 115 ngay</h3>
           </div>

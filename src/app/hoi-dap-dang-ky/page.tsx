@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { BellRing, CalendarClock, MessageCircle, Package, Palette, Sparkles } from "lucide-react";
 import { AIChat } from "@/components/ask/AIChat";
 import { FAQ } from "@/components/ask/FAQ";
@@ -81,11 +82,11 @@ export default function AskAndRegisterPage() {
             <Reveal delay={0.06} className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6">
               <p className="text-sm font-semibold text-ink">Trong mỗi hộp</p>
               <ul className="mt-4 space-y-4">
-                {KIT.map((k) => {
+                {KIT.map((k, i) => {
                   const Icon = k.icon;
                   return (
                     <li key={k.title} className="flex gap-3.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
+                      <span style={{ "--d": 0.35 + i * 0.15 } as CSSProperties} className="part-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
                         <Icon className="h-5 w-5" aria-hidden />
                       </span>
                       <div>
