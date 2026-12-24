@@ -68,8 +68,8 @@ function looksLikeCeramic(sample: RegionSample) {
   return sample.used >= 12 && max >= 90 && (max - min) / max <= 0.45 && !(b > r && (b - r) / max > 0.15);
 }
 
-/** Khung vùng nước đang được đọc hoặc điểm sứ trắng người dùng chọn. */
-function Marker({ region, size, kind }: { region: Region; size: Size; kind: Tool }) {
+/** Khung vùng nước đang được đọc hoặc điểm sứ trắng người dùng chọn. `found`: vùng do máy tự quét ra, hiện sau vệt quét. */
+function Marker({ region, size, kind, found }: { region: Region; size: Size; kind: Tool; found?: boolean }) {
   return (
     <span
       aria-hidden
@@ -78,6 +78,7 @@ function Marker({ region, size, kind }: { region: Region; size: Size; kind: Tool
         kind === "water"
           ? "shadow-[0_0_0_2px_var(--color-brand),0_2px_10px_rgba(15,23,42,0.45)]"
           : "border-dashed shadow-[0_0_0_2px_rgba(15,23,42,0.6)]",
+        found && "scan-found",
       )}
       style={{
         left: `${(region.x / size.width) * 100}%`,
@@ -150,14 +151,25 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
     const body = bodyRef.current;
     const card = resultRef.current;
     if (!water || !body || !card) return;
-    const b = body.getBoundingClientRect();
-    const c = card.getBoundingClientRect();
-    if (c.bottom <= b.bottom) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    body.scrollBy({ top: Math.max(0, Math.min(c.bottom - b.bottom + 12, c.top - b.top - 12)), behavior: reduce ? "auto" : "smooth" });
+    const reveal = () => {
+      const b = body.getBoundingClientRect();
+      const c = card.getBoundingClientRect();
+      if (c.bottom <= b.bottom) return;
+      body.scrollBy({ top: Math.max(0, Math.min(c.bottom - b.bottom + 12, c.top - b.top - 12)), behavior: reduce ? "auto" : "smooth" });
+    };
+    // Ảnh vừa quét: đợi vệt quét chạy hết ảnh đã.
+    const timer = window.setTimeout(reveal, water.auto && !reduce ? 850 : 0);
+    return () => window.clearTimeout(timer);
   }, [water]);
 
-  const close = () => dialogRef.current?.close();
+  const close = () => {
+    const dialog = dialogRef.current;
+    if (!dialog?.open || "closing" in dialog.dataset) return;
+    dialog.dataset.closing = "";
+    // Chờ hộp thoại trượt đi rồi mới đóng hẳn (khớp với .sheet[data-closing] trong motion.css).
+    window.setTimeout(() => dialog.close(), dialog.getAnimations().length ? 230 : 0);
+  };
   const chooseFile = () => fileRef.current?.click();
 
   async function loadFile(file: File | undefined) {
@@ -301,12 +313,18 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
   return (
     <dialog
       ref={dialogRef}
+      onCancel={(e) => {
+        // Bấm hủy ở cửa sổ chọn ảnh cũng phát ra sự kiện này: không phải muốn đóng hộp thoại.
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        close();
+      }}
       onClose={onClose}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
       aria-labelledby="photo-analyzer-title"
       aria-describedby="photo-analyzer-desc"
-      className="m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-ink backdrop:bg-slate-900/60 open:flex open:flex-col sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-xl sm:rounded-[28px] sm:shadow-2xl"
+      className="sheet m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-ink backdrop:bg-slate-900/60 open:flex open:flex-col sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-xl sm:rounded-[28px] sm:shadow-2xl"
     >
       <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
@@ -455,7 +473,8 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               className={cn("absolute inset-0 block h-full w-full touch-manipulation", tool === "white" ? "cursor-cell" : "cursor-crosshair")}
             />
             {size && white?.region && <Marker region={white.region} size={size} kind="white" />}
-            {size && water && <Marker region={water.region} size={size} kind="water" />}
+            {size && water && <Marker region={water.region} size={size} kind="water" found={water.auto} />}
+            <span aria-hidden className="scan-beam" />
           </div>
 
           {hint && (
@@ -469,6 +488,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               <div
                 className={cn(
                   "rounded-2xl border p-4",
+                  water?.auto && "scan-result",
                   test.level > 0 ? "border-amber-200/80 bg-amber-50/60" : "border-emerald-200/80 bg-emerald-50/50",
                 )}
               >

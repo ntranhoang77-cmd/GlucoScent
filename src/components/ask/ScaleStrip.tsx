@@ -16,7 +16,7 @@ export function ScaleStrip({ position, className }: { position: number; classNam
     >
       <span
         aria-hidden
-        className="absolute top-0 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-brand"
+        className="needle absolute top-0 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-brand"
         style={{ left: `${left}%` }}
       />
       <div aria-hidden className="flex h-3 gap-[2px] overflow-hidden rounded-full bg-slate-200 p-px">

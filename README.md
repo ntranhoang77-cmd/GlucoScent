@@ -1,6 +1,6 @@
 # GlucoScent — Website giới thiệu sản phẩm
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS v4. Mô hình 3D dựng thủ công bằng Three.js / React Three Fiber (không dùng file .glb). Hoạt ảnh dùng Framer Motion.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS v4. Mô hình 3D dựng thủ công bằng Three.js / React Three Fiber (không dùng file .glb). Hoạt ảnh viết bằng CSS thuần (xem mục Hiệu ứng), không dùng thư viện ngoài.
 
 ## Chạy thử
 
@@ -38,6 +38,19 @@ GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → b
 Liên kết sâu tới một bước hướng dẫn: `/co-che-san-pham?buoc=4#huong-dan` (bước 1–4).
 
 Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng trang (`opengraph-image`), `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `apple-icon`. Trang chủ có dữ liệu cấu trúc schema.org (Organization + Product), trang hỏi đáp có FAQPage.
+
+## Hiệu ứng
+
+Ý tưởng chung là mặt nước: nước rút khi mở web, gợn sóng khi cuộn, nội dung nổi lên như viên nén nổi trên mặt két.
+
+| Tệp | Việc làm |
+|---|---|
+| `src/app/motion.css` | Cảnh mở web, kiểu xuất hiện của từng khối, hiệu ứng theo tay cuộn, hộp quét ảnh |
+| `src/lib/motionBoot.ts` | Đoạn mã nhỏ chạy đầu trang: máy có cho phép chuyển động không, có diễn cảnh mở web không, khối nào đã hiện |
+| `src/lib/scrollEngine.ts` | Bộ máy cuộn cho iPhone, iPad, Safari và trình duyệt chưa hỗ trợ `animation-timeline` |
+| `src/components/layout/SiteEffects.tsx` | Nối hiệu ứng với từng trang: quay lại đúng chỗ, tạm dừng hoạt ảnh đã cuộn khuất |
+
+Quy tắc khi thêm hiệu ứng: chỉ đổi `transform`/`opacity`; nội dung phải đọc được khi tắt JavaScript, khi in và khi máy bật "Giảm chuyển động"; hoạt ảnh lặp vô hạn phải có `data-loop` để ngủ khi khuất.
 
 ## Triển khai lên Vercel
 

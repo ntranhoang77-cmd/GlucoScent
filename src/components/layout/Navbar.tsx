@@ -22,7 +22,7 @@ export function Navbar() {
   return (
     <header className="site-header sticky top-0 z-50 border-b bg-white/85 backdrop-blur-xl">
       <nav aria-label="Điều hướng chính" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:gap-6">
-        <Link href="/" aria-label="GlucoScent — Trang chủ" className="shrink-0">
+        <Link href="/" aria-label="GlucoScent — Trang chủ" className="flex h-11 shrink-0 items-center">
           <Logo />
         </Link>
 

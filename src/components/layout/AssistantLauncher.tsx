@@ -101,7 +101,7 @@ export function AssistantLauncher() {
   useEffect(() => (hidden ? undefined : onOpenAssistant(show)), [hidden, show]);
 
   useEffect(() => {
-    // Xét lại lần hai, khi các khối hiện dần đã đứng yên.
+    // Xét lại thêm hai lần, vì các khối đang nổi lên còn dịch chuyển tới gần 2 giây sau khi cuộn.
     let timers: number[] = [];
     const dodge = () => {
       const button = buttonRef.current;
@@ -111,7 +111,7 @@ export function AssistantLauncher() {
     const onScroll = () => {
       setAtTop(window.scrollY < TOP_ZONE);
       timers.forEach(window.clearTimeout);
-      timers = [180, 800].map((wait) => window.setTimeout(dodge, wait));
+      timers = [180, 900, 1900].map((wait) => window.setTimeout(dodge, wait));
     };
     onScroll();
     const settled = window.setTimeout(dodge, 2000);

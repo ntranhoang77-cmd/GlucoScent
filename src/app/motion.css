@@ -17,6 +17,12 @@
   }
 }
 
+@keyframes gs-appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes word-up {
   from {
     opacity: 0.001;
@@ -110,16 +116,20 @@ html[data-instant] {
   }
 }
 
+/* Hai khung phủ kín màn hình lần lượt lo chiều ngang và chiều dọc, nên phần trăm ở đây là phần trăm màn hình */
 @keyframes intro-fly-x {
   from {
-    translate: calc(50cqw - var(--logo-x) - 60px) 0;
+    translate: calc(50% - var(--logo-x) - 20px) 0;
   }
 }
 
 @keyframes intro-fly-y {
   from {
-    transform: translateY(calc(45cqh - 72px)) scale(1);
+    translate: 0 calc(45% - 32px);
   }
+}
+
+@keyframes intro-shrink {
   to {
     transform: scale(0.3334);
   }
@@ -147,7 +157,13 @@ html[data-instant] {
   }
   100% {
     opacity: 0;
-    translate: 0 -44cqh;
+    translate: 0 -44vh;
+  }
+}
+
+@keyframes intro-fade {
+  to {
+    opacity: 0;
   }
 }
 
@@ -168,7 +184,8 @@ html[data-instant] {
     --intro: 0.66s;
   }
 
-  /* Đơn vị cqw, cqh đo theo đúng khung cảnh, không lệch vì thanh cuộn (Windows) hay thanh địa chỉ co giãn (iPhone) */
+  /* Vị trí tính bằng phần trăm của khung này nên không lệch vì thanh cuộn (Windows) hay thanh địa chỉ co giãn (iPhone).
+     Không dùng đơn vị cqw, cqh: chúng bắt trình duyệt dàn trang thêm một lượt trước lần vẽ đầu tiên. */
   html[data-intro] .intro {
     position: fixed;
     inset: 0;
@@ -176,7 +193,7 @@ html[data-instant] {
     display: block;
     overflow: hidden;
     pointer-events: none;
-    container-type: size;
+    contain: strict;
   }
 
   html[data-intro="skip"] .intro {
@@ -192,7 +209,7 @@ html[data-instant] {
 
   .intro-depth {
     position: absolute;
-    inset: 0 0 -6cqh;
+    inset: 0 0 -6%;
     background: linear-gradient(#38bdf8, #0284c7 30%, var(--color-brand) 68%, var(--color-brand-deep));
   }
 
@@ -238,35 +255,50 @@ html[data-instant] {
     animation-delay: 0.32s;
   }
 
-  /* Đích đến là đúng chỗ logo trên thanh điều hướng (40px, cách mép trên 12px) */
-  .intro-mark {
-    --logo-x: calc(max(0px, (100cqw - 80rem) / 2) + 1.25rem);
+  .intro-mark,
+  .intro-mark > span {
     position: absolute;
-    top: 12px;
-    left: var(--logo-x);
-    width: 120px;
-    height: 120px;
-    transform-origin: 0 0;
+    inset: 0;
+    animation: intro-fly-y 0.86s cubic-bezier(0.7, 0, 0.25, 1) 0.52s both;
+  }
+
+  .intro-mark {
+    --logo-x: calc(max(0px, (100% - 80rem) / 2) + 1.25rem);
     animation:
       intro-fly-x 0.86s cubic-bezier(0.55, 0, 0.1, 1) 0.52s both,
-      intro-fly-y 0.86s cubic-bezier(0.7, 0, 0.25, 1) 0.52s both,
       intro-hide 0s linear 1.4s forwards;
   }
 
-  .intro-mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
+  /* Đích đến là đúng chỗ logo trên thanh điều hướng: 40px, cách mép trên 12px, tâm trùng nhau */
+  .intro-mark img,
+  .intro-mark > span::before {
+    position: absolute;
+    top: -28px;
+    left: calc(var(--logo-x) - 40px);
+    width: 120px;
+    height: 120px;
+    max-width: none;
     border-radius: 999px;
+    animation:
+      intro-pop 0.42s var(--ease-soft) both,
+      intro-shrink 0.86s cubic-bezier(0.7, 0, 0.25, 1) 0.52s both;
+  }
+
+  /* Viền trắng và bóng đổ tan dần trước khi logo hạ xuống, để lúc đổi sang logo thật không bị giật */
+  .intro-mark > span::before {
+    content: "";
     box-shadow:
       0 0 0 5px rgb(255 255 255 / 0.92),
       0 24px 60px -12px rgb(8 58 102 / 0.7);
-    animation: intro-pop 0.42s var(--ease-soft) both;
+    animation:
+      intro-pop 0.42s var(--ease-soft) both,
+      intro-shrink 0.86s cubic-bezier(0.7, 0, 0.25, 1) 0.52s both,
+      intro-fade 0.3s linear 1s forwards;
   }
 
   @media (min-width: 640px) {
     .intro-mark {
-      --logo-x: calc(max(0px, (100cqw - 80rem) / 2) + 2rem);
+      --logo-x: calc(max(0px, (100% - 80rem) / 2) + 2rem);
     }
   }
 
@@ -624,6 +656,96 @@ html[data-instant] {
 html[data-motion] .fold[data-open="true"] .fold-list > li {
   --rise: 14px;
   animation: gs-rise 0.45s var(--ease-soft) calc(var(--n, 0) * 0.05s + 0.06s) both;
+}
+
+/* ---------- Hộp quét ảnh màu nước (ask/PhotoAnalyzer.tsx) ----------
+   Điện thoại: trượt lên từ đáy; máy tính: tiến lại gần. Mở ảnh xong thì một vệt sáng quét qua ảnh,
+   rồi khung tròn khoanh vùng nước, thẻ kết quả nổi lên và kim chỉ trượt tới đúng mức màu. */
+@keyframes sheet-in {
+  from {
+    opacity: var(--sheet-from, 1);
+    translate: 0 var(--sheet-y, 100%);
+    scale: var(--sheet-scale, 1);
+  }
+  /* Đặc lại sớm để chữ của trang phía sau không lộ qua */
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes scan-beam {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 340%;
+  }
+}
+
+@keyframes scan-found {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+
+@keyframes needle {
+  from {
+    left: 10%;
+  }
+}
+
+.scan-beam {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(transparent, rgb(56 189 248 / 0.4) 90%, #f0f9ff 98%, transparent);
+}
+
+@media (min-width: 640px) {
+  .sheet {
+    --sheet-from: 0;
+    --sheet-y: 24px;
+    --sheet-scale: 0.95;
+  }
+}
+
+html[data-motion] {
+  .sheet[open] {
+    animation: sheet-in 0.42s var(--ease-soft);
+
+    &::backdrop {
+      animation: gs-appear 0.3s;
+    }
+  }
+
+  .sheet[data-closing] {
+    animation: sheet-in 0.24s ease-in reverse both;
+
+    &::backdrop {
+      animation: gs-appear 0.24s reverse both;
+    }
+  }
+
+  .scan-beam {
+    opacity: 1;
+    animation: scan-beam 0.9s cubic-bezier(0.45, 0, 0.4, 1) 0.12s both;
+  }
+
+  .scan-found {
+    animation: scan-found 0.45s var(--ease-soft) 0.72s both;
+  }
+
+  .scan-result {
+    --needle: 0.95s;
+    animation: surface 0.6s var(--ease-soft) 0.78s both;
+  }
+
+  .needle {
+    animation: needle 0.8s var(--ease-soft) var(--needle, 0.2s) backwards;
+  }
 }
 
 /* ---------- Đăng ký thành công: dấu tích bật lên, hai vòng nước lan ra ---------- */

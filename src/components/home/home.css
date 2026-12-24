@@ -176,12 +176,6 @@
   }
 }
 
-@keyframes gs-appear {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes step-focus {
   0%,
   100% {

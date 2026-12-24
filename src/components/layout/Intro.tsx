@@ -35,8 +35,10 @@ export function Intro() {
       <span className="intro-ring" />
       <span className="intro-ring" data-second />
       <div className="intro-mark">
-        {/* eslint-disable-next-line @next/next/no-img-element -- cùng ảnh logo ở thanh điều hướng, không tải thêm */}
-        <img src="/brand/logo-mark.webp" alt="" width={240} height={240} decoding="async" />
+        <span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- cùng ảnh logo ở thanh điều hướng, không tải thêm */}
+          <img src="/brand/logo-mark.webp" alt="" width={240} height={240} decoding="async" />
+        </span>
       </div>
     </div>
   );
