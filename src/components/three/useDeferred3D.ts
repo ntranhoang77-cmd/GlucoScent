@@ -32,7 +32,10 @@ const SEEN = 0.45;
  */
 export function useDeferred3D(ref: RefObject<HTMLElement | null>, { tapOnTouch = false } = {}) {
   const [started, setStarted] = useState(false);
+  const [broken, setBroken] = useState(false);
   const start = useCallback(() => setStarted(true), []);
+  /** Khối 3D không tải được: ảnh tĩnh ở lại, trang vẫn dùng bình thường. */
+  const giveUp = useCallback(() => setBroken(true), []);
 
   useEffect(() => {
     const el = ref.current;
@@ -73,5 +76,5 @@ export function useDeferred3D(ref: RefObject<HTMLElement | null>, { tapOnTouch =
     };
   }, [ref, started, start, tapOnTouch]);
 
-  return { started, start };
+  return { started, start, broken, giveUp };
 }

@@ -3,12 +3,14 @@
 import dynamic from "next/dynamic";
 import { Rotate3d } from "lucide-react";
 import { useRef, useState } from "react";
+import { SafePart } from "@/components/ui/SafePart";
+import { patient } from "@/lib/patient";
 import { StagePoster } from "./StagePoster";
 import { TabletPicture } from "./TabletPicture";
 import { useDeferred3D } from "./useDeferred3D";
 
 /** Khối 3D (three.js) nằm ở gói riêng, chỉ tải khi cần. */
-const GlucoScentTablet3D = dynamic(() => import("./GlucoScentTablet3D"), { ssr: false });
+const GlucoScentTablet3D = dynamic(() => patient(() => import("./GlucoScentTablet3D")), { ssr: false });
 
 type TabletViewerProps = {
   defaultShowSpecs?: boolean;
@@ -18,16 +20,18 @@ type TabletViewerProps = {
 
 export function TabletViewer({ defaultShowSpecs, tapOnTouch }: TabletViewerProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const { started, start } = useDeferred3D(ref, { tapOnTouch });
+  const { started, start, broken, giveUp } = useDeferred3D(ref, { tapOnTouch });
   const [ready, setReady] = useState(false);
 
   return (
     <div ref={ref} className="relative h-full w-full" onPointerEnter={(e) => e.pointerType === "mouse" && start()}>
-      <StagePoster hidden={ready} loading={started}>
+      <StagePoster hidden={ready} loading={started && !broken}>
         <TabletPicture still={started} />
       </StagePoster>
       {started ? (
-        <GlucoScentTablet3D defaultShowSpecs={defaultShowSpecs} onReady={() => setReady(true)} />
+        <SafePart onFail={giveUp}>
+          <GlucoScentTablet3D defaultShowSpecs={defaultShowSpecs} onReady={() => setReady(true)} />
+        </SafePart>
       ) : (
         <button type="button" onClick={start} className="group absolute inset-0 flex items-end justify-start p-3 text-left sm:p-4">
           <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200/80 bg-white/90 px-4 text-sm font-semibold text-brand shadow-sm transition group-hover:border-sky-300 group-active:scale-[0.97]">

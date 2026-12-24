@@ -2,8 +2,16 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { SafePart } from "@/components/ui/SafePart";
+import { patient } from "@/lib/patient";
 
-const StoryScene = dynamic(() => import("./StoryScene").then((m) => m.StoryScene), { ssr: false });
+const StoryScene = dynamic(() => patient(() => import("./StoryScene")).then((m) => m.StoryScene), { ssr: false });
+
+/** Cảnh không tải được thì còn ảnh tĩnh; chữ của từng bước vẫn chạy theo tay cuộn. */
+const STILL = (
+  // eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn
+  <img src="/media/toilet.webp" width={800} height={727} alt="" className="absolute inset-0 m-auto h-full w-auto max-w-none" />
+);
 
 /**
  * Chỗ đặt cảnh minh họa 4 bước. Cảnh chỉ hiện khi có hiệu ứng (home.css), nên tải sau khi trang đã mở xong
@@ -26,5 +34,13 @@ export function StoryStage() {
     };
   }, []);
 
-  return <div className="story-stage">{ready && <StoryScene />}</div>;
+  return (
+    <div className="story-stage">
+      {ready && (
+        <SafePart fallback={STILL}>
+          <StoryScene />
+        </SafePart>
+      )}
+    </div>
+  );
 }

@@ -4,19 +4,21 @@ import dynamic from "next/dynamic";
 import { ArrowUp, Camera, MessageSquarePlus, ShieldCheck, Square, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { LogoMark } from "@/components/layout/Logo";
+import { ReloadNote, SafePart } from "@/components/ui/SafePart";
 import type { AgentEvent } from "@/lib/agent";
 import { PHOTO_RESULT_ACTIONS } from "@/lib/assistant";
 import type { ChatTurn } from "@/lib/chatInput";
 import { sendPrefill } from "@/lib/orderPrefill";
 import { COLOR_SCALE } from "@/lib/site";
 import { cn } from "@/lib/cn";
+import { BRIEF, patient } from "@/lib/patient";
 import { ChatBubble } from "./ChatBubble";
 import { ChatStarter } from "./ChatStarter";
 import { MAX_LEVEL, groupTurns, isAction, isSource, loadConversation, nextId, saveConversation, type ChatMessage } from "./chatStore";
 import type { PhotoResult } from "./PhotoAnalyzer";
 import { useSpeech } from "./useSpeech";
 
-const PhotoAnalyzer = dynamic(() => import("./PhotoAnalyzer").then((m) => m.PhotoAnalyzer), { ssr: false });
+const PhotoAnalyzer = dynamic(() => patient(() => import("./PhotoAnalyzer"), BRIEF).then((m) => m.PhotoAnalyzer), { ssr: false });
 
 type Mode = "unknown" | "ai" | "offline";
 const STATUS: Record<Mode, string> = {
@@ -217,7 +219,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
 
   const panel = variant === "panel";
   return (
-    <div className={cn("flex flex-col overflow-hidden bg-white", panel ? "h-full" : "rounded-[28px] border border-slate-200/80 shadow-sm")}>
+    <div className={cn("relative flex flex-col overflow-hidden bg-white", panel ? "h-full" : "rounded-[28px] border border-slate-200/80 shadow-sm")}>
       <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <span className="relative shrink-0">
@@ -327,7 +329,17 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
         </p>
       </div>
 
-      {photoOpen && <PhotoAnalyzer onClose={() => setPhotoOpen(false)} onResult={(result) => void addPhotoResult(result)} />}
+      {photoOpen && (
+        <SafePart
+          fallback={
+            <ReloadNote onClose={() => setPhotoOpen(false)} className="absolute inset-0 z-20">
+              Chưa mở được phần quét ảnh vì mạng không ổn định. Kiểm tra kết nối rồi tải lại trang nhé, cuộc trò chuyện vẫn được giữ.
+            </ReloadNote>
+          }
+        >
+          <PhotoAnalyzer onClose={() => setPhotoOpen(false)} onResult={(result) => void addPhotoResult(result)} />
+        </SafePart>
+      )}
     </div>
   );
 }

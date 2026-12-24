@@ -4,11 +4,15 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { MessageCircleQuestion } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { ReloadNote, SafePart } from "@/components/ui/SafePart";
 import { onOpenAssistant } from "@/lib/assistantBus";
+import { BRIEF, patient } from "@/lib/patient";
 import { syncScrollLock } from "@/lib/scrollLock";
 
 const loadChat = () => import("@/components/ask/AIChat");
-const AIChat = dynamic(() => loadChat().then((m) => m.AIChat), {
+/** Tải trước khi người dùng sắp bấm; rớt mạng thì thôi, lúc mở thật sẽ thử lại. */
+const warmUp = () => void loadChat().catch(() => undefined);
+const AIChat = dynamic(() => patient(loadChat, BRIEF).then((m) => m.AIChat), {
   ssr: false,
   loading: () => (
     <div className="flex h-full items-center justify-center gap-1.5 bg-white" role="status" aria-label="Đang mở trợ lý">
@@ -153,9 +157,9 @@ export function AssistantLauncher() {
         ref={buttonRef}
         type="button"
         onClick={() => show()}
-        onPointerEnter={() => void loadChat()}
-        onPointerDown={() => void loadChat()}
-        onFocus={() => void loadChat()}
+        onPointerEnter={warmUp}
+        onPointerDown={warmUp}
+        onFocus={warmUp}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-open={open}
@@ -182,7 +186,11 @@ export function AssistantLauncher() {
           setOpen(false);
         }}
       >
-        {used && <AIChat variant="panel" onClose={close} question={question} />}
+        {used && (
+          <SafePart fallback={<ReloadNote onClose={close}>Chưa mở được trợ lý vì mạng không ổn định. Kiểm tra kết nối rồi tải lại trang nhé.</ReloadNote>}>
+            <AIChat variant="panel" onClose={close} question={question} />
+          </SafePart>
+        )}
       </dialog>
     </>
   );

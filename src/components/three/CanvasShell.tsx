@@ -2,8 +2,9 @@
 
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, type CanvasProps } from "@react-three/fiber";
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
+import { SafePart } from "@/components/ui/SafePart";
 import { cn } from "@/lib/cn";
 
 type CanvasShellProps = {
@@ -16,19 +17,6 @@ type CanvasShellProps = {
   onReady?: () => void;
   label: string;
 };
-
-class CanvasErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
 
 /** Đợi vài khung hình đầu (dựng vật liệu, ánh sáng) rồi mới báo sẵn sàng. */
 function FirstFrames({ onDone }: { onDone: () => void }) {
@@ -122,7 +110,7 @@ export function CanvasShell({
       ) : (
         <>
           {mounted && supported && (
-            <CanvasErrorBoundary fallback={fallback}>
+            <SafePart fallback={fallback}>
               <Canvas
                 key={canvasKey}
                 className="!absolute inset-0"
@@ -136,7 +124,7 @@ export function CanvasShell({
                 <PerformanceMonitor onDecline={() => setMaxDpr(LIGHT)} />
                 {children}
               </Canvas>
-            </CanvasErrorBoundary>
+            </SafePart>
           )}
           {contextLost && (
             <p aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] font-medium text-slate-500">

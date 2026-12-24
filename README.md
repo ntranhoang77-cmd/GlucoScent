@@ -57,6 +57,7 @@ Quy tắc khi thêm hiệu ứng: chỉ đổi `transform`/`opacity`; nội dung
 - Muốn dời một nét trong hình vẽ thì tách nét đó thành `<svg>` riêng rồi dời cả `<svg>` (xem `FourIcons.tsx`, `StoryScene.tsx`). Dời `<g>`, `<path>` bên trong khiến trình duyệt tính lại bố cục ở từng khung hình.
 - Giá trị đổi theo từng khung hình thì tua một hoạt ảnh đang dừng bằng `currentTime` (xem `wake()` trong `scrollEngine.ts`), không ghi `style.transform`.
 - Phần nặng như 3D chỉ tải khi người xem đã dừng cuộn (`useDeferred3D.ts`).
+- Phần tải riêng bằng `dynamic()` thì nạp qua `patient()` (rớt mạng tự thử lại) và bọc trong `SafePart`, để hỏng một phần không kéo sập cả trang.
 - Dải màu mờ dần về đúng màu đó với độ đục 0, không dùng `transparent`: Safari cũ sẽ pha xám.
 
 ## Triển khai lên Vercel

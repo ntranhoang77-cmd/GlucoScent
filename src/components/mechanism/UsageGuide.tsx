@@ -20,6 +20,8 @@ import { useCallback, useEffect, useRef, useState, type ComponentType, type Reac
 import { ColorScaleSimulator } from "./ColorScaleSimulator";
 import { StagePoster } from "@/components/three/StagePoster";
 import { useDeferred3D } from "@/components/three/useDeferred3D";
+import { SafePart } from "@/components/ui/SafePart";
+import { patient } from "@/lib/patient";
 import {
   TIMELINE,
   segment,
@@ -30,7 +32,7 @@ import { COLOR_SCALE } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { scrollToElement } from "@/lib/scroll";
 
-const Toilet3DGuide = dynamic(() => import("@/components/three/Toilet3DGuide"), { ssr: false });
+const Toilet3DGuide = dynamic(() => patient(() => import("@/components/three/Toilet3DGuide")), { ssr: false });
 
 type StepInfo = {
   id: GuideStep;
@@ -244,7 +246,7 @@ export function UsageGuide() {
   const stageRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
-  const { started, start } = useDeferred3D(stageRef);
+  const { started, start, broken, giveUp } = useDeferred3D(stageRef);
   const running = visible && ready;
 
   useEffect(() => {
@@ -305,7 +307,7 @@ export function UsageGuide() {
         className="relative aspect-[4/3.6] overflow-hidden rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface via-white to-[#eaf1f7] shadow-sm sm:aspect-[4/3] lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
       >
         <div className="bg-clinical-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-        <StagePoster hidden={ready} loading={started}>
+        <StagePoster hidden={ready} loading={started && !broken}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
           <img
             src="/media/toilet.webp"
@@ -318,14 +320,16 @@ export function UsageGuide() {
           />
         </StagePoster>
         {started ? (
-          <Toilet3DGuide
-            className="absolute inset-0"
-            step={step}
-            level={level}
-            clock={clock}
-            resetViewKey={resetViewKey}
-            onReady={() => setReady(true)}
-          />
+          <SafePart onFail={giveUp}>
+            <Toilet3DGuide
+              className="absolute inset-0"
+              step={step}
+              level={level}
+              clock={clock}
+              resetViewKey={resetViewKey}
+              onReady={() => setReady(true)}
+            />
+          </SafePart>
         ) : (
           <button
             type="button"
