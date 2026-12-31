@@ -3,8 +3,9 @@
  * để hai bên luôn chấp nhận / từ chối cùng một dữ liệu.
  */
 
-export const PLAN_MONTHS = [1, 3, 6] as const;
-export type PlanMonths = (typeof PLAN_MONTHS)[number];
+/** Số viên trong mỗi gói đặt trước. */
+export const PLAN_SIZES = [1, 3, 6] as const;
+export type PlanSize = (typeof PLAN_SIZES)[number];
 
 /** 34 tỉnh, thành (gợi ý trong form và để Trợ lý nhận ra địa danh khách nhắc tới). */
 export const PROVINCES = [
@@ -32,6 +33,7 @@ export type RegisterInput = {
   province: string;
   address: string;
   note: string;
+  /** Số viên trong gói. Giữ tên `months` vì các đơn đã lưu trong kho dùng tên này. */
   months: number;
   zaloReminder: boolean;
   consent: boolean;
@@ -42,7 +44,7 @@ export type RegisterErrors = Partial<Record<keyof RegisterInput | "form", string
 const PHONE_RE = /^(0|\+?84)(3|5|7|8|9)\d{8}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const isPlanMonths = (value: number): value is PlanMonths => (PLAN_MONTHS as readonly number[]).includes(value);
+export const isPlanSize = (value: number): value is PlanSize => (PLAN_SIZES as readonly number[]).includes(value);
 
 /** Cắt khoảng trắng thừa và giới hạn độ dài; giá trị không phải chuỗi → "". */
 export function cleanText(value: unknown, max: number) {
@@ -64,7 +66,7 @@ export function validateRegistration(input: RegisterInput): RegisterErrors {
   if (input.email.trim() && !EMAIL_RE.test(input.email.trim())) errors.email = "Email chưa hợp lệ.";
   if (!input.province.trim()) errors.province = "Vui lòng nhập tỉnh/thành.";
   if (input.address.trim().length < 5) errors.address = "Vui lòng nhập địa chỉ nhận hàng.";
-  if (!isPlanMonths(input.months)) errors.months = "Vui lòng chọn gói.";
+  if (!isPlanSize(input.months)) errors.months = "Vui lòng chọn gói.";
   if (!input.consent) errors.consent = "Vui lòng đồng ý để chúng tôi liên hệ xác nhận.";
   return errors;
 }

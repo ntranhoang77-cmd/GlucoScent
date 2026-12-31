@@ -73,10 +73,33 @@ describe("trợ lý trả lời tại chỗ", () => {
   });
 
   it("điền sẵn đơn nhưng không tự gửi", () => {
-    const events = ask("Đặt giúp mình gói 3 tháng, tên Nguyễn Văn An, sđt 0912 345 678, ở Đà Nẵng");
+    const events = ask("Đặt giúp mình gói 3 viên, tên Nguyễn Văn An, sđt 0912 345 678, ở Đà Nẵng");
     expect(prefillOf(events)).toEqual({ months: 3, name: "Nguyễn Văn An", phone: "0912345678", province: "Đà Nẵng" });
-    expect(textOf(events)).toMatch(/chưa được gửi/);
+    expect(textOf(events)).toMatch(/gói 3 viên \(240\.000đ\)[\s\S]*chưa được gửi/i);
     expect(prefillOf(ask("Giá bao nhiêu và đặt mua ở đâu?"))).toBeUndefined();
+  });
+
+  it("gói tính theo số viên: nói rõ khi khách nhắn theo tháng hoặc số viên không có gói", () => {
+    const byMonth = ask("Đặt giúp mình gói 3 tháng");
+    expect(prefillOf(byMonth)).toEqual({ months: 3 });
+    expect(textOf(byMonth)).toMatch(/không theo tháng[\s\S]*gói 3 viên \(240\.000đ\)/i);
+
+    for (const text of ["cho mình đặt 2 viên", "đặt hai viên nhé", "mua cho mẹ 10 viên"]) {
+      const events = ask(text);
+      expect(prefillOf(events), text).toEqual({});
+      expect(textOf(events), text).toContain("gói 1, 3 và 6 viên");
+    }
+    expect(prefillOf(ask("lấy cho mình 6 viên, sđt 0912 345 678, ở Huế"))).toEqual({ months: 6, phone: "0912345678", province: "Huế" });
+    expect(textOf(ask("cho mình đặt ba viên"))).toMatch(/^Mình đã điền sẵn[\s\S]*gói 3 viên/i);
+  });
+
+  it("hỏi cần mấy viên thì trả lời, không tự soạn đơn", () => {
+    for (const text of ["mua 3 tháng cần mấy viên", "6 tháng cần bao nhiêu viên", "dùng 3 tháng thì mua mấy viên"]) {
+      const events = ask(text);
+      expect(prefillOf(events), text).toBeUndefined();
+      expect(textOf(events), text).toContain("tùy số lần xả");
+    }
+    expect(prefillOf(ask("mua cho mẹ nằm viện dùng được không"))).toBeUndefined();
   });
 
   it("trả lời đủ hai ý trong một câu hỏi", () => {

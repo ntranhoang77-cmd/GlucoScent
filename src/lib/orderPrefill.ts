@@ -1,4 +1,4 @@
-import { FIELD_LIMITS, cleanText, isPhone, isPlanMonths, normalizePhone } from "./registerSchema";
+import { FIELD_LIMITS, cleanText, isPhone, isPlanSize, normalizePhone } from "./registerSchema";
 
 /** Trợ lý AI → form đặt trước: điền sẵn thông tin, người dùng tự xem lại và gửi. */
 export type OrderPrefill = { name?: string; phone?: string; province?: string; address?: string; note?: string; months?: number };
@@ -18,7 +18,7 @@ export function cleanPrefill(raw: unknown): OrderPrefill {
   const phone = cleanText(input.phone, FIELD_LIMITS.phone);
   if (isPhone(phone)) order.phone = normalizePhone(phone);
   const months = Number(input.months);
-  if (isPlanMonths(months)) order.months = months;
+  if (isPlanSize(months)) order.months = months;
   return order;
 }
 

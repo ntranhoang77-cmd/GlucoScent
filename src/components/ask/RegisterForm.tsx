@@ -2,13 +2,18 @@
 
 import { ArrowRight, BellRing, CheckCircle2, Loader2, MessageCircle, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { FIELD_LIMITS, PLAN_MONTHS, PROVINCES, validateRegistration } from "@/lib/registerSchema";
+import { FIELD_LIMITS, PLAN_SIZES, PROVINCES, validateRegistration } from "@/lib/registerSchema";
 import { onPrefill } from "@/lib/orderPrefill";
 import { SITE, formatVnd } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { scrollToElement } from "@/lib/scroll";
 
-const PLANS = PLAN_MONTHS.map((months) => ({ months, label: `${months} tháng`, detail: `${months} viên nén` }));
+const PLANS = PLAN_SIZES.map((tablets) => ({
+  tablets,
+  label: `${tablets} viên`,
+  // Dấu cách không ngắt dòng: thẻ hẹp thì xuống dòng sau chữ "Lên tới".
+  detail: `Lên tới ${(tablets * SITE.flushesPerTablet).toLocaleString("vi-VN")}\u00a0lần\u00a0xả`,
+}));
 
 type FormState = {
   name: string;
@@ -17,6 +22,7 @@ type FormState = {
   province: string;
   address: string;
   note: string;
+  /** Số viên trong gói. */
   months: number;
   zaloReminder: boolean;
   consent: boolean;
@@ -110,7 +116,7 @@ export function RegisterForm() {
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
-  const total = form.months * SITE.pricePerMonth;
+  const total = form.months * SITE.pricePerTablet;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -165,7 +171,7 @@ export function RegisterForm() {
               <dd className="mt-0.5 font-mono text-[15px] font-semibold text-ink">{success.code}</dd>
             </div>
             <div className="bg-surface px-4 py-3">
-              <dt className="text-xs text-slate-500">Tạm tính ({success.months} tháng)</dt>
+              <dt className="text-xs text-slate-500">Tạm tính ({success.months} viên)</dt>
               <dd className="mt-0.5 whitespace-nowrap text-[15px] font-semibold text-ink">{formatVnd(success.total)}</dd>
             </div>
           </dl>
@@ -207,29 +213,29 @@ export function RegisterForm() {
           )}
           <fieldset>
             <legend className="text-sm font-semibold text-ink">Chọn gói trải nghiệm</legend>
-            <div className="mt-2 grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="mt-2 grid gap-2 min-[350px]:grid-cols-3 sm:gap-3">
               {PLANS.map((p) => {
-                const active = form.months === p.months;
+                const active = form.months === p.tablets;
                 return (
                   <label
-                    key={p.months}
+                    key={p.tablets}
                     className={cn(
-                      "relative flex cursor-pointer flex-col rounded-2xl border p-3 transition sm:p-4",
+                      "relative flex cursor-pointer flex-col rounded-2xl border px-2 py-3 transition min-[380px]:px-3 sm:p-4",
                       active ? "border-brand bg-mist/50 ring-4 ring-sky-100" : "border-slate-200 hover:border-sky-300",
                     )}
                   >
                     <input
                       type="radio"
                       name="months"
-                      value={p.months}
+                      value={p.tablets}
                       checked={active}
-                      onChange={() => set("months", p.months)}
+                      onChange={() => set("months", p.tablets)}
                       className="sr-only"
                     />
                     <span className="text-[15px] font-bold text-ink">{p.label}</span>
                     <span className="mt-0.5 text-xs text-ink-soft">{p.detail}</span>
-                    <span className="mt-2 whitespace-nowrap text-sm font-semibold text-brand">
-                      {formatVnd(p.months * SITE.pricePerMonth)}
+                    <span className="mt-auto whitespace-nowrap pt-2 text-[13px] font-semibold text-brand min-[380px]:text-sm">
+                      {formatVnd(p.tablets * SITE.pricePerTablet)}
                     </span>
                     {active && <CheckCircle2 className="pick absolute right-2.5 top-2.5 h-4 w-4 text-brand" aria-hidden />}
                   </label>
@@ -390,7 +396,7 @@ export function RegisterForm() {
 
           <div className="flex flex-col gap-4 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs text-slate-500">Tạm tính · {form.months} tháng</p>
+              <p className="text-xs text-slate-500">Tạm tính · {form.months} viên</p>
               <p key={total} className="tick text-2xl font-extrabold tracking-tight text-ink">
                 {formatVnd(total)}
               </p>

@@ -6,6 +6,8 @@ import { matchEntries } from "@/lib/agent";
 import { HEALTH, SOURCES } from "@/lib/health";
 import { KNOWLEDGE, LIBRARY, entryById, questionsOf } from "@/lib/knowledge";
 import { PHRASES } from "@/lib/phrases";
+import { PLAN_SIZES } from "@/lib/registerSchema";
+import { SITE, formatVnd } from "@/lib/site";
 
 const SRC = path.resolve(__dirname, "../..");
 
@@ -86,6 +88,15 @@ describe("quy tắc nội dung", () => {
     for (const file of sourceFiles(SRC)) {
       const text = readFileSync(file, "utf8");
       for (const re of BANNED) expect(re.test(text), `${path.relative(SRC, file)} chứa ${re}`).toBe(false);
+    }
+  });
+
+  it("gói bán theo số viên, giá trong câu trả lời khớp với form", () => {
+    const answer = entryById("price")!.answer;
+    for (const size of PLAN_SIZES) expect(answer).toContain(`${size} viên (${formatVnd(size * SITE.pricePerTablet)})`);
+    for (const file of sourceFiles(SRC)) {
+      const byMonth = readFileSync(file, "utf8").match(/theo tháng:|mỗi tháng 1 viên|\}\/tháng|số tháng (?:phù hợp|sử dụng[^ ]* và)|(?:months|size)\} tháng/);
+      expect(byMonth?.[0], path.relative(SRC, file)).toBeUndefined();
     }
   });
 

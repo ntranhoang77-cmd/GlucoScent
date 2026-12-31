@@ -292,7 +292,7 @@ export function Lifecycle() {
 
         <p className="mt-4 text-xs leading-relaxed text-slate-500">
           Mỗi viên dùng được lên tới {MAX_FLUSHES} lần xả; thời gian dùng thực tế tùy số lần xả của gia đình. Chi phí chỉ{" "}
-          {formatVnd(COST_PER_FLUSH)} cho mỗi lần xả (khoảng {formatVnd(SITE.pricePerMonth)} một viên).
+          {formatVnd(COST_PER_FLUSH)} cho mỗi lần xả (khoảng {formatVnd(SITE.pricePerTablet)} một viên).
         </p>
         <Link
           href="/hoi-dap-dang-ky#dang-ky"

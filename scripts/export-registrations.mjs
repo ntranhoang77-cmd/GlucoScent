@@ -29,7 +29,7 @@ const COLUMNS = [
   ["province", "Tỉnh/Thành"],
   ["address", "Địa chỉ"],
   ["note", "Ghi chú"],
-  ["months", "Số tháng"],
+  ["months", "Số viên"],
   ["total", "Tạm tính (đ)"],
   ["zaloReminder", "Nhắc lịch Zalo"],
 ];

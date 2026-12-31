@@ -6,8 +6,9 @@ import {
   isRateLimited,
   rememberSubmission,
   saveRegistration,
+  submissionKey,
 } from "@/lib/registrations";
-import { isPlanMonths, normalizePhone, sanitizeRegistration, validateRegistration } from "@/lib/registerSchema";
+import { isPlanSize, normalizePhone, sanitizeRegistration, validateRegistration } from "@/lib/registerSchema";
 import { SITE } from "@/lib/site";
 
 /**
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
 
   const input = sanitizeRegistration(body);
   const { months } = input;
-  const total = (isPlanMonths(months) ? months : 1) * SITE.pricePerMonth;
+  const total = (isPlanSize(months) ? months : 1) * SITE.pricePerTablet;
 
   // Bẫy bot: trường ẩn "website" chỉ bot mới điền → giả vờ thành công, không lưu.
   if (typeof body.website === "string" && body.website.trim()) {
@@ -44,7 +45,8 @@ export async function POST(request: Request) {
   }
 
   const phone = normalizePhone(input.phone);
-  const duplicate = findRecentDuplicate(phone);
+  const submission = submissionKey({ ...input, phone });
+  const duplicate = findRecentDuplicate(submission);
   if (duplicate) {
     return Response.json({ ok: true, code: duplicate.code, total: duplicate.total, duplicate: true });
   }
@@ -66,8 +68,8 @@ export async function POST(request: Request) {
       consent: true,
       source: request.headers.get("referer") ?? "",
     });
-    rememberSubmission(phone, code, total);
-    console.info(`[register] ${code} đã lưu qua ${via} (${months} tháng, ${input.province})`);
+    rememberSubmission(submission, code, total);
+    console.info(`[register] ${code} đã lưu qua ${via} (${months} viên, ${input.province})`);
     return Response.json({ ok: true, code, total });
   } catch (err) {
     console.error("[register] Không lưu được đơn đặt trước:", err instanceof StorageError ? err.message : err);

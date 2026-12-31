@@ -108,10 +108,10 @@ Chạy hoàn toàn trên trình duyệt. `src/lib/waterDetect.ts` tự tìm vùn
 `/api/register` kiểm tra dữ liệu, chống spam rồi lưu đơn. Chỉ cần một nơi lưu thành công là đơn được tính là đã nhận.
 
 - **Kho Blob riêng tư** (`BLOB_READ_WRITE_TOKEN`): mỗi đơn là một tệp JSON trong `orders/`. Đây là bản gốc.
-- **Webhook** (`REGISTER_WEBHOOK_URL`, tuỳ chọn): gửi thêm mỗi đơn dạng JSON `{ "type": "glucoscent.registration", "data": { code, createdAt, name, phone, email, province, address, note, months, total, zaloReminder, consent, source } }`.
+- **Webhook** (`REGISTER_WEBHOOK_URL`, tuỳ chọn): gửi thêm mỗi đơn dạng JSON `{ "type": "glucoscent.registration", "data": { code, createdAt, name, phone, email, province, address, note, months, total, zaloReminder, consent, source } }`. `months` là số viên trong gói (tên cũ, giữ để đọc được các đơn đã lưu).
 - **Không có cả hai:** ghi vào `data/registrations.jsonl` (đã có trong `.gitignore`), chỉ dùng khi chạy trên máy hoặc máy chủ tự quản. Dùng `npm run export:csv` để xuất ra bảng tính.
 - **Kiểm tra dữ liệu:** form và API dùng chung một bộ quy tắc (`src/lib/registerSchema.ts`).
-- **Chống spam, chống trùng:** trường ẩn bẫy bot; mỗi IP gửi tối đa 5 lần trong 10 phút; cùng số điện thoại gửi lại trong 10 phút nhận lại mã đơn cũ. Hai giới hạn này nằm trong bộ nhớ của từng tiến trình.
+- **Chống spam, chống trùng:** trường ẩn bẫy bot; mỗi IP gửi tối đa 5 lần trong 10 phút; gửi lại y hệt một đơn trong 10 phút thì nhận lại mã cũ (đổi gói hay sửa địa chỉ là đơn mới). Hai giới hạn này nằm trong bộ nhớ của từng tiến trình.
 
 ### Bảng đơn: Google Sheets, Excel
 
@@ -123,6 +123,8 @@ Chạy hoàn toàn trên trình duyệt. `src/lib/waterDetect.ts` tự tìm vùn
 
 Bấm **Cho phép truy cập** một lần, sau đó bảng tự làm mới khoảng mỗi giờ. Cần tệp Excel thì chọn **Tệp → Tải xuống → Microsoft Excel**, hoặc thêm `&tai=1` vào đường dẫn để tải CSV. Thêm `&kiemtra=1` để kiểm tra kho lưu có ghi và đọc được không. Ai có đường dẫn kèm khóa đều xem được đơn, nên không chia sẻ; lộ khóa thì đổi `ORDERS_EXPORT_KEY` rồi triển khai lại.
 
+Cả bảng do một công thức đổ ra nên không xóa riêng từng đơn hay gõ xen vào được. Bảng của GlucoScent đặt công thức này ở tab ẩn `Dữ liệu gốc`; tab `Đơn đăng ký` có mỗi ô một công thức trỏ cố định (`$A$2`) sang tab đó, thêm cột **Trạng thái** dạng thả, nên xóa hàng và sắp xếp thoải mái. Không xóa hàng hay sắp xếp trong tab `Dữ liệu gốc`, vì đơn sẽ lệch khỏi trạng thái.
+
 ### Muốn đơn hiện ngay trong Google Sheets (webhook)
 
 Tạo Google Sheet, chọn **Tiện ích mở rộng → Apps Script**, dán đoạn sau, rồi **Triển khai → Ứng dụng web** (Ai có quyền truy cập: *Bất kỳ ai*). Dán URL nhận được vào `REGISTER_WEBHOOK_URL`.
@@ -132,7 +134,7 @@ function doPost(e) {
   const d = JSON.parse(e.postData.contents).data;
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow(["Mã", "Thời gian", "Họ tên", "SĐT", "Email", "Tỉnh/TP", "Địa chỉ", "Ghi chú", "Số tháng", "Tạm tính", "Nhắc Zalo"]);
+    sheet.appendRow(["Mã", "Thời gian", "Họ tên", "SĐT", "Email", "Tỉnh/TP", "Địa chỉ", "Ghi chú", "Số viên", "Tạm tính", "Nhắc Zalo"]);
   }
   // Dấu ' ở đầu giữ nội dung khách nhập ở dạng chữ: số 0 đầu SĐT không bị mất,
   // và nội dung bắt đầu bằng "=" không bị Google Sheets chạy như công thức.

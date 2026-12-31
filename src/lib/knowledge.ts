@@ -184,8 +184,8 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "price",
     question: "Giá bao nhiêu và đặt mua ở đâu?",
     answer:
-      "Mỗi viên GlucoScent có giá khoảng 80.000đ (gói theo tháng, mỗi tháng 1 viên) và dùng được lên tới 500 lần xả — chỉ khoảng 160đ cho mỗi lần xả. Bạn có thể đặt trước ngay tại mục “Đăng ký mua” trên trang này và chọn nhận nhắc lịch thay viên qua Zalo OA.",
-    ask: ["giá bao nhiêu", "bao nhiêu tiền một viên", "mua ở đâu", "đặt mua thế nào", "chi phí một lần xả", "giá gói 3 tháng", "giá gói 6 tháng", "có bán ở nhà thuốc không", "mua GlucoScent ở đâu", "có khuyến mãi không", "đăng ký mua sản phẩm", "sản phẩm có đắt không", "mắc không"],
+      "Mỗi viên GlucoScent có giá khoảng 80.000đ và dùng được lên tới 500 lần xả — chỉ khoảng 160đ cho mỗi lần xả. Có 3 gói: 1 viên (80.000đ), 3 viên (240.000đ) và 6 viên (480.000đ). Bạn có thể đặt trước ngay tại mục “Đăng ký mua” trên trang này và chọn nhận nhắc lịch thay viên qua Zalo OA.",
+    ask: ["giá bao nhiêu", "bao nhiêu tiền một viên", "mua ở đâu", "đặt mua thế nào", "chi phí một lần xả", "giá gói 3 viên", "giá gói 6 viên", "giá gói 3 tháng", "có những gói nào", "có bán ở nhà thuốc không", "mua GlucoScent ở đâu", "có khuyến mãi không", "đăng ký mua sản phẩm", "sản phẩm có đắt không", "mắc không"],
     next: ["after-order", "duration", "multi-toilet"],
     faq: true,
     actions: [ACTION.order],

@@ -21,7 +21,7 @@ const COLUMNS: Array<[string, (r: Registration) => string | number]> = [
   ["Email", (r) => r.email],
   ["Tỉnh/Thành", (r) => r.province],
   ["Địa chỉ", (r) => r.address],
-  ["Gói (tháng)", (r) => r.months],
+  ["Gói (viên)", (r) => r.months],
   ["Tạm tính (đ)", (r) => r.total],
   ["Nhắc lịch Zalo", (r) => (r.zaloReminder ? "Có" : "Không")],
   ["Ghi chú", (r) => r.note],

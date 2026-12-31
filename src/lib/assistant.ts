@@ -59,7 +59,7 @@ export const TOPICS = [
   {
     id: "san-pham",
     label: "GlucoScent",
-    questions: ["GlucoScent dùng như thế nào?", "Nước xanh nhạt, mình đang mang thai thì sao?", "Nhà 4 người dùng một viên được bao lâu?", "Đặt giúp mình gói 3 tháng"],
+    questions: ["GlucoScent dùng như thế nào?", "Nước xanh nhạt, mình đang mang thai thì sao?", "Nhà 4 người dùng một viên được bao lâu?", "Đặt giúp mình gói 3 viên"],
   },
   {
     id: "hoi-chung",

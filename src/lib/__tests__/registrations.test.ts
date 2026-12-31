@@ -38,10 +38,10 @@ describe("createOrderCode", () => {
 
 describe("chống trùng đơn", () => {
   it("trả lại mã cũ trong 10 phút, quá hạn thì bỏ qua", () => {
-    rememberSubmission("0900000001", "GS-TEST22", 80000, 0);
-    expect(findRecentDuplicate("0900000001", 60_000)?.code).toBe("GS-TEST22");
-    expect(findRecentDuplicate("0900000001", 11 * 60_000)).toBeNull();
-    expect(findRecentDuplicate("0900000002", 0)).toBeNull();
+    rememberSubmission("don-1", "GS-TEST22", 80000, 0);
+    expect(findRecentDuplicate("don-1", 60_000)?.code).toBe("GS-TEST22");
+    expect(findRecentDuplicate("don-1", 11 * 60_000)).toBeNull();
+    expect(findRecentDuplicate("don-2", 0)).toBeNull();
   });
 });
 

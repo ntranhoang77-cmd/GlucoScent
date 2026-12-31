@@ -32,7 +32,7 @@ export function HomeJsonLd() {
     image: `${SITE.url}/opengraph-image`,
     offers: {
       "@type": "Offer",
-      price: SITE.pricePerMonth,
+      price: SITE.pricePerTablet,
       priceCurrency: "VND",
       availability: "https://schema.org/PreOrder",
       url: `${SITE.url}/hoi-dap-dang-ky#dang-ky`,

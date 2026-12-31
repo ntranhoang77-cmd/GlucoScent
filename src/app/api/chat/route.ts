@@ -3,6 +3,7 @@ import { AGENT_TOOLS, knowledgeAsContext, planAnswer, referencesFor, runTool, ty
 import { MAX_BODY_CHARS, parseChatBody, type ChatTurn } from "@/lib/chatInput";
 import { lookUpTopic } from "@/lib/lookup";
 import { clientIp, createRateLimiter } from "@/lib/rateLimit";
+import { PLAN_SIZES } from "@/lib/registerSchema";
 import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
 import { TABLET_SPEC } from "@/lib/tablet";
 
@@ -68,7 +69,7 @@ Quy tắc nội dung bắt buộc:
 Thông tin sản phẩm:
 - Viên nén trắng, hình trụ rỗng lõi: đường kính ngoài ${TABLET_SPEC.outerDiameterMm} mm, lõi rỗng ${TABLET_SPEC.innerDiameterMm} mm, cao ${TABLET_SPEC.heightMm} mm, khối lượng khoảng ${TABLET_SPEC.weightG} g.
 - Mỗi viên dùng được lên tới ${SITE.flushesPerTablet} lần xả, tan dần đều qua từng lần xả; tự tiêu sinh học, Zero Medical Waste. Không nêu số ngày hay số tháng sử dụng cố định cho một viên: thời gian dùng tùy số lần xả của gia đình.
-- Giá: khoảng ${formatVnd(SITE.pricePerMonth)} mỗi viên (gói theo tháng: 1, 3 hoặc 6 tháng, mỗi tháng 1 viên), tức chỉ khoảng ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả. Đặt trước tại mục "Đăng ký mua" trên trang Hỏi đáp & Đăng ký; có thể chọn nhắc lịch thay viên qua Zalo OA để việc theo dõi không bị gián đoạn.
+- Giá: khoảng ${formatVnd(SITE.pricePerTablet)} mỗi viên, tức chỉ khoảng ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả. Có gói ${PLAN_SIZES.join(", ")} viên, giá mỗi viên như nhau; gói tính theo số viên, không theo tháng. Đặt trước tại mục "Đăng ký mua" trên trang Hỏi đáp & Đăng ký; có thể chọn nhắc lịch thay viên qua Zalo OA để việc theo dõi không bị gián đoạn.
 - Khẩu hiệu: "Phát hiện sớm, an tâm mỗi ngày". Giải pháp "4 KHÔNG": không lấy máu, không thao tác, không tốn kém, không gián đoạn.
 - Đọc màu từ ảnh: nút máy ảnh trong khung trò chuyện. Trình duyệt tự quét vùng nước, cân bằng màu theo sứ trắng, so với thang 5 mức ngay trên thiết bị (ảnh không tải lên máy chủ). Chụp thêm ảnh trong cùng lần thử thì các ảnh được gộp lại để kết quả đồng nhất. Bạn không xem được ảnh; chỉ biết mức màu khi người dùng gửi vào cuộc trò chuyện.
 - Cột màu đối chiếu 5 mức trong hộp: Trắng/Trong (bình thường) → Xanh nhạt → Xanh vừa → Xanh dương → Xanh biển đậm.

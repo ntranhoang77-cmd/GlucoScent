@@ -25,7 +25,7 @@ const ITEMS: Array<{
   {
     title: "Không tốn kém",
     lead: `Chỉ ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả`,
-    body: `Một viên khoảng ${formatVnd(SITE.pricePerMonth)} dùng được lên tới ${SITE.flushesPerTablet} lần xả.`,
+    body: `Một viên khoảng ${formatVnd(SITE.pricePerTablet)} dùng được lên tới ${SITE.flushesPerTablet} lần xả.`,
     icon: SmallCost,
   },
   {

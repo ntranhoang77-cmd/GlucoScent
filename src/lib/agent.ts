@@ -9,7 +9,7 @@ import { EMERGENCY_TEXT, SITUATIONS, adviceText, isSituation, situationText, typ
 import { bareIntent } from "./intent";
 import { urgentReply } from "./urgent";
 import { cleanPrefill, type OrderPrefill } from "./orderPrefill";
-import { PLAN_MONTHS, PROVINCES, isPlanMonths } from "./registerSchema";
+import { PLAN_SIZES, PROVINCES, isPlanSize } from "./registerSchema";
 import { PRICE_PER_FLUSH, SITE, formatVnd } from "./site";
 import { crisisReply, smallTalk } from "./smalltalk";
 import { expandShorthand, normalizeVi } from "./text";
@@ -90,7 +90,7 @@ export const AGENT_TOOLS = [
         phone: { type: "string", description: "Số điện thoại Việt Nam" },
         province: { type: "string", description: "Tỉnh hoặc thành phố" },
         address: { type: "string", description: "Địa chỉ nhận hàng" },
-        months: { type: "integer", enum: [...PLAN_MONTHS], description: "Gói theo tháng" },
+        months: { type: "integer", enum: [...PLAN_SIZES], description: "Số viên trong gói" },
         note: { type: "string", description: "Ghi chú của khách" },
       },
     },
@@ -173,7 +173,7 @@ function estimateUsage(flushesPerDay: number): ToolResult {
       `Với khoảng **${n} lần xả mỗi ngày**:`,
       `- Một viên (lên tới ${SITE.flushesPerTablet} lần xả) dùng được tối đa khoảng **${days} ngày**.`,
       `- Chi phí khoảng **${formatVnd(n * PRICE_PER_FLUSH)} mỗi ngày**, tức chỉ ${formatVnd(PRICE_PER_FLUSH)} mỗi lần xả.`,
-      ...(days < 30 ? ["- Gói theo tháng có 1 viên mỗi tháng, nên nhà bạn có thể cần thêm viên."] : []),
+      ...(days < 30 ? ["- Để đỡ phải đặt lại, bạn có thể chọn gói 3 hoặc 6 viên."] : []),
       "Đây là ước tính, thời gian thực tế tùy số lần xả của gia đình.",
     ].join("\n"),
     events: [
@@ -193,7 +193,7 @@ const ORDER_FIELDS = [
 function prefillOrder(input: unknown): ToolResult {
   const order = cleanPrefill(input);
   const filled = [
-    ...(order.months ? [`gói ${order.months} tháng (${formatVnd(order.months * SITE.pricePerMonth)})`] : []),
+    ...(order.months ? [`gói ${order.months} viên (${formatVnd(order.months * SITE.pricePerTablet)})`] : []),
     ...ORDER_FIELDS.flatMap(([key, label]) => (order[key] ? [`${label}: ${order[key]}`] : [])),
   ];
   const missing = ORDER_FIELDS.flatMap(([key, label]) => (order[key] ? [] : [label]));
@@ -274,9 +274,10 @@ const BUY_VERBS = ["dat mua", "dat hang", "dat truoc", "dat don", "dang ky mua",
 const BUY_INTENT = ["minh muon", "toi muon", "em muon", "minh can", "cho minh", "cho toi", "cho em", "giup minh", "giup toi", "giup em", "len don", "chot don", "dat ngay", "mua ngay"];
 /** Mua thứ khác (máy đo, thuốc, que thử…) thì không phải đặt GlucoScent. */
 const OTHER_GOODS = ["may do", "que thu", "thuoc", "insulin", "sua", "bao hiem", "gao", "duong an kieng"];
-/** "Đặt 1 viên thử", "lấy 3 gói". */
-const BUY_COUNT = / (?:dat|lay|mua) (?:thu |truoc )?(?:\d{1,2}|mot|hai|ba|sau) (?:vien|goi|hop|bo) /;
-const ASKING_PRICE = ["giam gia", "khuyen mai", "uu dai", "re hon", "bao nhieu tien", "gia bao nhieu", "het bao nhieu", "gia the nao"];
+/** "Đặt 1 viên thử", "lấy 3 gói", "lấy cho mình 6 viên". */
+const BUY_COUNT = / (?:dat|lay|mua) (?:(?:cho|giup) \w+ |thu |truoc )?(?:\d{1,4}|mot|hai|ba|bon|sau) (?:vien|goi|hop|bo) /;
+/** Hỏi giá hoặc hỏi cần mấy viên thì chưa phải đặt. */
+const JUST_ASKING = ["giam gia", "khuyen mai", "uu dai", "re hon", "bao nhieu tien", "gia bao nhieu", "het bao nhieu", "gia the nao", "may vien", "bao nhieu vien"];
 const PROVINCE_ALIASES: Array<[string, readonly string[]]> = [
   ["TP. Hồ Chí Minh", ["ho chi minh", "sai gon", "tphcm", "hcm", "tp hcm"]],
   ...PROVINCES.filter((p) => !p.startsWith("TP.")).map((p): [string, readonly string[]] => [p, [normalizeVi(p)]]),
@@ -288,17 +289,34 @@ const notBuying = (text: string) => {
   return /(?<!\p{L})m(?:ùa|ưa|úa)(?!\p{L})/iu.test(t) && !/(?<!\p{L})mua(?!\p{L})/iu.test(t);
 };
 
+/** Không có "năm": bỏ dấu thì "năm viên" trùng với "nằm viện". */
+const COUNT_WORDS: Record<string, number> = { mot: 1, hai: 2, ba: 3, bon: 4, sau: 6 };
+
+/** Số viên khách nhắn: "3 viên", "hai viên". Ai quen gọi "gói 3 tháng" thì hiểu là 3 viên và được báo lại (sizeNote). */
+function askedSize(q: string) {
+  const [, count = "", unit] = q.match(/ (\d{1,4}) (vien|thang) /) ?? q.match(/ (mot|hai|ba|bon|sau) (vien) /) ?? [];
+  return { size: COUNT_WORDS[count] ?? Number(count), byMonth: unit === "thang" };
+}
+
+/** Khách nhắn theo tháng, hoặc số viên không có gói tương ứng: nói rõ để khách tự chọn lại trên form. */
+function sizeNote(q: string) {
+  const { size, byMonth } = askedSize(q);
+  if (!size || (isPlanSize(size) && !byMonth)) return "";
+  return isPlanSize(size)
+    ? `Gói tính theo số viên, không theo tháng, nên mình chọn sẵn gói ${size} viên. Bạn đổi lại được trên form.\n\n`
+    : `Hiện có gói ${PLAN_SIZES.slice(0, -1).join(", ")} và ${PLAN_SIZES.at(-1)} viên. Cần số khác thì bạn chọn gói gần nhất rồi ghi vào ô ghi chú nhé.\n\n`;
+}
+
 function parseOrder(text: string, asked: string): OrderPrefill | null {
   const q = notBuying(text) ? asked.replace(/ mua(?= )/g, "") : asked;
   if (!(has(q, BUY_VERBS) || BUY_COUNT.test(q)) || has(q, OTHER_GOODS)) return null;
   const phone = text.match(/(?:\+?84|0)(?:[\s.-]?\d){9}(?!\d)/)?.[0];
-  const months = Number(q.match(/ (\d{1,2}) (?:thang|vien) /)?.[1] ?? 0);
+  const { size } = askedSize(q);
   const name = text.match(/(?:tên(?: (?:mình|tôi|em))?(?: là)?:?|mình là|tôi là|em là)\s+(\p{Lu}\p{L}*(?:\s+\p{Lu}\p{L}*){0,4})/u)?.[1];
   const address = text.match(/địa chỉ(?: là)?:?\s*([^\n;]{5,}?)(?=\s*(?:[;\n]|, ?(?:sđt|số điện thoại|đt)|\.\s|\.?$))/iu)?.[1];
-  if (!phone && !isPlanMonths(months) && !name && !has(q, BUY_INTENT) && !BUY_COUNT.test(q)) return null;
-  // "Mua 6 tháng có giảm giá không?" là hỏi giá, chưa phải đặt.
-  if (!phone && !name && has(q, ASKING_PRICE)) return null;
-  return cleanPrefill({ phone, months, name, address, province: PROVINCE_ALIASES.find(([, words]) => has(q, words))?.[0] });
+  if (!phone && !isPlanSize(size) && !name && !has(q, BUY_INTENT) && !BUY_COUNT.test(q)) return null;
+  if (!phone && !name && has(q, JUST_ASKING)) return null;
+  return cleanPrefill({ phone, months: size, name, address, province: PROVINCE_ALIASES.find(([, words]) => has(q, words))?.[0] });
 }
 
 /** Vừa mở đơn xong, người dùng nhắn tiếp họ tên, số điện thoại, địa chỉ: gộp với câu đặt hàng trước đó. */
@@ -579,7 +597,7 @@ export function planAnswer(turns: readonly ChatTurn[], now = new Date()): Plan {
   if (talk?.sure && !numbers) return only(talk.text, ...(talk.next ? [{ type: "suggest" as const, questions: questionsOf(talk.next) }] : []));
 
   const order = parseOrder(question, q) ?? continueOrder(turns);
-  if (order) use(prefillOrder(order));
+  if (order) use(prefillOrder(order), sizeNote(q));
 
   const inContext = order || numbers ? null : answerInContext(q, turns);
   if (inContext) return { events: [{ type: "text", text: inContext.text }, ...inContext.events], lookup: false, question };

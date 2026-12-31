@@ -25,6 +25,7 @@ vi.mock("@vercel/blob", () => ({
 }));
 
 import { GET } from "@/app/api/orders/route";
+import { POST } from "@/app/api/register/route";
 import { ordersToCsv } from "@/lib/ordersCsv";
 import { listRegistrations } from "@/lib/registrationStore";
 import { saveRegistration, type Registration } from "@/lib/registrations";
@@ -92,10 +93,25 @@ describe("lưu và xuất đơn đặt trước", () => {
     await expect(saveRegistration(order("GS-BBB222", "2026-12-23T10:00:00.000Z"))).rejects.toThrow();
   });
 
+  it("gửi lại y hệt thì giữ mã cũ, đặt thêm gói khác cùng số điện thoại là đơn mới", async () => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    const form = { name: "Khách Thử", phone: "0987 000 111", province: "Huế", address: "1 Đường Thử", months: 1, consent: true };
+    const send = async (body: object) =>
+      (await POST(new Request("https://gluco.test/api/register", { method: "POST", body: JSON.stringify(body) }))).json();
+
+    const first = await send(form);
+    expect(first).toMatchObject({ ok: true, total: 80_000 });
+    expect(await send({ ...form, phone: "+84987000111" })).toMatchObject({ code: first.code, total: 80_000 });
+    const more = await send({ ...form, months: 6 });
+    expect(more).toMatchObject({ ok: true, total: 480_000 });
+    expect(more.code).not.toBe(first.code);
+    expect((await listRegistrations()).map((o) => o.months).sort()).toEqual([1, 6]);
+  });
+
   it("CSV: giờ Việt Nam, giữ số 0 đầu, chặn chèn công thức", () => {
     const csv = ordersToCsv([order("GS-AAA222", "2026-12-22T17:30:00.000Z", { name: '=HYPERLINK("x")', note: 'gọi "sau 18h"' })]);
     const [header, row] = csv.split("\r\n");
-    expect(header.startsWith("Mã đơn,Thời gian (giờ VN),Họ tên,Số điện thoại")).toBe(true);
+    expect(header).toBe("Mã đơn,Thời gian (giờ VN),Họ tên,Số điện thoại,Email,Tỉnh/Thành,Địa chỉ,Gói (viên),Tạm tính (đ),Nhắc lịch Zalo,Ghi chú");
     expect(row).toBe(`GS-AAA222,2026-12-23 00:30,"'=HYPERLINK(""x"")",0912 345 678,,Hà Nội,"12 Phố Huế, Hai Bà Trưng",3,240000,Có,"gọi ""sau 18h"""`);
   });
 

@@ -1,5 +1,6 @@
-import { createHmac, randomInt } from "node:crypto";
+import { createHash, createHmac, randomInt } from "node:crypto";
 import { clientIp, createRateLimiter } from "./rateLimit";
+import type { RegisterInput } from "./registerSchema";
 import { appendToFile, hasBlobStore, saveToBlob } from "./registrationStore";
 
 /**
@@ -22,6 +23,7 @@ export type Registration = {
   province: string;
   address: string;
   note: string;
+  /** Số viên trong gói (tên cũ, giữ để đọc được các đơn đã lưu). */
   months: number;
   total: number;
   zaloReminder: boolean;
@@ -76,21 +78,24 @@ export async function saveRegistration(record: Registration): Promise<string> {
 /* ---------------- Chống spam đơn giản (bộ nhớ trong tiến trình) ---------------- */
 
 const WINDOW_MS = 10 * 60 * 1000;
-const recentByPhone = new Map<string, { code: string; total: number; at: number }>();
+const recent = new Map<string, { code: string; total: number; at: number }>();
 
 /** true nếu IP đã gửi quá 5 đơn trong 10 phút gần nhất. */
 export const isRateLimited = createRateLimiter({ limit: 5, windowMs: WINDOW_MS });
 
-/** Cùng số điện thoại gửi lại trong 10 phút (bấm 2 lần, mạng chập chờn…) → trả lại mã cũ thay vì tạo đơn trùng. */
-export function findRecentDuplicate(phone: string, now = Date.now()) {
-  const hit = recentByPhone.get(phone);
+/** Dấu nhận dạng nội dung đơn. Đổi gói, sửa địa chỉ hay thêm ghi chú thì thành đơn khác. */
+export const submissionKey = (input: RegisterInput) => createHash("sha256").update(JSON.stringify(input)).digest("hex");
+
+/** Gửi lại y hệt trong 10 phút (bấm 2 lần, mạng chập chờn…) → trả lại mã cũ thay vì tạo đơn trùng. */
+export function findRecentDuplicate(key: string, now = Date.now()) {
+  const hit = recent.get(key);
   return hit && now - hit.at < WINDOW_MS ? hit : null;
 }
 
-export function rememberSubmission(phone: string, code: string, total: number, now = Date.now()) {
-  recentByPhone.set(phone, { code, total, at: now });
-  if (recentByPhone.size > 5000) {
-    for (const [key, v] of recentByPhone) if (now - v.at >= WINDOW_MS) recentByPhone.delete(key);
+export function rememberSubmission(key: string, code: string, total: number, now = Date.now()) {
+  recent.set(key, { code, total, at: now });
+  if (recent.size > 5000) {
+    for (const [old, v] of recent) if (now - v.at >= WINDOW_MS) recent.delete(old);
   }
 }
 

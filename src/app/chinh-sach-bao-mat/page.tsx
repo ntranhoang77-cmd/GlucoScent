@@ -84,7 +84,7 @@ export default function PrivacyPage() {
           <Block id="thu-thap" title="1. Thông tin chúng tôi thu thập" icon={FileText}>
             <p>
               <strong>Khi bạn đăng ký đặt trước:</strong> họ tên, số điện thoại (Zalo), email (nếu bạn điền), tỉnh/thành phố,
-              địa chỉ nhận hàng, ghi chú, số tháng sử dụng và lựa chọn nhận nhắc lịch qua Zalo OA.
+              địa chỉ nhận hàng, ghi chú, số viên đặt mua và lựa chọn nhận nhắc lịch qua Zalo OA.
             </p>
             <p>
               <strong>Khi bạn trò chuyện với trợ lý AI:</strong> nội dung câu hỏi được gửi tới máy chủ để tạo câu trả lời.

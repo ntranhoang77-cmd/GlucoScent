@@ -6,7 +6,7 @@ describe("vòng đời viên nén (theo lần xả)", () => {
   it("mỗi viên dùng lên tới 500 lần xả, chỉ 160đ/lần", () => {
     expect(MAX_FLUSHES).toBe(500);
     expect(PRICE_PER_FLUSH).toBe(160);
-    expect(COST_PER_FLUSH * MAX_FLUSHES).toBe(SITE.pricePerMonth);
+    expect(COST_PER_FLUSH * MAX_FLUSHES).toBe(SITE.pricePerTablet);
   });
 
   it("mỗi lần xả thuộc đúng một giai đoạn, phủ kín 0–500", () => {

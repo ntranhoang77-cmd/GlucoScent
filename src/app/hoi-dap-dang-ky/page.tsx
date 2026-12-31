@@ -77,7 +77,7 @@ export default function AskAndRegisterPage() {
             <SectionHeading
               eyebrow="Đăng ký mua"
               title="Đặt trước bộ trải nghiệm GlucoScent."
-              description={`Chỉ ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả (${formatVnd(SITE.pricePerMonth)}/tháng). Chọn số tháng phù hợp, đội ngũ GlucoScent sẽ liên hệ xác nhận đơn đặt trước.`}
+              description={`Chỉ ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả (${formatVnd(SITE.pricePerTablet)}/viên). Chọn số viên phù hợp, đội ngũ GlucoScent sẽ liên hệ xác nhận đơn đặt trước.`}
             />
             <Reveal delay={0.06} className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6">
               <p className="text-sm font-semibold text-ink">Trong mỗi hộp</p>
