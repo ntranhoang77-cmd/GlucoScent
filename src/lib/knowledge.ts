@@ -18,6 +18,7 @@ export type KnowledgeEntry = {
   ask: string[];
   /** Mã các mục nên gợi ý hỏi tiếp. */
   next: string[];
+  /** Hiện ở mục Câu hỏi thường gặp. Chỉ bật cho câu mà chưa trang nào trả lời, để không lặp nội dung. */
   faq?: boolean;
   actions?: KnowledgeAction[];
   sources?: Source[];
@@ -34,11 +35,10 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     id: "what",
     question: "GlucoScent là gì?",
     answer:
-      "GlucoScent là viên nén sinh học 2 trong 1, thả vào két nước bồn cầu để giúp tầm soát sớm dấu hiệu đường trong nước tiểu hoàn toàn thụ động. Bạn không cần lấy máu hay thao tác đo — chỉ cần quan sát màu nước trong lòng bồn cầu sau khi đi vệ sinh.",
+      "GlucoScent là viên nén sinh học 2 trong 1, thả vào két nước bồn cầu: vừa **làm sạch bồn cầu**, vừa giúp **tầm soát sớm dấu hiệu đường trong nước tiểu**. Bạn không cần lấy máu hay thao tác đo, chỉ cần quan sát màu nước trong lòng bồn cầu sau khi đi vệ sinh.",
     ask: ["GlucoScent là cái gì", "giới thiệu sản phẩm GlucoScent", "sản phẩm này là gì", "viên nén này để làm gì", "GlucoScent có tác dụng gì", "viên này hoạt động ra sao", "nguyên lý hoạt động", "cơ chế hoạt động của sản phẩm", "tại sao nước đổi màu", "2 trong 1 là gì", "công dụng của GlucoScent"],
     next: ["how-to", "colors", "price"],
-    faq: true,
-    actions: [ACTION.mechanism, ACTION.model],
+    actions: [ACTION.video, ACTION.mechanism],
   },
   {
     id: "how-to",
@@ -47,8 +47,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Chỉ 4 bước:\n- Bước 1: Mở nắp két nước, thả 01 viên nén vào góc két (cách xa ống xả).\n- Bước 2: Đợi 10 phút để viên nén hòa tan ổn định, rồi nhấn xả để lớp enzym phủ đều lòng bồn cầu.\n- Bước 3: Đi vệ sinh như bình thường, đợi khoảng 20–30 giây.\n- Bước 4: Quan sát màu nước và đối chiếu với cột màu đi kèm trong hộp.",
     ask: ["cách dùng GlucoScent", "hướng dẫn sử dụng viên nén", "dùng như thế nào", "thả viên vào đâu", "đặt viên nén vào két nước thế nào", "bắt đầu dùng ra sao", "các bước sử dụng", "thả vào két hay thả vào bồn", "sử dụng sản phẩm thế nào", "thả viên vào lòng bồn cầu được không"],
     next: ["timing", "colors", "accuracy"],
-    faq: true,
-    actions: [ACTION.guide, ACTION.precautions],
+    actions: [ACTION.video, ACTION.guide],
   },
   {
     id: "duration",
@@ -57,7 +56,6 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Mỗi viên dùng được lên tới 500 lần xả. Viên nén tan dần đều qua từng lần xả, nên thời gian dùng thực tế tùy số lần xả của gia đình bạn. Khi viên tan hết, bạn chỉ cần thả viên mới — đăng ký nhắc lịch qua Zalo OA để việc theo dõi không bị gián đoạn.",
     ask: ["một viên dùng được bao nhiêu lần xả", "bao lâu phải thay viên", "khi nào hết viên", "dùng được mấy tháng", "thời gian sử dụng của viên nén", "bao lâu thì viên tan hết", "một viên dùng mấy ngày", "khi nào cần thay viên mới"],
     next: ["price", "zalo", "multi-toilet"],
-    faq: true,
     actions: [ACTION.lifecycle, ACTION.reminder],
   },
   {
@@ -67,27 +65,24 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Sau khi đi vệ sinh khoảng 20–30 giây, hãy so màu nước trong lòng bồn cầu với cột màu đối chiếu trong hộp (5 mức: Trắng/Trong → Xanh nhạt → Xanh vừa → Xanh dương → Xanh biển đậm).\n- Không đổi màu (trắng/trong): trạng thái bình thường, không ghi nhận dấu hiệu bất thường.\n- Chuyển xanh (từ xanh nhạt đến xanh biển đậm): có dấu hiệu thay đổi màu — hãy đối chiếu mức độ, theo dõi thêm hoặc chủ động kiểm tra tại cơ sở y tế.",
     ask: ["đọc kết quả màu thế nào", "cách đọc màu nước", "bảng màu đối chiếu", "ý nghĩa của từng màu", "màu nào là bình thường", "cột màu 5 mức", "các mức màu nghĩa là gì", "nước màu gì là có đường", "nhìn màu thế nào"],
     next: ["blue", "false-results", "photo"],
-    faq: true,
     actions: [ACTION.colors, ACTION.precautions],
   },
   {
     id: "blue",
     question: "Nước chuyển xanh thì nên làm gì?",
     answer:
-      "Đừng quá lo lắng. Hãy đối chiếu mức màu với cột màu trong hộp và theo dõi thêm ở những lần sau, đồng thời rà lại các lưu ý (ví dụ vừa ăn thanh long đỏ, củ dền hay dùng thực phẩm/đồ uống làm đổi màu nước tiểu). Nếu màu xanh xuất hiện lặp lại hoặc bạn có biểu hiện như khát nhiều, tiểu nhiều, mệt mỏi, sụt cân không rõ nguyên nhân, hãy chủ động đến cơ sở y tế để được xét nghiệm và thăm khám.",
+      "Đừng quá lo lắng, nước xanh chưa chắc là tiểu đường.\n- So mức màu với cột màu trong hộp và xem lại ở các lần đi vệ sinh tiếp theo.\n- Loại trừ những thứ dễ gây sai: chất tẩy, viên xanh khử mùi, thanh long đỏ, củ dền, đồ uống có phẩm màu.\n- **Đổi màu 3 ngày liên tiếp: đến ngay cơ sở y tế** để bác sĩ kiểm tra.\n- Xanh dương, xanh biển đậm, hoặc kèm khát nhiều, tiểu nhiều, sụt cân: không đợi đủ 3 ngày, đo đường huyết trong hôm nay hoặc ngày mai.",
     ask: ["nước bồn cầu chuyển xanh", "nước đổi màu xanh phải làm sao", "kết quả dương tính thì sao", "nước bị xanh có sao không", "nước xanh có phải bị tiểu đường không", "thấy nước xanh thì làm gì", "màu xanh lặp lại nhiều lần", "nước xanh có nguy hiểm không"],
     next: ["false-results", "dm-tests", "clinic"],
-    faq: true,
-    actions: [ACTION.precautions, ACTION.colors],
+    actions: [ACTION.doctor, ACTION.falseResults],
   },
   {
     id: "photo",
     question: "Trợ lý đọc màu nước từ ảnh như thế nào?",
     answer:
-      "Bấm nút máy ảnh trong khung trò chuyện rồi chụp lòng bồn cầu, khoảng 20–30 giây sau khi đi vệ sinh và trước khi xả. Trợ lý **tự quét vùng nước**, cân bằng màu theo sứ trắng, so với thang 5 mức và cho biết đường trong nước tiểu ở mức nào.\n- Chụp thêm ảnh trong cùng một lần thử: các ảnh được gộp lại để kết quả đồng nhất.\n- Ảnh được xử lý ngay trên máy của bạn, không tải lên máy chủ.\n- Đây là **mức ước lượng để tầm soát**, không phải chỉ số đường huyết. Nước xanh lặp lại thì nên đo đường huyết hoặc xét nghiệm.",
+      "Bấm nút máy ảnh trong khung trò chuyện rồi chụp lòng bồn cầu, khoảng 20–30 giây sau khi đi vệ sinh và trước khi xả. Trợ lý **tự quét vùng nước**, cân bằng màu theo sứ trắng, so với thang 5 mức và cho biết đường trong nước tiểu ở mức nào.\n- Chụp thêm ảnh trong cùng một lần thử: các ảnh được gộp lại để kết quả đồng nhất.\n- Ảnh được xử lý ngay trên máy của bạn, không tải lên máy chủ.\n- Đây là **mức ước lượng để tầm soát**, không phải chỉ số đường huyết. Nước đổi màu 3 ngày liên tiếp thì đến cơ sở y tế kiểm tra.",
     ask: ["chụp ảnh đọc màu nước", "gửi ảnh cho bạn xem được không", "quét màu nước bằng camera", "phân tích ảnh màu nước tiểu", "chụp hình bồn cầu để đọc kết quả", "đọc màu từ ảnh có chính xác không", "tải ảnh lên ở đâu", "chụp lại nhiều lần có đồng nhất không"],
     next: ["colors", "false-results", "privacy"],
-    faq: true,
     actions: [ACTION.falseResults],
   },
   {
@@ -97,7 +92,6 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Không. GlucoScent hỗ trợ tầm soát cảnh báo sớm ban đầu tại nhà, giúp bạn nhận biết dấu hiệu để chủ động thăm khám. Màu nước chỉ cho biết đường trong nước tiểu ở mức ước lượng, không cho biết chỉ số đường huyết. Kết luận về bệnh tiểu đường cần dựa trên xét nghiệm và chẩn đoán của bác sĩ tại cơ sở y tế.",
     ask: ["GlucoScent có chẩn đoán được bệnh không", "dùng GlucoScent rồi có cần xét nghiệm máu không", "có thay thế máy đo đường huyết không", "sản phẩm có đo được đường huyết không", "sản phẩm này có thay bác sĩ được không", "GlucoScent cho biết chỉ số đường huyết không", "sản phẩm có trị được tiểu đường không", "GlucoScent có chữa bệnh không"],
     next: ["compare", "dm-tests", "false-results"],
-    faq: true,
     actions: [ACTION.mechanism],
   },
   {
@@ -107,7 +101,6 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Một vài lưu ý:\n- Tránh dùng Vitamin C liều cao: có thể ảnh hưởng phản ứng màu, dễ gây âm tính giả (không đổi màu dù có dấu hiệu).\n- Hạn chế thanh long đỏ, củ dền hoặc thực phẩm, đồ uống, thuốc nhuộm màu nước tiểu trước khi theo dõi vì có thể gây dương tính giả.\n- Quan sát trong khoảng 20–30 giây sau khi đi vệ sinh, trước khi xả nước.\n- Bảo quản viên nén nơi khô ráo, thoáng mát.",
     ask: ["cần tránh gì để kết quả chính xác", "vì sao tránh vitamin C liều cao", "uống vitamin C có ảnh hưởng kết quả không", "ăn thanh long đỏ có làm sai kết quả không", "củ dền ảnh hưởng màu nước không", "lưu ý khi sử dụng sản phẩm", "thực phẩm nào làm sai kết quả màu", "mẹo để đọc màu chính xác"],
     next: ["false-results", "timing", "cleaner"],
-    faq: true,
     actions: [ACTION.precautions],
   },
   {
@@ -116,7 +109,6 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     answer: `Có hai kiểu sai thường gặp:\n- **Dương tính giả** (nước xanh nhưng đường huyết có thể không cao): ${titles(FALSE_POSITIVES)}.\n- **Âm tính giả** (nước trắng nhưng vẫn có thể có vấn đề): ${titles(FALSE_NEGATIVES)}.\nNếu nghi ngờ, hãy xả 2–3 lần cho nước trong rồi đọc lại. Muốn chắc chắn thì xét nghiệm máu.`,
     ask: ["kết quả có chính xác không", "độ chính xác của GlucoScent", "sản phẩm có đáng tin không", "âm tính giả là gì", "dương tính giả là gì", "kết quả màu có bị sai không", "tỉ lệ sai bao nhiêu", "vì sao nước xanh mà đường huyết bình thường", "nước trắng nhưng vẫn bị tiểu đường được không"],
     next: ["accuracy", "blue", "dm-tests"],
-    faq: true,
     actions: [ACTION.falseResults],
   },
   {
@@ -125,14 +117,13 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     answer: `Được. ${PREGNANCY_GUIDE[0].text} Mẹ bầu chỉ cần hiểu kết quả theo cách riêng:\n${PREGNANCY_GUIDE.slice(1).map((g) => `- **${g.title}:** ${g.text}`).join("\n")}`,
     ask: ["mang thai dùng GlucoScent được không", "bà bầu dùng sản phẩm này được không", "đang có bầu dùng viên nén có an toàn không", "mẹ bầu đọc kết quả thế nào", "nước xanh khi mang thai", "có bầu nước chuyển xanh", "đang mang bầu dùng được không"],
     next: ["gdm", "colors", "when-doctor"],
-    faq: true,
     actions: [ACTION.pregnancy, ACTION.doctor],
   },
   {
     id: "cleaner",
     question: "Dùng chung với chất tẩy hoặc viên xanh khử mùi được không?",
     answer:
-      "Không nên dùng chung viên xanh khử mùi, vì nước bị nhuộm xanh sẵn nên không đọc được màu. Nếu vừa cọ bồn cầu bằng chất tẩy, hãy xả 2–3 lần cho nước trong hẳn rồi mới đọc kết quả.",
+      "Không nên. Chất tẩy khác có thể làm sai phản ứng màu, còn viên xanh khử mùi nhuộm xanh sẵn nước nên không đọc được.\nNếu vừa cọ bồn cầu bằng chất tẩy, hãy xả 2–3 lần cho nước trong hẳn rồi mới đọc kết quả. Viên GlucoScent cũng giúp làm sạch bồn cầu sau mỗi lần xả.",
     ask: ["dùng chung với nước tẩy bồn cầu được không", "dùng chung viên xanh khử mùi", "vừa cọ bồn cầu có đọc được kết quả không", "chất tẩy rửa có ảnh hưởng không", "dùng nước lau bồn cầu cùng lúc", "vệ sinh bồn cầu khi dùng GlucoScent"],
     next: ["accuracy", "false-results", "toilet"],
     actions: [ACTION.falseResults],
@@ -140,7 +131,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
   {
     id: "when-doctor",
     question: "Khi nào cần đi khám hoặc gọi cấp cứu?",
-    answer: `Nên đi khám hoặc xét nghiệm đường huyết khi:\n- Nước xanh lặp lại ở nhiều lần đọc, hoặc xanh dương đến xanh biển đậm.\n- Khát nhiều, tiểu nhiều, mệt mỏi, nhìn mờ hoặc sụt cân không rõ lý do, kể cả khi nước trắng.\n- Đang mang thai và nước chuyển xanh.\n${EMERGENCY_TEXT}`,
+    answer: `Nên đi khám hoặc xét nghiệm đường huyết khi:\n- Nước đổi màu 3 ngày liên tiếp, hoặc xanh dương đến xanh biển đậm dù chỉ một lần.\n- Khát nhiều, tiểu nhiều, mệt mỏi, nhìn mờ hoặc sụt cân không rõ lý do, kể cả khi nước trắng.\n- Đang mang thai và nước chuyển xanh.\n${EMERGENCY_TEXT}`,
     ask: ["khi nào phải đi bác sĩ", "khi nào cần gọi 115", "dấu hiệu nào cần đi khám ngay", "lúc nào nên đi khám", "trường hợp nào phải cấp cứu", "khi nào tiểu đường cần nhập viện"],
     next: ["clinic", "dm-tests", "dka"],
     actions: [ACTION.doctor],
@@ -187,7 +178,6 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Mỗi viên GlucoScent có giá khoảng 80.000đ và dùng được lên tới 500 lần xả — chỉ khoảng 160đ cho mỗi lần xả. Có 3 gói: 1 viên (80.000đ), 3 viên (240.000đ) và 6 viên (480.000đ). Bạn có thể đặt trước ngay tại mục “Đăng ký mua” trên trang này và chọn nhận nhắc lịch thay viên qua Zalo OA.",
     ask: ["giá bao nhiêu", "bao nhiêu tiền một viên", "mua ở đâu", "đặt mua thế nào", "chi phí một lần xả", "giá gói 3 viên", "giá gói 6 viên", "giá gói 3 tháng", "có những gói nào", "có bán ở nhà thuốc không", "mua GlucoScent ở đâu", "có khuyến mãi không", "đăng ký mua sản phẩm", "sản phẩm có đắt không", "mắc không"],
     next: ["after-order", "duration", "multi-toilet"],
-    faq: true,
     actions: [ACTION.order],
   },
   {
@@ -207,13 +197,14 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Được. Viên nén hoạt động sau mỗi lần xả nên cả gia đình dùng chung một bồn cầu đều có thể quan sát màu sau mỗi lần đi vệ sinh. Hãy xả nước sau khi quan sát để lần sử dụng tiếp theo cho kết quả riêng.",
     ask: ["cả nhà dùng chung một viên được không", "nhiều người dùng chung bồn cầu thì đọc sao", "làm sao biết kết quả của ai", "ông bà dùng được không", "dùng cho người già được không", "mấy người dùng chung một viên"],
     next: ["duration", "multi-toilet", "timing"],
+    faq: true,
     actions: [ACTION.guide],
   },
   {
     id: "safety",
     question: "Cần lưu ý gì về an toàn khi bảo quản?",
     answer:
-      "Viên nén chỉ để trong két nước, **không được ăn hay uống**.\n- Để nơi khô ráo, thoáng mát, xa tầm tay trẻ em và vật nuôi; thả xong thì đậy nắp két nước.\n- Chạm tay vào viên thì rửa lại bằng xà phòng. Da dễ kích ứng nên đeo găng.\n- Lỡ nuốt viên hoặc dính vào mắt: hỏi mình ngay để biết cách sơ cứu, và mang vỏ hộp theo khi đi khám.\nThông tin thành phần được ghi đầy đủ trên bao bì sản phẩm.",
+      "Viên nén chỉ để trong két nước, **không được ăn hay uống**.\n- Để nơi khô ráo, thoáng mát, xa tầm tay trẻ em và vật nuôi; thả xong thì đậy nắp két nước.\n- Chạm tay vào viên thì rửa lại bằng xà phòng. Da dễ kích ứng nên đeo găng.\n- **Lỡ nuốt viên: đi khám ngay**, mang theo vỏ hộp. Dính vào mắt thì hỏi mình để biết cách sơ cứu.\n- Không dùng cùng chất tẩy khác.\nThông tin thành phần được ghi đầy đủ trên bao bì sản phẩm.",
     ask: ["viên nén có độc không", "có an toàn cho trẻ em không", "bảo quản viên nén thế nào", "chó mèo uống nước bồn cầu có sao không", "có hại cho da không", "để viên nén ở đâu", "trẻ nuốt phải viên nén thì sao", "viên nén có mùi không"],
     next: ["ingredients", "environment", "how-to"],
     actions: [ACTION.precautions],
@@ -260,16 +251,18 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "- **Máy đo đường huyết:** chích máu đầu ngón tay, cho **con số** tại thời điểm đo. Cần cho người đang điều trị.\n- **Que thử nước tiểu:** phải hứng hoặc nhúng nước tiểu, mỗi lần một que.\n- **GlucoScent:** không chích máu, không thao tác, chỉ nhìn màu nước mỗi ngày. Cho biết **dấu hiệu** đường trong nước tiểu, không cho chỉ số.\nVì vậy GlucoScent hợp để tầm soát sớm hằng ngày. Khi thấy xanh lặp lại hoặc có triệu chứng thì đo đường huyết hoặc xét nghiệm máu.",
     ask: ["so sánh GlucoScent với máy đo đường huyết", "khác gì que thử nước tiểu", "dùng GlucoScent hay máy đo tốt hơn", "ưu điểm so với que thử", "tại sao nên dùng GlucoScent thay vì máy đo", "điểm khác biệt của sản phẩm"],
     next: ["diagnosis", "meter", "price"],
+    faq: true,
     actions: [ACTION.mechanism],
   },
   {
     id: "already",
     question: "Người đã bị tiểu đường dùng GlucoScent được không?",
     answer:
-      "Dùng được, nhưng chỉ để quan sát thêm. GlucoScent **không thay máy đo đường huyết** và không dùng để tự chỉnh thuốc.\n- **Nước xanh:** đo lại bằng máy và báo bác sĩ nếu cao kéo dài.\n- **Nước trắng:** chưa có nghĩa là đường huyết đã ổn.\n- Đang uống thuốc nhóm SGLT2 thì nước thường xanh dù đường huyết tốt, nên màu nước không còn dùng để theo dõi được.\nGlucoScent hợp nhất với người chưa được chẩn đoán trong gia đình bạn.",
+      "Tùy thuốc đang uống.\n- **Đang uống thuốc nhóm SGLT2** (dapagliflozin, empagliflozin…): **không dùng** GlucoScent, vì thuốc tự thải đường qua nước tiểu nên nước xanh dù đường huyết ổn. Chưa rõ thuốc của mình thuộc nhóm nào thì hỏi bác sĩ hoặc dược sĩ.\n- **Không uống nhóm này:** dùng được để quan sát thêm, nhưng không thay máy đo đường huyết và không dùng để tự chỉnh thuốc.\nGlucoScent hợp nhất với người chưa được chẩn đoán trong gia đình.",
     ask: ["đang bị tiểu đường có dùng được GlucoScent không", "người đã bị tiểu đường có dùng viên này không", "đang uống thuốc tiểu đường dùng GlucoScent được không", "viên này có dùng để theo dõi tiểu đường không", "có dùng được cho người đã bị tiểu đường không"],
     next: ["false-results", "meter", "family"],
-    actions: [ACTION.falseResults],
+    faq: true,
+    actions: [ACTION.precautions],
   },
   {
     id: "multi-toilet",
@@ -278,6 +271,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "Mỗi bồn cầu cần **một viên riêng** trong két nước, nhà 2 phòng vệ sinh thì cần 2 viên cùng lúc. Nếu chỉ muốn theo dõi một người, bạn thả ở phòng vệ sinh người đó hay dùng nhất là đủ.\nKhi đặt trước, hãy ghi số bồn cầu vào ô ghi chú để đội ngũ tư vấn đúng số viên.",
     ask: ["nhà 2 toilet cần mấy viên", "nhà nhiều bồn cầu thì sao", "mỗi bồn cầu một viên à", "nhà có 3 phòng tắm mua mấy viên", "thả 2 viên cùng lúc được không"],
     next: ["duration", "price", "family"],
+    faq: true,
     actions: [ACTION.order],
   },
   {

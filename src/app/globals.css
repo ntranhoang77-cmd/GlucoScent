@@ -569,62 +569,6 @@ html[data-modal] {
   }
 }
 
-/* ---------- Mô phỏng nước đổi màu ---------- */
-@property --water {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #f8fafc;
-}
-
-@keyframes gs-wave {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes gs-bubble {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateY(-150px) scale(1);
-    opacity: 0;
-  }
-}
-
-.water-demo {
-  transition: --water 0.6s var(--ease-soft);
-}
-
-.water-wave {
-  position: absolute;
-  left: 0;
-  width: 200%;
-  height: 100%;
-  color: var(--water);
-}
-
-.water-bubble {
-  position: absolute;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.75);
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .water-wave {
-    animation: gs-wave var(--speed, 9s) linear infinite;
-  }
-
-  .water-bubble {
-    animation: gs-bubble 4.5s ease-in infinite;
-  }
-}
-
 /* ---------- Chuyển trang (View Transitions) ---------- */
 @keyframes gs-fade {
   from {

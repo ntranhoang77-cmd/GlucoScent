@@ -60,10 +60,6 @@
     animation: gs-rise 0.32s var(--ease-soft) backwards;
   }
 
-  .rise-pop {
-    animation: pop 0.6s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s) backwards;
-  }
-
   .rise-words .word-in {
     animation: word-up 0.8s var(--ease-soft) calc(var(--intro, 0s) + var(--d, 0) * 1s + var(--i) * 0.04s) backwards;
   }
@@ -79,7 +75,7 @@
 html[data-instant] {
   scroll-behavior: auto;
 
-  :is(.rise, .rise-fast, .rise-pop, .rise-words .word-in, .story-art) {
+  :is(.rise, .rise-fast, .rise-words .word-in) {
     animation-duration: 0s;
     animation-delay: 0s;
   }
@@ -162,7 +158,7 @@ html[data-instant] {
 
 @media screen {
   /* Đặt trên đúng các phần tử cần chờ, không đặt trên <html>: lúc gỡ data-intro trình duyệt khỏi tính lại cả trang */
-  html[data-intro="run"] :is(.rise, .rise-pop, .rise-words, .tablet-body, .tablet-shade) {
+  html[data-intro="run"] :is(.rise, .rise-words, .tablet-body, .tablet-shade) {
     --intro: 0.66s;
   }
 
@@ -540,7 +536,7 @@ html[data-instant] {
 }
 
 /* ---------- Chạy theo thanh cuộn ----------
-   Khối cha đặt [data-scroll="cover | contain | exit"]; phần tử con .scrub chạy hoạt ảnh --k trong đoạn --a → --b (0…1). */
+   Khối cha đặt [data-scroll="cover | exit"]; phần tử con .scrub chạy hoạt ảnh --k trong đoạn --a → --b (0…1). */
 @media screen {
   html[data-motion] .scrub {
     animation: var(--k) 1s linear both;
@@ -552,18 +548,9 @@ html[data-instant] {
       view-timeline: --scene block 0px;
     }
 
-    /* Khung ghim dừng ngay dưới thanh điều hướng cao 64px */
-    [data-scroll="contain"] {
-      view-timeline-inset: 64px 0px;
-    }
-
     .scrub {
       animation-timeline: --scene;
       animation-range: cover calc(var(--a, 0) * 100%) cover calc(var(--b, 1) * 100%);
-    }
-
-    [data-scroll="contain"] .scrub {
-      animation-range: contain calc(var(--a, 0) * 100%) contain calc(var(--b, 1) * 100%);
     }
 
     [data-scroll="exit"] .scrub {
@@ -576,53 +563,10 @@ html[data-instant] {
   }
 }
 
-/* Ba nhịp ở trang cơ chế: biểu tượng đầy nước, rồi dòng nước chảy sang nhịp kế tiếp */
-@keyframes flow-icon {
+/* Dòng nước chảy xuống qua ba nhịp ở trang cơ chế (mechanism/HowItWorks.tsx) */
+@keyframes grow-y {
   from {
-    clip-path: inset(100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-/* --a, --b phải là số cụ thể (không calc) để lib/scrollEngine.ts đọc được */
-.flow-icon {
-  --k: flow-icon;
-  --a: 0.2;
-  --b: 0.27;
-}
-
-.flow-line {
-  --k: gs-grow-x;
-  --a: 0.25;
-  --b: 0.35;
-}
-
-/* Màn hình rộng: ba thẻ nằm ngang nên nước chảy lần lượt từ trái sang phải */
-@media (min-width: 1024px) {
-  [data-step="1"] {
-    .flow-icon {
-      --a: 0.33;
-      --b: 0.4;
-    }
-
-    .flow-line {
-      --a: 0.38;
-      --b: 0.48;
-    }
-  }
-
-  [data-step="2"] {
-    .flow-icon {
-      --a: 0.46;
-      --b: 0.53;
-    }
-
-    .flow-line {
-      --a: 0.51;
-      --b: 0.61;
-    }
+    transform: scaleY(0);
   }
 }
 
@@ -744,7 +688,7 @@ html[data-instant] {
 
 /* ---------- Hoạt ảnh lặp ngủ khi khuất màn hình (layout/SiteEffects.tsx) ---------- */
 .aurora[data-asleep],
-[data-asleep] :is(.water-wave, .water-bubble, .marquee-track, .tablet-body, .tablet-shade, .lc-bubble) {
+[data-asleep] :is(.marquee-track, .tablet-body, .tablet-shade, .lc-bubble) {
   /* !important: `animation: …` ở các quy tắc chi tiết hơn luôn đặt lại thành "đang chạy" */
   animation-play-state: paused !important;
 }

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { COST_PER_FLUSH, MAX_FLUSHES, STAGES, clampFlushes, remainingShare, stageOf } from "@/lib/lifecycle";
+import { MAX_FLUSHES, STAGES, clampFlushes, remainingShare, stageOf } from "@/lib/lifecycle";
 import { PRICE_PER_FLUSH, SITE } from "@/lib/site";
 
 describe("vòng đời viên nén (theo lần xả)", () => {
   it("mỗi viên dùng lên tới 500 lần xả, chỉ 160đ/lần", () => {
     expect(MAX_FLUSHES).toBe(500);
     expect(PRICE_PER_FLUSH).toBe(160);
-    expect(COST_PER_FLUSH * MAX_FLUSHES).toBe(SITE.pricePerTablet);
+    expect(PRICE_PER_FLUSH * MAX_FLUSHES).toBe(SITE.pricePerTablet);
   });
 
   it("mỗi lần xả thuộc đúng một giai đoạn, phủ kín 0–500", () => {
@@ -28,6 +28,6 @@ describe("vòng đời viên nén (theo lần xả)", () => {
   });
 
   it("không còn mốc theo ngày trong nội dung vòng đời", () => {
-    for (const s of STAGES) expect(`${s.when} ${s.title} ${s.text}`).not.toMatch(/\d+\s*ngày|tháng/);
+    for (const s of STAGES) expect(s.label).not.toMatch(/\d+\s*ngày|tháng/);
   });
 });

@@ -11,20 +11,6 @@ describe("sceneProgress", () => {
     expect(sceneProgress("cover", -400, 400, 800)).toBe(1);
   });
 
-  it("contain: bằng 0 lúc khung ghim vừa dừng dưới thanh điều hướng, bằng 1 lúc khung sắp trôi đi", () => {
-    const height = 2880;
-    const viewport = 800;
-    expect(sceneProgress("contain", 64, height, viewport)).toBe(0);
-    expect(sceneProgress("contain", viewport - height, height, viewport)).toBe(1);
-    expect(sceneProgress("contain", 64 - (height - 736) / 2, height, viewport)).toBeCloseTo(0.5);
-  });
-
-  it("contain: khối thấp hơn màn hình thì chỉ có hai trạng thái, không chia cho 0", () => {
-    expect(sceneProgress("contain", 300, 400, 800)).toBe(0);
-    expect(sceneProgress("contain", 0, 400, 800)).toBe(1);
-    expect(sceneProgress("contain", 65, 736, 800)).toBe(0);
-  });
-
   it("exit: chỉ chạy khi khối bắt đầu rời khỏi phía trên", () => {
     expect(sceneProgress("exit", 64, 600, 800)).toBe(0);
     expect(sceneProgress("exit", -300, 600, 800)).toBe(0.5);
@@ -34,7 +20,7 @@ describe("sceneProgress", () => {
   });
 
   it("luôn nằm trong 0…1", () => {
-    for (const kind of ["cover", "contain", "exit", undefined]) {
+    for (const kind of ["cover", "exit", undefined]) {
       for (let top = -9000; top <= 9000; top += 450) {
         const p = sceneProgress(kind, top, 1200, 800);
         expect(p).toBeGreaterThanOrEqual(0);
@@ -160,9 +146,5 @@ describe("motion.css", () => {
     // Mọi quy tắc cho phần tử chưa hiện phải nằm trong html[data-motion], nếu không trang sẽ trống khi tắt JavaScript.
     const before = css.slice(0, css.indexOf("[data-reveal]:not([data-shown])"));
     expect(before.lastIndexOf("html[data-motion] {")).toBeGreaterThan(before.lastIndexOf("\n}\n"));
-  });
-
-  it("độ cao thanh điều hướng khớp với bộ máy cuộn", () => {
-    expect(css).toContain("view-timeline-inset: 64px 0px");
   });
 });

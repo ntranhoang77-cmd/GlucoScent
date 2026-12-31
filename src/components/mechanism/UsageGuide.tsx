@@ -9,7 +9,6 @@ import {
   Droplets,
   Eye,
   Focus,
-  Hand,
   Play,
   PackageOpen,
   RotateCcw,
@@ -28,7 +27,6 @@ import {
   type GuideStep,
   type StepClock,
 } from "@/components/three/guideTimeline";
-import { COLOR_SCALE } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { scrollToElement } from "@/lib/scroll";
 
@@ -36,36 +34,40 @@ const Toilet3DGuide = dynamic(() => patient(() => import("@/components/three/Toi
 
 type StepInfo = {
   id: GuideStep;
+  /** Tên bước, giống trong video hướng dẫn. */
+  name: string;
   title: string;
   text: string;
-  tip?: string;
   icon: ComponentType<{ className?: string }>;
 };
 
 const STEPS: StepInfo[] = [
   {
     id: 1,
+    name: "Lắp đặt",
     title: "Thả viên nén vào két nước",
-    text: "Mở nắp két nước và thả trực tiếp 01 viên nén GlucoScent vào góc két nước.",
-    tip: "Đặt viên ở góc két, cách xa ống xả để viên tan đều.",
+    text: "Mở nắp két, đặt 01 viên ở góc, cách xa ống xả.",
     icon: PackageOpen,
   },
   {
     id: 2,
-    title: "Đợi 10 phút & xả nước phủ enzym",
-    text: "Đợi 10 phút để viên nén hòa tan ổn định, sau đó nhấn xả nước để lớp enzym phủ đều lòng bồn cầu.",
+    name: "Kích hoạt",
+    title: "Đợi 10 phút rồi xả nước",
+    text: "Lần xả đầu tiên phủ lớp enzym khắp lòng bồn cầu.",
     icon: Droplets,
   },
   {
     id: 3,
-    title: "Đi vệ sinh bình thường & đợi 20–30 giây",
-    text: "Đi vệ sinh như bình thường, sau đó đợi khoảng 20–30 giây để phản ứng màu hoàn tất trước khi xả nước.",
+    name: "Sinh hoạt",
+    title: "Đi vệ sinh bình thường, đợi 20–30 giây",
+    text: "Chưa xả vội, để màu kịp hiện rõ.",
     icon: Timer,
   },
   {
     id: 4,
-    title: "Quan sát & đối chiếu cột màu",
-    text: "So sánh màu nước trong lòng bồn cầu với cột màu đối chiếu đi kèm trong hộp sản phẩm.",
+    name: "Nhận diện",
+    title: "Đối chiếu màu nước với cột màu",
+    text: "Cột màu đi kèm trong hộp. Xem xong mới xả nước.",
     icon: Eye,
   },
 ];
@@ -121,7 +123,7 @@ function CountdownRing({ elapsed }: { elapsed: number }) {
   );
 }
 
-function StepHud({ step, t, level, onNext }: { step: GuideStep; t: number; level: number; onNext: () => void }) {
+function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () => void }) {
   if (step === 1) {
     const s1 = TIMELINE.step1;
     const settled = t >= s1.settledAt;
@@ -137,9 +139,7 @@ function StepHud({ step, t, level, onNext }: { step: GuideStep; t: number; level
             <p className="text-[13px] font-semibold text-ink">
               {t < s1.dropAt ? "Mở nắp két nước" : settled ? "Viên nén đã nằm ổn định" : "Thả 01 viên vào góc két"}
             </p>
-            <p className="mt-0.5 text-xs leading-snug text-ink-soft">
-              {settled ? "Ở góc két, cách xa ống xả." : "Vách két hiển thị trong suốt để quan sát."}
-            </p>
+            {!settled && <p className="mt-0.5 text-xs leading-snug text-ink-soft">Vách két hiển thị trong suốt để quan sát.</p>}
           </div>
         </div>
       </HudCard>
@@ -219,21 +219,8 @@ function StepHud({ step, t, level, onNext }: { step: GuideStep; t: number; level
     );
   }
 
-  const current = COLOR_SCALE[level];
-  return (
-    <HudCard className="w-[230px]">
-      <div className="flex items-center gap-3">
-        <span
-          className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 shadow-inner transition-colors duration-500"
-          style={{ backgroundColor: current.hex }}
-        />
-        <div>
-          <p className="text-[13px] font-semibold text-ink">{current.name}</p>
-          <p className="text-xs text-ink-soft">{level === 0 ? "Màu nước bình thường" : `Mức ${level}/4 · ${current.intensity}`}</p>
-        </div>
-      </div>
-    </HudCard>
-  );
+  // Bước 4: mức màu đang chọn đã hiện ở cột màu bên cạnh.
+  return null;
 }
 
 export function UsageGuide() {
@@ -371,7 +358,7 @@ export function UsageGuide() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 sm:p-4">
           <div className="pointer-events-auto origin-bottom-left scale-[0.9] sm:scale-100">
             <div key={step} className="rise-fast">
-              <StepHud step={step} t={hudT} level={level} onNext={() => goTo(4)} />
+              <StepHud step={step} t={hudT} onNext={() => goTo(4)} />
             </div>
           </div>
           <span className="hidden items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm backdrop-blur sm:inline-flex">
@@ -414,7 +401,9 @@ export function UsageGuide() {
                     {done ? <CheckCircle2 className="h-5 w-5" aria-hidden /> : <Icon className="h-5 w-5" />}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-semibold text-accent-ink">Bước {s.id}</span>
+                    <span className="block text-xs font-semibold text-accent-ink">
+                      Bước {s.id}: {s.name}
+                    </span>
                     <span className={cn("block text-[15px] font-semibold leading-snug", active ? "text-ink" : "text-ink-soft")}>
                       {s.title}
                     </span>
@@ -424,12 +413,6 @@ export function UsageGuide() {
                   <div>
                     <div className="px-4 pb-4 sm:pl-[4.375rem]">
                       <p className="text-[15px] leading-relaxed text-ink-soft">{s.text}</p>
-                      {s.tip && (
-                        <p className="mt-2.5 flex items-start gap-2 rounded-xl bg-surface px-3 py-2 text-[13px] text-ink-soft">
-                          <Hand className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-                          {s.tip}
-                        </p>
-                      )}
                       {s.id === 4 && (
                         <div className="mt-3 sm:-ml-[3.375rem]">
                           <ColorScaleSimulator level={level} onChange={setLevel} />

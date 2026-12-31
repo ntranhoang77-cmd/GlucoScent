@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
-import { BellRing, CalendarClock, MessageCircle, Package, Palette, Sparkles } from "lucide-react";
+import { Package, Palette } from "lucide-react";
 import { AIChat } from "@/components/ask/AIChat";
 import { FAQ } from "@/components/ask/FAQ";
 import { RegisterForm } from "@/components/ask/RegisterForm";
@@ -9,12 +9,14 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
 import { Waterline } from "@/components/ui/Waterline";
-import { PRICE_PER_FLUSH, SITE, formatVnd } from "@/lib/site";
+import { PRICE_PER_FLUSH, formatVnd } from "@/lib/site";
+
+const DESCRIPTION =
+  "Hỏi trợ lý GlucoScent về tiểu đường, chỉ số xét nghiệm, ăn uống, cách dùng và đọc màu nước từ ảnh; đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.";
 
 export const metadata: Metadata = {
   title: "Hỏi đáp AI & Đăng ký mua",
-  description:
-    "Hỏi trợ lý GlucoScent về tiểu đường, chỉ số xét nghiệm, ăn uống, cách dùng và đọc màu nước từ ảnh; đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
+  description: DESCRIPTION,
   alternates: { canonical: "/hoi-dap-dang-ky" },
   openGraph: {
     type: "website",
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
     siteName: "GlucoScent",
     url: "/hoi-dap-dang-ky",
     title: "Hỏi đáp AI & Đăng ký mua · GlucoScent",
-    description: "Hỏi trợ lý GlucoScent về tiểu đường, chỉ số xét nghiệm, ăn uống, cách dùng và đọc màu nước từ ảnh; đặt trước bộ trải nghiệm GlucoScent kèm nhắc lịch thay viên qua Zalo OA.",
+    description: DESCRIPTION,
   },
 };
 
@@ -33,14 +35,8 @@ const SUB_NAV = [
 ];
 
 const KIT = [
-  { icon: Package, title: "Viên nén GlucoScent", text: `Mỗi viên dùng lên tới ${SITE.flushesPerTablet} lần xả — chỉ ${formatVnd(PRICE_PER_FLUSH)}/lần xả.` },
-  { icon: Palette, title: "Thẻ cột màu đối chiếu", text: "5 mức màu để so sánh nhanh bằng mắt thường." },
-];
-
-const ZALO_BENEFITS = [
-  { icon: CalendarClock, text: "Nhắc thay viên mới kịp thời, theo dõi không gián đoạn" },
-  { icon: Sparkles, text: "Mẹo đọc màu nhanh và lưu ý để kết quả chính xác" },
-  { icon: MessageCircle, text: "Kênh hỗ trợ khi bạn cần tư vấn thêm" },
+  { icon: Package, title: "Viên nén GlucoScent", text: "Số viên theo gói bạn chọn." },
+  { icon: Palette, title: "Thẻ cột màu đối chiếu", text: "5 mức màu để so bằng mắt." },
 ];
 
 export default function AskAndRegisterPage() {
@@ -49,18 +45,16 @@ export default function AskAndRegisterPage() {
       <FaqJsonLd />
       <PageHero
         eyebrow="Hỏi đáp & Đăng ký"
-        title="Giải đáp mọi thắc mắc, sẵn sàng đồng hành cùng gia đình bạn."
-        description="Hỏi trợ lý GlucoScent về tiểu đường, chỉ số xét nghiệm, ăn uống hay cách dùng sản phẩm, sau đó đặt trước bộ trải nghiệm chỉ trong một phút."
+        title="Hỏi cho rõ, rồi đặt trước trong một phút."
+        description="Trợ lý GlucoScent trả lời ngay, phần sức khỏe có dẫn nguồn để bạn kiểm tra."
         items={SUB_NAV}
       />
 
-      <section id="hoi-dap" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
-        <SectionHeading
-          eyebrow="Trợ lý GlucoScent AI"
-          title="Hỏi nhanh, đáp rõ, bằng tiếng Việt."
-          description="Hỏi về tiểu đường, chỉ số xét nghiệm, ăn uống, sản phẩm hoặc một câu hỏi chung. Phần sức khỏe có dẫn nguồn để bạn kiểm tra. Trợ lý cũng đọc được màu nước từ ảnh bạn chụp, xử lý ngay trên máy của bạn. Việc chẩn đoán và dùng thuốc vẫn cần bác sĩ."
-        />
-        <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <section id="hoi-dap" aria-labelledby="hoi-dap-title" className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pb-20 sm:pt-10">
+        <h2 id="hoi-dap-title" className="sr-only">
+          Hỏi trợ lý GlucoScent
+        </h2>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
           <Reveal>
             <AIChat />
           </Reveal>
@@ -72,16 +66,15 @@ export default function AskAndRegisterPage() {
 
       <section id="dang-ky" className="relative bg-surface">
         <Waterline className="text-surface" />
-        <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
-          <div>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-14">
+          <div className="lg:sticky lg:top-36 lg:self-start">
             <SectionHeading
-              eyebrow="Đăng ký mua"
               title="Đặt trước bộ trải nghiệm GlucoScent."
-              description={`Chỉ ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả (${formatVnd(SITE.pricePerTablet)}/viên). Chọn số viên phù hợp, đội ngũ GlucoScent sẽ liên hệ xác nhận đơn đặt trước.`}
+              description={`Chỉ ${formatVnd(PRICE_PER_FLUSH)} cho mỗi lần xả. Đặt trước chưa phải trả tiền: đội ngũ GlucoScent sẽ gọi hoặc nhắn Zalo để xác nhận đơn, phí giao và ngày giao.`}
             />
-            <Reveal delay={0.06} className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6">
-              <p className="text-sm font-semibold text-ink">Trong mỗi hộp</p>
-              <ul className="mt-4 space-y-4">
+            <Reveal delay={0.06} className="mt-7 rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
+              <h3 className="text-[15px] font-bold text-ink">Trong mỗi hộp</h3>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
                 {KIT.map((k, i) => {
                   const Icon = k.icon;
                   return (
@@ -93,23 +86,6 @@ export default function AskAndRegisterPage() {
                         <p className="text-[15px] font-semibold text-ink">{k.title}</p>
                         <p className="text-sm text-ink-soft">{k.text}</p>
                       </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Reveal>
-            <Reveal delay={0.12} className="mt-4 rounded-3xl border border-sky-200/80 bg-mist/40 p-6">
-              <p className="flex items-center gap-2 text-sm font-semibold text-brand">
-                <BellRing className="h-4 w-4" aria-hidden />
-                Nhắc lịch thay viên qua Zalo OA
-              </p>
-              <ul className="mt-4 space-y-3">
-                {ZALO_BENEFITS.map((b) => {
-                  const Icon = b.icon;
-                  return (
-                    <li key={b.text} className="flex items-start gap-3 text-[15px] text-ink-soft">
-                      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-                      {b.text}
                     </li>
                   );
                 })}

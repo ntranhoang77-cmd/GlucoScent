@@ -1,20 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, BellRing, Droplets, Leaf, PackageOpen, Pause, Play, type LucideIcon } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { COST_PER_FLUSH, FLUSH_STEP, MAX_FLUSHES, STAGES, remainingShare, stageOf, type StageId } from "@/lib/lifecycle";
-import { SITE, formatVnd } from "@/lib/site";
-import { TABLET_SPEC } from "@/lib/tablet";
 import { cn } from "@/lib/cn";
+import { FLUSH_STEP, MAX_FLUSHES, remainingShare, stageOf } from "@/lib/lifecycle";
+import { TABLET_SPEC } from "@/lib/tablet";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-
-const STAGE_ICONS: Record<StageId, LucideIcon> = {
-  start: PackageOpen,
-  active: Droplets,
-  reminder: BellRing,
-  dissolved: Leaf,
-};
 
 const PX_PER_MM = 1.93;
 
@@ -131,6 +122,7 @@ function TankIllustration({ flushes, animate }: { flushes: number; animate: bool
   );
 }
 
+/** Một viên từ lúc mới thả tới lúc tan hết: kéo thanh trượt hoặc bấm phát. */
 export function Lifecycle() {
   const [flushes, setFlushes] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -160,147 +152,62 @@ export function Lifecycle() {
     setPlaying(true);
   };
 
-  const valueText =
-    flushes === 0
-      ? "Bắt đầu: thả viên mới"
-      : `Lần xả thứ ${flushes} trên ${MAX_FLUSHES}, viên nén còn khoảng ${remainingPct}%, ${stage.title.toLowerCase()}`;
-
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
-      {/* Sân khấu minh họa */}
-      <div className="flex flex-col rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface to-white p-4 shadow-sm sm:p-6">
-        <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-sm">
-            <span className="tabular-nums">{flushes === 0 ? "Bắt đầu" : `Lần xả ${flushes}/${MAX_FLUSHES}`}</span>
-          </span>
-          <span className="rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-500 ring-1 ring-slate-200/80">
-            Hình ảnh minh họa
-          </span>
-        </div>
-
-        <div data-loop className="relative mx-auto my-3 aspect-[360/260] w-full max-w-[520px] lg:my-auto lg:py-4">
-          <TankIllustration flushes={flushes} animate={!reduceMotion} />
-          {flushes >= MAX_FLUSHES && (
-            <div className="absolute inset-x-0 bottom-[12%] flex justify-center px-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm">
-                <Leaf className="h-4 w-4" aria-hidden />
-                Đã tự tiêu sinh học · Zero Medical Waste
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-1 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={togglePlay}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep"
-            aria-label={playing ? "Tạm dừng tua nhanh" : `Tua nhanh ${MAX_FLUSHES} lần xả`}
-          >
-            {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
-          </button>
-          <div className="min-w-0 flex-1">
-            <label htmlFor={sliderId} className="sr-only">
-              Số lần xả đã dùng
-            </label>
-            <div className="relative h-11">
-              <div aria-hidden className="absolute inset-x-[15px] top-1/2 h-2 -translate-y-1/2 rounded-full bg-slate-200">
-                <div className="h-full rounded-full bg-gradient-to-r from-sky-300 to-brand" style={{ width: `${pct}%` }} />
-              </div>
-              <input
-                id={sliderId}
-                type="range"
-                min={0}
-                max={MAX_FLUSHES}
-                step={FLUSH_STEP}
-                value={flushes}
-                onChange={(e) => {
-                  setPlaying(false);
-                  setFlushes(Number(e.target.value));
-                }}
-                aria-valuetext={valueText}
-                className="scale-range relative"
-              />
-            </div>
-            <div aria-hidden className="flex justify-between px-[3px] text-[11px] font-medium text-slate-500">
-              <span>Bắt đầu</span>
-              <span>{MAX_FLUSHES / 2} lần xả</span>
-              <span>{MAX_FLUSHES} lần xả</span>
-            </div>
-          </div>
-        </div>
+    <div className="rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface to-white p-4 shadow-sm sm:p-6">
+      <div className="flex items-start justify-between gap-4 px-1">
+        <label htmlFor={sliderId} className="text-[17px] font-bold leading-snug text-ink">
+          Một viên dùng lên tới {MAX_FLUSHES} lần xả
+          <span className="mt-0.5 block text-sm font-normal text-ink-soft">Kéo thanh trượt để xem viên tan dần.</span>
+        </label>
+        <p aria-hidden className="shrink-0 text-right text-sm tabular-nums text-ink-soft">
+          <span className="block text-2xl font-extrabold leading-none tracking-tight text-brand">{flushes}</span>
+          <span className="mt-1 block">lần xả, còn {remainingPct}%</span>
+        </p>
       </div>
 
-      {/* Chỉ số & các mốc */}
-      <div>
-        <dl className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-ink-soft">Số lần xả</dt>
-            <dd className="mt-1 whitespace-nowrap text-xl font-extrabold tabular-nums tracking-tight text-brand sm:text-2xl">
-              {flushes}
-              <span className="text-sm font-semibold text-ink-soft">/{MAX_FLUSHES}</span>
-            </dd>
-          </div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium text-ink-soft">Viên nén còn lại</dt>
-            <dd className="mt-1 whitespace-nowrap text-xl font-extrabold tabular-nums tracking-tight text-brand sm:text-2xl">
-              ~{remainingPct}%
-            </dd>
-          </div>
-        </dl>
-
-        <ol className="mt-4 space-y-2.5">
-          {STAGES.map((s) => {
-            const Icon = STAGE_ICONS[s.id];
-            const active = s.id === stage.id;
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPlaying(false);
-                    setFlushes(s.from);
-                  }}
-                  aria-current={active ? "step" : undefined}
-                  className={cn(
-                    "flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition sm:p-4",
-                    active
-                      ? "border-sky-300 bg-mist/60 shadow-sm"
-                      : "border-slate-200/80 bg-white hover:border-sky-200 hover:bg-surface",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition",
-                      active ? "bg-brand text-white" : "bg-mist text-brand",
-                    )}
-                  >
-                    <Icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-[15px] font-bold text-ink">{s.title}</span>
-                      <span className="text-xs font-semibold text-accent-ink">{s.when}</span>
-                    </span>
-                    <span className={cn("mt-1 block text-sm leading-relaxed text-ink-soft", !active && "max-lg:hidden")}>{s.text}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-
-        <p className="mt-4 text-xs leading-relaxed text-slate-500">
-          Mỗi viên dùng được lên tới {MAX_FLUSHES} lần xả; thời gian dùng thực tế tùy số lần xả của gia đình. Chi phí chỉ{" "}
-          {formatVnd(COST_PER_FLUSH)} cho mỗi lần xả (khoảng {formatVnd(SITE.pricePerTablet)} một viên).
+      <div data-loop className="relative mx-auto my-3 aspect-[360/260] w-full max-w-[560px]">
+        <TankIllustration flushes={flushes} animate={!reduceMotion} />
+        <p aria-hidden className="absolute inset-x-0 bottom-[3%] flex justify-center px-4">
+          <span
+            key={stage.id}
+            className={cn(
+              "rise-fast rounded-full border bg-white/95 px-3.5 py-1.5 text-center text-[13px] font-semibold shadow-sm",
+              stage.id === "dissolved" ? "border-emerald-200 text-emerald-700" : "border-slate-200/80 text-brand",
+            )}
+          >
+            {stage.label}
+          </span>
         </p>
-        <Link
-          href="/hoi-dap-dang-ky#dang-ky"
-          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-deep"
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={togglePlay}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep"
+          aria-label={playing ? "Tạm dừng" : "Tự chạy từ viên mới tới lúc tan hết"}
         >
-          Đăng ký nhắc lịch thay viên qua Zalo OA
-          <ArrowRight className="h-4 w-4" aria-hidden />
-        </Link>
+          {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
+        </button>
+        <div className="relative h-11 min-w-0 flex-1">
+          <div aria-hidden className="absolute inset-x-[15px] top-1/2 h-2 -translate-y-1/2 rounded-full bg-slate-200">
+            <div className="h-full rounded-full bg-gradient-to-r from-sky-300 to-brand" style={{ width: `${pct}%` }} />
+          </div>
+          <input
+            id={sliderId}
+            type="range"
+            min={0}
+            max={MAX_FLUSHES}
+            step={FLUSH_STEP}
+            value={flushes}
+            onChange={(e) => {
+              setPlaying(false);
+              setFlushes(Number(e.target.value));
+            }}
+            aria-valuetext={`${flushes} lần xả, viên còn khoảng ${remainingPct}%. ${stage.label}`}
+            className="scale-range relative"
+          />
+        </div>
       </div>
     </div>
   );

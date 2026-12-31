@@ -1,4 +1,5 @@
 import { AWARDS } from "@/components/home/Achievements";
+import { CHAPTERS, GUIDE_VIDEO } from "@/lib/guideVideo";
 import { KNOWLEDGE } from "@/lib/knowledge";
 import { SITE } from "@/lib/site";
 
@@ -38,7 +39,17 @@ export function HomeJsonLd() {
       url: `${SITE.url}/hoi-dap-dang-ky#dang-ky`,
     },
   };
-  return <JsonLdScript data={{ "@context": "https://schema.org", "@graph": [organization, product] }} />;
+  const video = {
+    "@type": "VideoObject",
+    name: "Hướng dẫn sử dụng GlucoScent",
+    description: CHAPTERS.map((c) => `${c.title}: ${c.text}`).join(" "),
+    thumbnailUrl: `${SITE.url}${GUIDE_VIDEO.poster}`,
+    contentUrl: `${SITE.url}${GUIDE_VIDEO.mp4}`,
+    uploadDate: GUIDE_VIDEO.published,
+    duration: `PT${Math.floor(GUIDE_VIDEO.seconds)}S`,
+    publisher: { "@id": `${SITE.url}/#organization` },
+  };
+  return <JsonLdScript data={{ "@context": "https://schema.org", "@graph": [organization, product, video] }} />;
 }
 
 const plain = (md: string) => md.replace(/\*\*/g, "").replace(/^- /gm, "• ");

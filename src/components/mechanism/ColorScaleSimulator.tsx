@@ -98,9 +98,7 @@ export function ColorScaleSimulator({ level, onChange }: Props) {
         </div>
       </div>
 
-      <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-        Mô phỏng minh họa. Kết quả đổi màu chỉ mang tính tầm soát cảnh báo sớm, không thay thế chẩn đoán y khoa.
-      </p>
+      <p className="mt-3 text-xs leading-relaxed text-slate-500">Mô phỏng minh họa, không phải kết quả chẩn đoán.</p>
     </div>
   );
 }

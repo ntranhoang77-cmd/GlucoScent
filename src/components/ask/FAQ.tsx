@@ -6,7 +6,7 @@ export function FAQ() {
   const items = KNOWLEDGE.filter((k) => k.faq);
   return (
     <div id="cau-hoi" className="rounded-[28px] border border-slate-200/80 bg-white p-2 shadow-sm">
-      <p className="px-4 pb-1 pt-4 text-[15px] font-bold text-ink">Câu hỏi thường gặp</p>
+      <h2 className="px-4 pb-1 pt-4 text-[17px] font-bold text-ink">Câu hỏi thường gặp</h2>
       <div className="divide-y divide-slate-200/80">
         {items.map((item, i) => (
           <details key={item.id} className="group px-4" open={i === 0}>

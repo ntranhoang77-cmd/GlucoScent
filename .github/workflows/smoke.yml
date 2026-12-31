@@ -23,6 +23,14 @@ jobs:
             curl -fsS --retry 3 --retry-delay 5 -o page.html "$SITE$page"
             grep -q "GlucoScent" page.html
           done
+      - name: Video hướng dẫn tải được từng đoạn (iPhone, iPad cần điều này mới phát)
+        run: |
+          curl -fsS -o page.html "$SITE/"
+          for type in mp4 webm; do
+            file=$(grep -oE "/media/[a-z0-9-]+\.$type" page.html | head -1)
+            test -n "$file"
+            test "$(curl -sS -o /dev/null -w '%{http_code} %{content_type}' -H 'Range: bytes=0-1' "$SITE$file")" = "206 video/$type"
+          done
       - name: Form đặt trước đang nhận yêu cầu (đơn trống phải bị từ chối, không tạo đơn)
         run: |
           test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' "$SITE/api/register")" = 422

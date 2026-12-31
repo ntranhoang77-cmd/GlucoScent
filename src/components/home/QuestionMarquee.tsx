@@ -64,12 +64,11 @@ export function QuestionMarquee() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           align="center"
-          eyebrow="Trợ lý GlucoScent"
           title="Thắc mắc về tiểu đường? Bấm để hỏi ngay."
-          description="Trả lời bằng tiếng Việt, có dẫn nguồn: dấu hiệu, chỉ số xét nghiệm, ăn uống, vận động và cách dùng sản phẩm."
+          description="Trợ lý GlucoScent trả lời bằng tiếng Việt, có dẫn nguồn."
         />
       </div>
-      <div className="mt-10 space-y-2" data-scroll="cover">
+      <div className="mt-8 space-y-2" data-scroll="cover">
         {ROWS.map((questions, i) => (
           <div key={i} className="scrub" style={at(i % 2 ? "slide-right" : "slide-left", 0, 1)}>
             <Row questions={questions} reverse={i % 2 === 1} />

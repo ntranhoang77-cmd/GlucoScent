@@ -1,4 +1,4 @@
-import { expandShorthand, plainVi, toWords, type Word } from "./text";
+import { expandShorthand, toWords, type Word } from "./text";
 
 /**
  * Tìm mục kiến thức khớp nhất với câu hỏi tiếng Việt, chạy tại chỗ (không cần AI, không cần mạng).
@@ -81,7 +81,9 @@ const CONCEPTS: Record<string, string> = {
   rangmieng: "răng|nướu|lợi|chảy máu chân răng|răng miệng|viêm lợi|viêm nướu|nha chu|răng lợi|hôi miệng|nhổ răng",
   sinhly: "sinh lý|yếu sinh lý|rối loạn cương|cương dương|quan hệ|vợ chồng|tình dục|chuyện vợ chồng",
   insulin: "insulin|insuline|tiêm insulin|chích insulin",
-  thuoctieuduong: "thuốc tiểu đường|thuốc trị tiểu đường|thuốc hạ đường|thuốc hạ đường huyết|thuốc đái tháo đường|thuốc uống|loại thuốc|thuốc gì|thuốc nào|metformin|những thuốc nào|glucophage|gliclazide|diamicron|jardiance|forxiga|sglt2",
+  thuoctieuduong: "thuốc tiểu đường|thuốc trị tiểu đường|thuốc hạ đường|thuốc hạ đường huyết|thuốc đái tháo đường|thuốc uống|loại thuốc|thuốc gì|thuốc nào|metformin|những thuốc nào|glucophage|gliclazide|diamicron",
+  /** Nhóm thuốc làm nước xanh dù đường huyết ổn: người đang uống thì không dùng GlucoScent. */
+  "thuoctieuduong+sglt": "sglt2|thuốc sglt2|nhóm sglt2|forxiga|dapagliflozin|jardiance|empagliflozin|xigduo|invokana|canagliflozin",
   maydo: "máy đo đường huyết|máy đo|que thử đường huyết|máy thử đường|chích máu|kim chích|lấy máu đầu ngón tay|cgm|máy đo đường huyết liên tục|ngón nào|ngón tay nào|chích ngón tay|đầu ngón tay|lấy máu ngón tay",
   huyetap: "huyết áp|cao huyết áp|tăng huyết áp",
   momau: "mỡ máu|cholesterol|máu nhiễm mỡ|mỡ trong máu|triglyceride",

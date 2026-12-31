@@ -28,8 +28,8 @@ GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → b
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `/` | Trang chủ: Hero kèm viên nén 3D, số liệu có trích nguồn, "4 KHÔNG", xem nhanh 4 bước, thành tích và đối tác |
-| `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động, hướng dẫn 4 bước trên bồn cầu 3D, vòng đời viên nén theo lần xả (thanh trượt tương tác), lưu ý quan trọng |
+| `/` | Trang chủ: Hero kèm viên nén 3D, video hướng dẫn tự chạy, số liệu có trích nguồn, "4 KHÔNG", câu hỏi gợi ý cho trợ lý, thành tích và đối tác |
+| `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động (kéo thanh trượt để xem viên tan dần theo lần xả), hướng dẫn 4 bước trên bồn cầu 3D, lưu ý khi dùng và khi đọc kết quả |
 | `/hoi-dap-dang-ky` | Trợ lý GlucoScent AI, câu hỏi thường gặp, form đặt trước |
 | `/chinh-sach-bao-mat` | Chính sách bảo mật (ngôn ngữ dễ hiểu), liên kết từ ô đồng ý của form và chân trang |
 | `/api/chat` | Trợ lý AI: dùng Claude khi có thông tin đăng nhập, không có thì dùng kho kiến thức |
@@ -37,7 +37,40 @@ GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → b
 
 Liên kết sâu tới một bước hướng dẫn: `/co-che-san-pham?buoc=4#huong-dan` (bước 1–4).
 
-Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng trang (`opengraph-image`), `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `apple-icon`. Trang chủ có dữ liệu cấu trúc schema.org (Organization + Product), trang hỏi đáp có FAQPage.
+Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng trang (`opengraph-image`), `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `apple-icon`. Trang chủ có dữ liệu cấu trúc schema.org (Organization + Product + VideoObject), trang hỏi đáp có FAQPage.
+
+## Nội dung: mỗi ý chỉ nói ở một nơi
+
+Để trang không lặp và không loãng, mỗi loại thông tin có một chỗ chính:
+
+| Thông tin | Chỗ chính |
+|---|---|
+| Giá mỗi viên, giá mỗi lần xả | Thẻ "Không tốn kém" ở trang chủ và form đặt trước |
+| Cách dùng | Video ở trang chủ, làm theo từng bước ở `/co-che-san-pham#huong-dan` |
+| Lưu ý, dương tính giả, âm tính giả, thai kỳ | `/co-che-san-pham#luu-y`, lấy chữ từ `src/lib/medical.ts` |
+| Câu hỏi thường gặp | Chỉ những câu chưa trang nào trả lời (`faq: true` trong `src/lib/knowledge.ts`) |
+
+Trợ lý, hộp quét ảnh và trang lưu ý cùng đọc `src/lib/medical.ts`, nên sửa một chỗ là cả ba nơi khớp nhau.
+
+## Video hướng dẫn
+
+Video nằm ở `public/media/`, khai báo trong `src/lib/guideVideo.ts`, trình phát là `src/components/home/GuideVideo.tsx`. Mỗi video có hai bản: `.webm` (AV1, nhẹ hơn, cho máy đọc được) và `.mp4` (H.264, máy nào cũng đọc được), kèm hai ảnh khung hình đầu.
+
+Video tự chạy không tiếng khi cuộn tới và tạm dừng khi khuất. Không tự chạy khi máy bật "Giảm chuyển động", bật tiết kiệm dữ liệu, hoặc người xem đã tự bấm dừng.
+
+Thay video mới:
+
+1. Đặt tên mới, ví dụ `huong-dan-v3`, vì trình duyệt giữ tệp cũ trong bộ nhớ 7 ngày.
+2. Nén thành hai bản và lấy khung hình đầu:
+
+   ```bash
+   ffmpeg -i goc.mp4 -map_metadata -1 -vf scale=1280:-2 -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 80k huong-dan-v3.mp4
+   ffmpeg -i goc.mp4 -map_metadata -1 -vf scale=1280:-2 -c:v libsvtav1 -crf 40 -preset 5 -pix_fmt yuv420p -c:a libopus -b:a 56k huong-dan-v3.webm
+   ffmpeg -i goc.mp4 -frames:v 1 -vf scale=1280:-2 huong-dan-v3.webp
+   ffmpeg -i goc.mp4 -frames:v 1 -vf scale=720:-2 huong-dan-v3-nho.webp
+   ```
+
+3. Sửa tên tệp, thời lượng và mốc giây của từng đoạn trong `src/lib/guideVideo.ts`.
 
 ## Hiệu ứng
 
@@ -54,7 +87,7 @@ Quy tắc khi thêm hiệu ứng: chỉ đổi `transform`/`opacity`; nội dung
 
 Để cuộn mượt trên máy yếu:
 
-- Muốn dời một nét trong hình vẽ thì tách nét đó thành `<svg>` riêng rồi dời cả `<svg>` (xem `FourIcons.tsx`, `StoryScene.tsx`). Dời `<g>`, `<path>` bên trong khiến trình duyệt tính lại bố cục ở từng khung hình.
+- Muốn dời một nét trong hình vẽ thì tách nét đó thành `<svg>` riêng rồi dời cả `<svg>` (xem `FourIcons.tsx`). Dời `<g>`, `<path>` bên trong khiến trình duyệt tính lại bố cục ở từng khung hình.
 - Giá trị đổi theo từng khung hình thì tua một hoạt ảnh đang dừng bằng `currentTime` (xem `wake()` trong `scrollEngine.ts`), không ghi `style.transform`.
 - Phần nặng như 3D chỉ tải khi người xem đã dừng cuộn (`useDeferred3D.ts`).
 - Phần tải riêng bằng `dynamic()` thì nạp qua `patient()` (rớt mạng tự thử lại) và bọc trong `SafePart`, để hỏng một phần không kéo sập cả trang.

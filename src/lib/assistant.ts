@@ -9,9 +9,10 @@ export type KnowledgeAction = { href: string; label: string };
 export const ACTION = {
   mechanism: { href: "/co-che-san-pham#co-che", label: "Xem cách hoạt động" },
   model: { href: "/co-che-san-pham#san-pham", label: "Xem viên nén 3D" },
+  video: { href: "/#video-huong-dan", label: "Xem video hướng dẫn" },
   guide: { href: "/co-che-san-pham#huong-dan", label: "Xem hướng dẫn 3D" },
   colors: { href: "/co-che-san-pham?buoc=4#huong-dan", label: "Thử mô phỏng cột màu" },
-  lifecycle: { href: "/co-che-san-pham#vong-doi", label: "Xem vòng đời viên nén" },
+  lifecycle: { href: "/co-che-san-pham#vong-doi", label: "Xem viên nén tan dần" },
   precautions: { href: "/co-che-san-pham#luu-y", label: "Xem lưu ý" },
   falseResults: { href: "/co-che-san-pham#ket-qua-sai", label: "Khi nào kết quả bị sai" },
   pregnancy: { href: "/co-che-san-pham#me-bau", label: "Hướng dẫn cho mẹ bầu" },

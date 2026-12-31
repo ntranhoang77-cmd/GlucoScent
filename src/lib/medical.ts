@@ -44,8 +44,8 @@ const CAUTION: Record<SituationId, { blue: string; clear: string }> = {
     clear: "Bạn đã có tiểu đường: màu nước không thay cho máy đo đường huyết. Không tự chỉnh thuốc theo màu nước.",
   },
   sugarDrug: {
-    blue: "Thuốc nhóm SGLT2 chủ động thải đường qua nước tiểu, nên nước thường xanh dù đường huyết ổn. Hãy theo dõi bằng máy đo và lịch hẹn của bác sĩ, không tự ngưng thuốc.",
-    clear: "Thuốc nhóm SGLT2 thường làm nước chuyển xanh. Nếu không xanh, hãy kiểm tra viên nén và cách đọc, không tự đổi thuốc.",
+    blue: "Thuốc nhóm SGLT2 (dapagliflozin, empagliflozin…) tự thải đường qua nước tiểu, nên nước xanh dù đường huyết ổn. Nếu thuốc của bạn thuộc nhóm này thì không dùng GlucoScent: hãy theo dõi bằng máy đo, không tự ngưng thuốc.",
+    clear: "Nếu thuốc của bạn thuộc nhóm SGLT2 (dapagliflozin, empagliflozin…) thì không dùng GlucoScent, vì thuốc tự thải đường qua nước tiểu nên màu nước không còn đáng tin. Hãy theo dõi bằng máy đo, không tự đổi thuốc.",
   },
   kidney: {
     blue: "Bệnh thận có thể làm đường ra nước tiểu dù đường huyết không cao. Hãy dựa vào xét nghiệm máu và hỏi bác sĩ đang điều trị.",
@@ -73,7 +73,10 @@ export type Advice = {
   cautions: Array<{ id: SituationId; label: string; text: string }>;
 };
 
-/** Ba nhóm hướng dẫn theo mức màu (dùng cho trang "Lưu ý" và mọi câu trả lời về kết quả). */
+/**
+ * Ba nhóm hướng dẫn theo mức màu (dùng cho trang "Lưu ý" và mọi câu trả lời về kết quả).
+ * Mốc "3 ngày liên tiếp" theo đúng video hướng dẫn; màu đậm thì đi kiểm tra sớm hơn.
+ */
 export const LEVEL_GUIDES: Array<{ tone: AdviceTone; levels: number[]; title: string; steps: string[] }> = [
   {
     tone: "ok",
@@ -81,7 +84,7 @@ export const LEVEL_GUIDES: Array<{ tone: AdviceTone; levels: number[]; title: st
     title: "Không phát hiện đường trong nước tiểu",
     steps: [
       "Tiếp tục theo dõi như bình thường.",
-      "Nước trắng không loại trừ tiểu đường. Nếu có nguy cơ, bạn vẫn nên xét nghiệm máu định kỳ.",
+      "Nước trong chưa chắc là khỏe: có nguy cơ, hoặc hay khát, tiểu nhiều, sụt cân thì vẫn nên xét nghiệm máu.",
     ],
   },
   {
@@ -89,8 +92,8 @@ export const LEVEL_GUIDES: Array<{ tone: AdviceTone; levels: number[]; title: st
     levels: [1, 2],
     title: "Có dấu hiệu đường trong nước tiểu",
     steps: [
-      "Đọc lại ở 2–3 lần đi vệ sinh tiếp theo và loại trừ các tình huống gây sai.",
-      "Nếu vẫn xanh, hẹn xét nghiệm đường huyết trong vài ngày tới.",
+      "Xem lại ở các lần đi vệ sinh tiếp theo và loại trừ những tình huống gây sai.",
+      "Đổi màu 3 ngày liên tiếp: đến ngay cơ sở y tế để bác sĩ kiểm tra.",
     ],
   },
   {
@@ -98,7 +101,7 @@ export const LEVEL_GUIDES: Array<{ tone: AdviceTone; levels: number[]; title: st
     levels: [3, 4],
     title: "Dấu hiệu đường trong nước tiểu rõ",
     steps: [
-      "Đo đường huyết sớm, trong hôm nay hoặc ngày mai, tại cơ sở y tế hoặc bằng máy đo.",
+      "Không đợi đủ 3 ngày: đo đường huyết trong hôm nay hoặc ngày mai, tại cơ sở y tế hoặc bằng máy đo.",
       "Ghi lại mức màu và thời điểm đọc để bác sĩ tham khảo.",
     ],
   },
@@ -145,7 +148,13 @@ export function situationText(situations: readonly SituationId[]) {
   ].join("\n");
 }
 
-export type FalseCase = { title: string; why: string; action: string };
+export type FalseCase = {
+  title: string;
+  why: string;
+  action: string;
+  /** Đã có thẻ riêng ở trang "Lưu ý" nên không liệt kê lại trong danh sách ở đó. */
+  own?: true;
+};
 
 /** Nước chuyển xanh nhưng đường huyết có thể không cao. */
 export const FALSE_POSITIVES: FalseCase[] = [
@@ -156,13 +165,15 @@ export const FALSE_POSITIVES: FalseCase[] = [
   },
   {
     title: "Đang uống thuốc tiểu đường nhóm SGLT2",
-    why: "Thuốc chủ động thải đường qua nước tiểu.",
-    action: "Theo dõi bằng máy đo đường huyết, không tự ngưng thuốc.",
+    why: "Nhóm thuốc này (dapagliflozin, empagliflozin…) tự thải đường qua nước tiểu, nên nước xanh dù đường huyết ổn.",
+    action: "Theo dõi bằng máy đo đường huyết, không tự ngưng thuốc. Chưa rõ thuốc của mình thuộc nhóm nào thì hỏi bác sĩ hoặc dược sĩ.",
+    own: true,
   },
   {
     title: "Đang mang thai",
     why: "Thận dễ để đường ra nước tiểu hơn, kể cả khi đường huyết bình thường.",
-    action: "Báo bác sĩ sản khoa và xem mục dành cho mẹ bầu bên dưới.",
+    action: "Báo bác sĩ sản khoa.",
+    own: true,
   },
   {
     title: "Thận thải đường bẩm sinh hoặc bệnh thận",
@@ -209,6 +220,15 @@ export const FALSE_NEGATIVES: FalseCase[] = [
     action: "Viên mới: đợi 10 phút rồi xả một lần. Viên sắp hết: thay viên mới.",
   },
 ];
+
+/** An toàn khi dùng, theo video hướng dẫn. */
+export const SAFETY = [
+  { id: "swallow", text: "Không nuốt. Lỡ nuốt thì đi khám ngay, mang theo vỏ hộp." },
+  { id: "children", text: "Để xa tầm tay trẻ em và vật nuôi." },
+  { id: "cleaner", text: "Không dùng cùng chất tẩy khác." },
+  { id: "hands", text: "Rửa tay sau khi cầm viên." },
+  { id: "store", text: "Cất nơi khô ráo, thoáng mát." },
+] as const;
 
 export const PREGNANCY_GUIDE = [
   { title: "Vẫn dùng được", text: "Viên nén nằm trong két nước. Bạn không phải uống, không lấy máu và không cần thêm thao tác nào." },

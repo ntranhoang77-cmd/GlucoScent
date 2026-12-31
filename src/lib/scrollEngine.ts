@@ -1,19 +1,11 @@
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
-/** Thanh điều hướng cao 64px: khung ghim ("contain") dừng ngay dưới thanh này. Khớp với motion.css. */
-const PIN_TOP = 64;
-
 /**
  * Tiến độ của một khối khi cuộn, cùng định nghĩa với CSS view():
  * - `cover`: từ lúc mép trên chạm đáy màn hình đến lúc mép dưới rời đỉnh màn hình;
- * - `contain`: đoạn khối cao phủ kín màn hình (phần dưới thanh điều hướng), dùng cho khung ghim;
  * - `exit`: đoạn khối rời khỏi phía trên.
  */
 export function sceneProgress(kind: string | undefined, top: number, height: number, viewport: number) {
-  if (kind === "contain") {
-    const room = height - (viewport - PIN_TOP);
-    return room > 0 ? clamp01((PIN_TOP - top) / room) : Number(top <= PIN_TOP);
-  }
   if (kind === "exit") {
     const start = Math.min(0, viewport - height);
     return clamp01((start - top) / (start + height));
@@ -61,15 +53,8 @@ function wake(line: HTMLElement) {
   };
 }
 
-/** Hỏi trình duyệt danh sách hoạt ảnh khá tốn, nên chỉ hỏi lại sau chừng này mili giây (cảnh minh họa có thể tải muộn). */
+/** Hỏi trình duyệt danh sách hoạt ảnh khá tốn, nên chỉ hỏi lại sau chừng này mili giây. */
 const REFRESH = 400;
-
-const SCENE_READY = "glucoscent:scene-ready";
-
-/** Báo có cảnh .scrub vừa tải xong, để bộ máy cuộn tua ngay tới đúng chỗ (tải lại trang khi đang ở giữa câu chuyện). */
-export function announceScene() {
-  window.dispatchEvent(new Event(SCENE_READY));
-}
 
 type Scrub = { animation: Animation; a: number; b: number; time: number };
 
@@ -199,7 +184,7 @@ export function startScrollEngine() {
     { rootMargin: "20% 0px" },
   );
 
-  // Cảnh mới tải xong, xoay máy hoặc đổi cỡ cửa sổ: hoạt ảnh có thể là cái mới nên phải hỏi lại.
+  // Xoay máy hoặc đổi cỡ cửa sổ: hoạt ảnh có thể là cái mới nên phải hỏi lại.
   const refresh = () => {
     lists = new WeakMap();
     kick();
@@ -207,7 +192,6 @@ export function startScrollEngine() {
 
   window.addEventListener("scroll", kick, { passive: true });
   window.addEventListener("resize", refresh);
-  window.addEventListener(SCENE_READY, refresh);
 
   return {
     /** Tìm các cảnh, mặt nước của trang vừa mở (gọi lại mỗi khi chuyển trang). */
@@ -218,7 +202,6 @@ export function startScrollEngine() {
     stop() {
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", refresh);
-      window.removeEventListener(SCENE_READY, refresh);
       cancelAnimationFrame(raf);
       io.disconnect();
       [...awake.keys()].forEach(calm);

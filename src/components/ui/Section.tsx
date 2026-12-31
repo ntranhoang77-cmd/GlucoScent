@@ -3,38 +3,20 @@ import { cn } from "@/lib/cn";
 import { Emerge } from "./Emerge";
 import { Reveal } from "./Reveal";
 
-export function Badge({
-  children,
-  className,
-  tone = "brand",
-}: {
-  children: ReactNode;
-  className?: string;
-  tone?: "brand" | "amber" | "neutral";
-}) {
+export function Badge({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[13px] font-semibold",
-        tone === "brand" && "border-sky-200/80 bg-mist/70 text-brand",
-        tone === "amber" && "border-amber-200/80 bg-amber-50 text-amber-800",
-        tone === "neutral" && "border-slate-200/80 bg-white text-ink-soft",
-        className,
-      )}
-    >
+    <span className={cn("inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-mist/70 px-3 py-1 text-[13px] font-semibold text-brand", className)}>
       {children}
     </span>
   );
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   align = "left",
   className,
 }: {
-  eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
   align?: "left" | "center";
@@ -49,8 +31,7 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow && <Badge className={cn("part", align === "center" && "mx-auto")}>{eyebrow}</Badge>}
-      <h2 className="text-balance mt-4 text-[2rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.6rem]">
+      <h2 className="text-balance text-[2rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.6rem]">
         <Emerge delay={0.06}>{title}</Emerge>
       </h2>
       {description && (
@@ -60,8 +41,4 @@ export function SectionHeading({
       )}
     </Reveal>
   );
-}
-
-export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto max-w-7xl px-5 sm:px-8", className)}>{children}</div>;
 }

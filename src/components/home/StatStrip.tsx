@@ -34,8 +34,7 @@ export function StatStrip() {
             <Emerge>Vì sao cần tầm soát thụ động tại nhà?</Emerge>
           </h2>
           <p style={{ "--d": 0.18 } as CSSProperties} className="part mt-3 text-[16px] leading-relaxed text-ink-soft">
-            Tiểu đường thường diễn tiến âm thầm. Một thói quen theo dõi nhẹ nhàng mỗi ngày giúp gia đình nhận biết dấu
-            hiệu sớm hơn để chủ động thăm khám.
+            Tiểu đường thường diễn tiến âm thầm. Nhận ra dấu hiệu sớm thì kịp đi khám sớm.
           </p>
         </Reveal>
         <dl className="mt-10 grid gap-px overflow-clip rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-3">

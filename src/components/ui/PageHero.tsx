@@ -1,18 +1,21 @@
 import type { CSSProperties, ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { Badge } from "./Section";
 import { SubNav, type SubNavItem } from "./SubNav";
 import { Words } from "./Words";
 
 export type { SubNavItem };
 
-/** Đầu trang con + dải mục lục dính (sticky) để chuyển nhanh giữa các phần. */
+/** Đầu trang con (kèm khối hình ở cột phải nếu có) + dải mục lục dính (sticky) để chuyển nhanh giữa các phần. */
 export function PageHero({
+  id,
   eyebrow,
   title,
   description,
   items,
   aside,
 }: {
+  id?: string;
   eyebrow: ReactNode;
   title: string;
   description: ReactNode;
@@ -21,13 +24,18 @@ export function PageHero({
 }) {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-slate-200/80">
+      <section id={id} className="relative overflow-hidden border-b border-slate-200/80">
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <div className="absolute -left-40 -top-48 h-[520px] w-[520px] rounded-full bg-mist/70 blur-3xl" />
           <div className="bg-clinical-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
         </div>
-        <div className="relative mx-auto grid grid-cols-1 max-w-7xl gap-8 px-5 pb-12 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-end">
-          <div>
+        <div
+          className={cn(
+            "relative mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 pb-12 pt-10 sm:px-8 sm:pt-14",
+            Boolean(aside) && "items-center lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12 lg:pt-12",
+          )}
+        >
+          <div className="max-w-3xl">
             <Badge className="rise">{eyebrow}</Badge>
             <h1
               aria-label={title}
@@ -40,11 +48,7 @@ export function PageHero({
               {description}
             </p>
           </div>
-          {aside && (
-            <div className="rise" style={{ "--d": 0.32 } as CSSProperties}>
-              {aside}
-            </div>
-          )}
+          {aside}
         </div>
       </section>
       <SubNav items={items} />

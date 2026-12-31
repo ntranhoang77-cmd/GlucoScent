@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type RefObject } from "react";
+import { isFrugal } from "@/lib/frugal";
 
 const whenIdle = (run: () => void) => {
   if ("requestIdleCallback" in window) {
@@ -10,12 +11,6 @@ const whenIdle = (run: () => void) => {
   const id = setTimeout(run, 600);
   return () => clearTimeout(id);
 };
-
-/** Mạng tiết kiệm dữ liệu hoặc rất chậm: không tự tải khối 3D nặng. */
-function isFrugal() {
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return Boolean(connection?.saveData) || /2g/.test(connection?.effectiveType ?? "");
-}
 
 /** Đứng yên chừng này mili giây mới coi là người dùng dừng lại xem. */
 const REST = 350;

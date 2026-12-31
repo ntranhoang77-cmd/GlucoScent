@@ -257,13 +257,12 @@ function TabletFallback() {
 
 type Props = {
   className?: string;
-  defaultShowSpecs?: boolean;
   onReady?: () => void;
 };
 
 /** Mô hình 3D viên nén GlucoScent: trụ rỗng lõi, kích thước theo TABLET_SPEC (src/lib/tablet.ts). */
-export default function GlucoScentTablet3D({ className, defaultShowSpecs = false, onReady }: Props) {
-  const [showSpecs, setShowSpecs] = useState(defaultShowSpecs);
+export default function GlucoScentTablet3D({ className, onReady }: Props) {
+  const [showSpecs, setShowSpecs] = useState(false);
   const labelEls = useRef<Array<HTMLElement | null>>([]);
 
   return (

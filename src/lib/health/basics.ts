@@ -196,10 +196,10 @@ export const BASICS: HealthEntry[] = [
     id: "medicines",
     question: "Có những loại thuốc tiểu đường nào?",
     answer:
-      "Bác sĩ chọn thuốc theo dạng bệnh, chỉ số và bệnh kèm theo. Các nhóm hay gặp ở type 2:\n- **Metformin:** thường là thuốc đầu tiên, giúp gan bớt tạo đường và cơ thể dùng insulin tốt hơn. Hay gặp nhất là tiêu chảy, khó chịu bụng; dùng lâu có thể thiếu vitamin B12.\n- **Nhóm kích thích tụy tiết insulin (sulfonylurea):** có thể gây hạ đường huyết nếu bỏ bữa.\n- **Nhóm SGLT2:** thải đường qua nước tiểu, nên nước GlucoScent thường xanh dù đường huyết ổn.\n- **Thuốc tiêm:** insulin và một số thuốc khác.\nBị tác dụng phụ thì báo bác sĩ, đừng tự ngưng.",
+      "Bác sĩ chọn thuốc theo dạng bệnh, chỉ số và bệnh kèm theo. Các nhóm hay gặp ở type 2:\n- **Metformin:** thường là thuốc đầu tiên, giúp gan bớt tạo đường và cơ thể dùng insulin tốt hơn. Hay gặp nhất là tiêu chảy, khó chịu bụng; dùng lâu có thể thiếu vitamin B12.\n- **Nhóm kích thích tụy tiết insulin (sulfonylurea):** có thể gây hạ đường huyết nếu bỏ bữa.\n- **Nhóm SGLT2** (dapagliflozin, empagliflozin…): thải đường qua nước tiểu nên nước xanh dù đường huyết ổn. Đang uống nhóm này thì không dùng GlucoScent.\n- **Thuốc tiêm:** insulin và một số thuốc khác.\nBị tác dụng phụ thì báo bác sĩ, đừng tự ngưng.",
     ask: ["thuốc tiểu đường nào tốt", "thuốc hạ đường huyết loại nào", "metformin là thuốc gì", "metformin có tác dụng phụ gì", "uống metformin bị tiêu chảy", "uống thuốc tiểu đường có hại thận không", "tác dụng phụ của thuốc tiểu đường", "sglt2 là gì", "tiểu đường uống thuốc gì", "thuốc tiểu đường uống trước hay sau ăn"],
     sources: ["medicines", "pills"],
-    next: ["medicine-safety", "insulin", "low-sugar"],
+    next: ["already", "medicine-safety", "low-sugar"],
     doctor: true,
   },
   {

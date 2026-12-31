@@ -13,12 +13,11 @@ import { useDeferred3D } from "./useDeferred3D";
 const GlucoScentTablet3D = dynamic(() => patient(() => import("./GlucoScentTablet3D")), { ssr: false });
 
 type TabletViewerProps = {
-  defaultShowSpecs?: boolean;
   /** Trên điện thoại chỉ mở 3D khi người dùng chạm. */
   tapOnTouch?: boolean;
 };
 
-export function TabletViewer({ defaultShowSpecs, tapOnTouch }: TabletViewerProps) {
+export function TabletViewer({ tapOnTouch }: TabletViewerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { started, start, broken, giveUp } = useDeferred3D(ref, { tapOnTouch });
   const [ready, setReady] = useState(false);
@@ -30,7 +29,7 @@ export function TabletViewer({ defaultShowSpecs, tapOnTouch }: TabletViewerProps
       </StagePoster>
       {started ? (
         <SafePart onFail={giveUp}>
-          <GlucoScentTablet3D defaultShowSpecs={defaultShowSpecs} onReady={() => setReady(true)} />
+          <GlucoScentTablet3D onReady={() => setReady(true)} />
         </SafePart>
       ) : (
         <button type="button" onClick={start} className="group absolute inset-0 flex items-end justify-start p-3 text-left sm:p-4">

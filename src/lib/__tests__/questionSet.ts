@@ -3,6 +3,16 @@
  * có dấu, không dấu, viết tắt, dài dòng, sai chính tả nhẹ. Nhiều đáp án đúng thì ngăn bằng "|".
  */
 export const QUESTIONS: Array<[string, string]> = [
+  // Theo video hướng dẫn: 2 trong 1, nhóm thuốc SGLT2, xem video
+  ["có clip hướng dẫn xài không shop", "how-to"],
+  ["cho em xin video cách sử dụng", "how-to"],
+  ["viên này có giúp bồn cầu sạch hơn không", "what"],
+  ["thả viên vô có làm sạch bồn cầu luôn không", "what"],
+  ["ba em uống jardiance mỗi sáng có xài được không", "already"],
+  ["bác sĩ cho uống dapagliflozin thì có dùng được viên này không", "already"],
+  ["đang uống thuốc sglt2 nước xanh hoài có sao không", "already"],
+  ["em đang uống metformin có dùng được glucoscent không", "already"],
+  ["jardiance là thuốc trị bệnh gì", "medicines"],
   // Hiểu bệnh
   ["bệnh tiểu đường là bệnh gì vậy ạ", "dm-what"],
   ["cho em hỏi đái tháo đường là sao", "dm-what"],
