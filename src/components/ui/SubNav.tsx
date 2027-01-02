@@ -54,7 +54,7 @@ export function SubNav({ items }: { items: SubNavItem[] }) {
   }, [active]);
 
   return (
-    <nav aria-label="Mục lục trang" className="sticky top-16 z-40 border-b border-slate-200/80 bg-white/92 backdrop-blur-xl">
+    <nav aria-label="Mục lục trang" className="sticky top-16 z-40 border-b border-slate-200/80 bg-white/96 backdrop-blur-xl">
       <ul ref={listRef} className="no-scrollbar wrap relative flex gap-7 overflow-x-auto sm:gap-9">
         {pill && (
           <li

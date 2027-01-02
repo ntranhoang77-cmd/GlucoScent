@@ -3,6 +3,10 @@ export const TIMELINE = {
   step1: {
     lidOpenAt: 0.15,
     glassAt: 0.3,
+    /** Viên nén hiện ra, lơ lửng trên miệng két. */
+    showAt: 0.75,
+    /** Khoảnh khắc trong ảnh chờ. Lần đầu mở, mô hình đi tiếp từ đây nên lúc đổi từ ảnh sang 3D không bị nhảy. */
+    posterAt: 1.15,
     dropAt: 1.2,
     airDuration: 0.55,
     sinkDuration: 1.3,

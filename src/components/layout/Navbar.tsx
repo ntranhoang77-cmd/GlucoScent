@@ -38,7 +38,7 @@ export function Navbar() {
   }, [open]);
 
   return (
-    <header ref={headerRef} className="site-header sticky top-0 z-50 border-b bg-white/92 backdrop-blur-xl">
+    <header ref={headerRef} className="site-header sticky top-0 z-50 border-b bg-white/96 backdrop-blur-xl">
       <nav aria-label="Điều hướng chính" className="wrap flex h-16 items-center justify-between gap-3 lg:gap-6">
         <Link href="/" aria-label="GlucoScent — Trang chủ" className="flex h-11 shrink-0 items-center">
           <Logo />

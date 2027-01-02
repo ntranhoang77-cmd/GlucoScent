@@ -12,7 +12,7 @@ type StagePosterProps = {
 /** Ảnh chờ: hiện ngay khi mở trang, trong lúc khối 3D chưa tải. */
 export function StagePoster({ children, hidden, loading }: StagePosterProps) {
   return (
-    <div aria-hidden data-loop className={cn("pointer-events-none absolute inset-0 transition-opacity duration-700", hidden && "opacity-0")}>
+    <div aria-hidden data-loop className={cn("pointer-events-none absolute inset-0 transition-opacity duration-700 [container-type:size]", hidden && "opacity-0")}>
       {children}
       <span
         className={cn(

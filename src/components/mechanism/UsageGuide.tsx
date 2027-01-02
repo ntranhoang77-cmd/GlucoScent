@@ -220,8 +220,10 @@ export function UsageGuide() {
   const [level, setLevel] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
   const [resetViewKey, setResetViewKey] = useState(0);
-  const [hudT, setHudT] = useState(0);
-  const clock = useRef<StepClock>({ step: 1, t: 0 });
+  const [hudT, setHudT] = useState<number>(TIMELINE.step1.posterAt);
+  const clock = useRef<StepClock>({ step: 1, t: TIMELINE.step1.posterAt });
+  /** Đồng hồ đã chạy lần nào chưa. */
+  const played = useRef(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
@@ -229,9 +231,11 @@ export function UsageGuide() {
   const running = visible && ready;
 
   useEffect(() => {
+    // Lần đầu: bước 1 đi tiếp từ khoảnh khắc trong ảnh chờ. Phát lại hoặc đổi bước thì diễn từ đầu.
+    const from = step === 1 && !played.current ? TIMELINE.step1.posterAt : 0;
     clock.current.step = step;
-    clock.current.t = 0;
-    setHudT(0);
+    clock.current.t = from;
+    setHudT(from);
   }, [step, replayKey]);
 
   // Liên kết sâu tới một bước cụ thể, ví dụ /co-che-san-pham?buoc=4#huong-dan (dùng bởi trợ lý AI).
@@ -264,8 +268,19 @@ export function UsageGuide() {
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    // Lần đầu: đứng yên cho ảnh chờ tan hết, rồi viên mới rơi.
+    const fade = window.setTimeout(
+      () => {
+        played.current = true;
+        last = performance.now();
+        raf = requestAnimationFrame(loop);
+      },
+      played.current ? 0 : 700,
+    );
+    return () => {
+      window.clearTimeout(fade);
+      cancelAnimationFrame(raf);
+    };
   }, [running]);
 
   const goTo = useCallback((next: number) => {
@@ -288,13 +303,14 @@ export function UsageGuide() {
         <StagePoster hidden={ready} loading={started && !broken}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
           <img
-            src="/media/toilet-v2.webp"
-            width={800}
-            height={726}
+            src="/media/toilet-v3.webp"
+            width={1200}
+            height={1000}
             alt=""
             decoding="async"
             loading="lazy"
-            className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2"
+            // Cỡ ảnh theo đúng khoảng lùi của camera ở từng tỉ lệ khung (CameraRig trong Toilet3DGuide.tsx)
+            className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2 scale-[1.183] [@container(max-aspect-ratio:0.9)]:scale-100 [@container(min-aspect-ratio:1.2)]:scale-[1.42]"
           />
         </StagePoster>
         {started ? (

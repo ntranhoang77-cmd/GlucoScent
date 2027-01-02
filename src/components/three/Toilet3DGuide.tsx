@@ -2,14 +2,15 @@
 
 import { ContactShadows, OrbitControls, RoundedBox } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
 import * as THREE from "three";
 import { COLOR_SCALE } from "@/lib/site";
+import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { CanvasShell } from "./CanvasShell";
 import { LabelProjector, SceneLabelLayer, type LabelAnchor } from "./sceneLabels";
 import { StudioLights } from "./StudioLights";
-import { TABLET_DIMENSIONS, createTabletGeometry } from "./tabletGeometry";
+import { TABLET_DIMENSIONS, createSpeckleTexture, createTabletGeometry } from "./tabletGeometry";
 import {
   TIMELINE,
   easeIn,
@@ -139,6 +140,8 @@ function ToiletScene({
   const coatGeo = useDisposable(() => createBowlGeometry(0.985));
   const seatGeo = useDisposable(createSeatGeometry);
   const tabletGeo = useDisposable(() => createTabletGeometry(TABLET_SCALE));
+  const speckles = useMemo(() => createSpeckleTexture(), []);
+  useEffect(() => () => speckles?.dispose(), [speckles]);
   const waterDiscGeo = useDisposable(() => {
     const g = new THREE.CircleGeometry(1, 96);
     g.rotateX(-Math.PI / 2);
@@ -254,7 +257,9 @@ function ToiletScene({
     levelRef.current = level;
   }, [level]);
 
-  const anim = useRef({ lid: 0, glass: 0, coat: 0, amp: 0.3, ring: 0, alpha: 0.5, depthTint: 0 });
+  // Vừa thay chỗ ảnh chờ: nắp đã mở, vách két đã trong sẵn như trong ảnh.
+  const [open] = useState(() => (step === 1 && clock.current.t >= TIMELINE.step1.posterAt ? 1 : 0));
+  const anim = useRef({ lid: open, glass: open, coat: 0, amp: 0.3, ring: 0, alpha: 0.5, depthTint: 0 });
   const waterColor = useMemo(() => CLEAR_WATER.clone(), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const bubbleSeeds = useMemo(
@@ -302,14 +307,17 @@ function ToiletScene({
     // ---- Viên nén rơi vào góc két ----
     let tabletVisible = step !== 1;
     let tabletY = TABLET_REST.y;
+    let tabletSize = 1;
     let wobble = 0;
     let splashTime = -10;
     if (step === 1) {
-      const { dropAt, airDuration, sinkDuration } = TIMELINE.step1;
+      const { showAt, dropAt, airDuration, sinkDuration } = TIMELINE.step1;
       const tf = t - dropAt;
       const waterTop = INNER_FLOOR + WATER_FULL;
+      tabletVisible = t >= showAt;
+      tabletY = TABLET_START_Y;
+      tabletSize = Math.max(0.01, easeOut(segment(t, showAt, showAt + 0.3)));
       if (tf >= 0) {
-        tabletVisible = true;
         if (tf < airDuration) {
           tabletY = THREE.MathUtils.lerp(TABLET_START_Y, waterTop, easeIn(tf / airDuration));
         } else {
@@ -324,6 +332,7 @@ function ToiletScene({
       tabletRef.current.visible = tabletVisible;
       tabletRef.current.position.set(TABLET_REST.x, tabletY, TABLET_REST.z);
       tabletRef.current.rotation.set(0.42 * wobble, 0.3, -0.3 * wobble);
+      tabletRef.current.scale.setScalar(tabletSize);
     }
 
     // ---- Bọt khí ----
@@ -531,7 +540,7 @@ function ToiletScene({
           {/* Viên nén GlucoScent */}
           <group ref={tabletRef} visible={false}>
             <mesh geometry={tabletGeo}>
-              <meshPhysicalMaterial vertexColors color="#F6F8FA" roughness={0.72} metalness={0.02} sheen={0.3} sheenColor="#ffffff" />
+              <meshPhysicalMaterial vertexColors map={speckles ?? undefined} color="#F6F8FA" roughness={0.72} metalness={0.02} sheen={0.3} sheenColor="#ffffff" />
             </mesh>
           </group>
           <mesh ref={hazeRef} position={TABLET_REST} material={hazeMat}>
@@ -624,7 +633,11 @@ export default function Toilet3DGuide({ className, overlay, onReady, ...scenePro
         {LABEL_TEXT.map((text) => (
           <span
             key={text}
-            className="block select-none whitespace-nowrap rounded-full border border-sky-200/90 bg-white/92 px-3 py-1 text-xs font-semibold text-brand shadow-sm backdrop-blur"
+            className={cn(
+              "block select-none whitespace-nowrap rounded-full border border-sky-200/90 bg-white/92 px-3 py-1 text-xs font-semibold text-brand shadow-sm backdrop-blur",
+              // Điện thoại: thẻ chú thích nằm đúng chỗ này và đã nói cùng ý
+              text === LABEL_TEXT[1] && "max-sm:hidden",
+            )}
           >
             {text}
           </span>

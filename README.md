@@ -72,6 +72,7 @@ Hồng tím chỉ có ở dải sóng và vòng sáng quanh sản phẩm. Thang 
 - **Tiêu đề** nói thẳng nội dung, canh trái, không có dòng nhãn nhỏ phía trên.
 - **Lưu ý** xếp theo mức cần để tâm: xanh nhạt (biết để yên tâm), xanh đậm hơn (theo dõi), vàng nhạt (cần đi khám hoặc không dùng). Không giấu lưu ý quan trọng trong mục phải bấm mở.
 - **Hộp và viên nén** ở đầu trang là mô hình 3D (`src/components/three/TabletScene.tsx`, mặt hộp là ảnh `hop-truoc-v1`, `hop-ben-v1`). Trong lúc chờ 3D, trang hiện ảnh chụp từ chính cảnh đó (`ProductPicture.tsx`, `TabletPicture.tsx`) và vòng sáng vẽ bằng SVG (`Halo.tsx`). Đổi góc máy, vị trí hay mặt hộp thì phải chụp lại ảnh và tính lại vòng sáng, nếu không hình sẽ giật khi chuyển sang 3D.
+- **Bồn cầu 3D** cũng vậy: ảnh chờ `toilet-v3.webp` là giây `TIMELINE.step1.posterAt` của bước 1 (viên lơ lửng trên két), và lần đầu mở, mô hình đi tiếp từ đúng giây đó. Ảnh chụp rộng hơn khung để ba cỡ phóng trong `UsageGuide.tsx` khớp với ba khoảng lùi camera của `CameraRig`.
 - **Ảnh** ưu tiên hộp và viên thật. Ảnh nằm ở `public/media`, trình duyệt giữ 7 ngày, nên ảnh mới phải mang tên mới (`…-v2`).
 
 ## Video hướng dẫn
