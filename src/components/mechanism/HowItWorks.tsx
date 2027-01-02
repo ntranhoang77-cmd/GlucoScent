@@ -28,7 +28,7 @@ export function HowItWorks() {
       <div id="vong-doi" className="mt-7 sm:mt-10">
         <Lifecycle>
           {PHASES.map((p) => (
-            <Reveal key={p.title} effect="parts" className="bg-white">
+            <Reveal key={p.title} effect="parts" className="bg-white sm:max-lg:grid sm:max-lg:grid-cols-[min(46%,62vh)_minmax(0,1fr)] sm:max-lg:items-center">
               <div className="aspect-square overflow-hidden bg-mist">
                 {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
                 <img src={p.src} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />

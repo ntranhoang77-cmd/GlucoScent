@@ -50,7 +50,7 @@ export default function MechanismPage() {
         items={SUB_NAV}
         aside={
           <ViewTransition name="tablet-stage" share="morph" default="none">
-            <div className="relative mx-auto aspect-square w-full max-w-[34rem] max-lg:-my-6 lg:-mb-8 lg:-mt-12">
+            <div className="relative mx-auto aspect-square w-full max-w-[34rem] max-lg:-my-6 max-lg:max-w-[min(34rem,62vh)] lg:-mb-8 lg:-mt-12">
               <TabletViewer tapOnTouch />
             </div>
           </ViewTransition>

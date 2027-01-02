@@ -299,7 +299,7 @@ export function UsageGuide() {
       {/* Sân khấu 3D */}
       <div
         ref={stageRef}
-        className="stage aspect-[4/3.6] rounded-stage [--disc-y:52%] [--disc:88%] sm:aspect-[4/3] lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
+        className="stage aspect-[4/3.6] rounded-stage [--disc-y:52%] [--disc:88%] sm:aspect-[4/3] max-lg:max-h-[58vh] max-lg:w-full lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
       >
         <StagePoster hidden={ready} loading={started && !broken} corner>
           {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}

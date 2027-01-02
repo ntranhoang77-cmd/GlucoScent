@@ -34,7 +34,7 @@ export function Hero() {
 
         <div className="scrub max-lg:-my-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center" style={at("hero-stage", 0, 1)}>
           <ViewTransition name="tablet-stage" share="morph" default="none">
-            <div className="relative aspect-[7/6] max-lg:mx-auto max-lg:max-w-[40rem] max-sm:-mx-5 lg:-mr-4 min-[1400px]:-mr-10">
+            <div className="relative aspect-[7/6] max-lg:mx-auto max-lg:max-w-[min(40rem,68vh)] max-sm:-mx-5 lg:-mr-4 min-[1400px]:-mr-10">
               <TabletViewer withBox tapOnTouch />
             </div>
           </ViewTransition>

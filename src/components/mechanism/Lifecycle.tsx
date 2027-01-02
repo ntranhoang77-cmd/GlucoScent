@@ -105,7 +105,8 @@ export function Lifecycle({ children }: { children: ReactNode }) {
 
   return (
     <div className="grid gap-px overflow-hidden rounded-stage border border-slate-200/80 bg-slate-200/80 lg:grid-cols-3">
-      <Reveal effect="parts" className="bg-white">
+      {/* Khung rộng mà chưa tới bố cục máy tính (iPad mở web trong Zalo…): hình bên trái, chữ bên phải, để mỗi mục vừa một màn hình */}
+      <Reveal effect="parts" className="bg-white sm:max-lg:grid sm:max-lg:grid-cols-[min(46%,62vh)_minmax(0,1fr)] sm:max-lg:items-center">
         <div data-loop className="relative aspect-square overflow-hidden bg-mist">
           <TankPicture flushes={flushes} animate={!reduceMotion} />
           <p aria-hidden className="absolute right-3 top-3 sm:right-4 sm:top-4">

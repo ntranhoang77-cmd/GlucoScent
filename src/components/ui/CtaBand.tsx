@@ -33,7 +33,7 @@ export function CtaBand() {
             </Link>
           </div>
         </Reveal>
-        <div data-loop className="relative mx-auto aspect-[7/6] w-full max-w-[36rem] max-lg:-mb-6 max-lg:mt-2 lg:max-w-none">
+        <div data-loop className="relative mx-auto aspect-[7/6] w-full max-w-[min(36rem,64vh)] max-lg:-mb-6 max-lg:mt-2 lg:max-w-none">
           <ProductPicture lazy />
         </div>
       </div>
