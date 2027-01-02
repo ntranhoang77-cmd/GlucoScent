@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const pill = useActivePill(listRef, pathname);
 
@@ -19,8 +20,25 @@ export function Navbar() {
     setOpen(false);
   }, [pathname]);
 
+  // Menu điện thoại nằm đè lên trang: chạm ra ngoài hoặc bấm Esc thì đóng.
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <header className="site-header sticky top-0 z-50 border-b bg-white/85 backdrop-blur-xl">
+    <header ref={headerRef} className="site-header sticky top-0 z-50 border-b bg-white/85 backdrop-blur-xl">
       <nav aria-label="Điều hướng chính" className="wrap flex h-16 items-center justify-between gap-3 lg:gap-6">
         <Link href="/" aria-label="GlucoScent — Trang chủ" className="flex h-11 shrink-0 items-center">
           <Logo />
@@ -77,9 +95,10 @@ export function Navbar() {
         </div>
       </nav>
 
-      <div id="mobile-menu" className="fold md:hidden" data-open={open} inert={!open}>
-        <div className="bg-white/95">
-          <ul className="fold-list space-y-1 border-t border-slate-200/80 px-5 py-4">
+      {/* Không để menu đẩy trang xuống: lúc menu thu lại, trang sẽ trượt quá chỗ khách vừa chọn. */}
+      <div id="mobile-menu" className="fold absolute inset-x-0 top-full md:hidden" data-open={open} inert={!open}>
+        <div className="bg-white shadow-md">
+          <ul className="fold-list max-h-[calc(100dvh-4rem)] space-y-1 overflow-y-auto overscroll-contain px-5 py-4">
             {NAV_LINKS.map((link, i) => {
               const active = pathname === link.href;
               return (
