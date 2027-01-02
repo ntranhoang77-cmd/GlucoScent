@@ -300,7 +300,7 @@ export function UsageGuide() {
         ref={stageRef}
         className="stage aspect-[4/3.6] rounded-stage [--disc-y:52%] [--disc:88%] sm:aspect-[4/3] lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
       >
-        <StagePoster hidden={ready} loading={started && !broken}>
+        <StagePoster hidden={ready} loading={started && !broken} corner>
           {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
           <img
             src="/media/toilet-v3.webp"
@@ -337,7 +337,7 @@ export function UsageGuide() {
 
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
           <span className="inline-flex h-10 items-center rounded-full border border-slate-200/80 bg-white/90 px-4 text-note font-semibold text-brand shadow-sm">Bước {step}/4</span>
-          <div className="pointer-events-auto flex gap-1.5" hidden={!started}>
+          <div className="rise-fast pointer-events-auto flex gap-1.5" hidden={!ready}>
             <button
               type="button"
               onClick={() => setReplayKey((k) => k + 1)}
