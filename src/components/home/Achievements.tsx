@@ -32,12 +32,12 @@ export function Achievements() {
           {AWARDS.map((a, i) => {
             const Icon = a.icon;
             return (
-              <li key={a.event} className="flex gap-4 py-4 sm:items-center sm:py-5">
-                <span style={{ "--d": i * 0.07 } as CSSProperties} className="part-pop mt-0.5 shrink-0 text-accent sm:mt-0">
-                  <Icon className="h-6 w-6" aria-hidden />
+              <li key={a.event} className="flex items-center gap-4 py-4 sm:gap-5">
+                <span style={{ "--d": i * 0.07 } as CSSProperties} className="part-pop orb h-11 w-11">
+                  <Icon className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="grid flex-1 gap-x-6 sm:grid-cols-2 sm:items-center">
-                  <p className="text-item text-ink">{a.title}</p>
+                  <p className="text-item text-navy">{a.title}</p>
                   <p className="text-body text-ink-soft">{a.event}</p>
                 </div>
               </li>
@@ -46,7 +46,7 @@ export function Achievements() {
         </Reveal>
 
         <div className="lg:self-end">
-          <h3 className="text-item text-ink">Đồng hành và ươm tạo</h3>
+          <h3 className="text-item text-navy">Đồng hành và ươm tạo</h3>
           <ul className="mt-2 space-y-1 text-body text-ink-soft">
             {PARTNERS.map((p) => (
               <li key={p}>{p}</li>

@@ -36,17 +36,12 @@ export function LogoBadge({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ className, light = false }: { className?: string; light?: boolean }) {
+export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark className="h-10 w-10" />
-      <span
-        className={cn(
-          "logo-word text-[1.15rem] font-bold tracking-tight",
-          light ? "text-white" : "text-ink",
-        )}
-      >
-        Gluco<span className={light ? "text-sky-200" : "text-brand"}>Scent</span>
+      <span className="logo-word text-[1.2rem] font-extrabold tracking-tight text-navy">
+        Gluco<span className="text-[#0a6be0]">Scent</span>
       </span>
     </span>
   );

@@ -7,7 +7,7 @@ export const TABLET_SPEC = {
   innerDiameterMm: 15,
   heightMm: 22,
   /** Bo tròn cạnh (chỉ dùng cho mô hình 3D). */
-  bevelMm: 2,
+  bevelMm: 3,
   /** Khối lượng ước tính, hiển thị kèm dấu "~". */
   weightG: 57,
   /** Số lần xả tối đa cho mỗi viên. */

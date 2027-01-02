@@ -34,7 +34,7 @@ export function HowItWorks() {
                 <img src={p.src} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </div>
               <div className="p-5 sm:p-7">
-                <h3 className="text-group text-ink">{p.title}</h3>
+                <h3 className="text-group text-navy">{p.title}</h3>
                 <p className="mt-2 text-body text-ink-soft">{p.text}</p>
               </div>
             </Reveal>

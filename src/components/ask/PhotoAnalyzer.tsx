@@ -344,7 +344,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
           <Camera className="h-6 w-6 shrink-0 text-accent" aria-hidden />
-          <h2 id="photo-analyzer-title" className="text-item min-w-0 text-ink">
+          <h2 id="photo-analyzer-title" className="text-item min-w-0 text-navy">
             Quét màu nước từ ảnh
           </h2>
         </div>
@@ -378,7 +378,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                     ref={pickRef}
                     type="button"
                     onClick={chooseFile}
-                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-note font-semibold text-white shadow-sm transition hover:bg-brand-deep"
+                    className="btn btn-main press mt-4 min-h-11 px-5 text-note"
                   >
                     <Camera className="h-4 w-4" aria-hidden />
                     Chụp hoặc chọn ảnh
@@ -506,7 +506,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                   />
                   <div className="min-w-0 flex-1 basis-44">
                     <p className="text-mini text-ink-soft">Đường trong nước tiểu</p>
-                    <p className="text-group text-ink">{advice.sugar}</p>
+                    <p className="text-group text-navy">{advice.sugar}</p>
                     <p className="text-mini text-ink-soft">
                       Mức {test.level}/{MAX_LEVEL}: {COLOR_SCALE[test.level].name}
                     </p>
@@ -604,7 +604,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
           <button
             type="button"
             onClick={chooseFile}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white px-4 text-note font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
+            className="btn btn-plain press min-h-11 shrink-0 px-4 text-note"
           >
             Chụp thêm ảnh
           </button>
@@ -612,7 +612,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
             type="button"
             disabled={!test}
             onClick={submit}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand px-4 text-center text-note font-semibold leading-tight text-white shadow-sm transition hover:bg-brand-deep disabled:bg-slate-300 disabled:shadow-none"
+            className="btn btn-main press min-h-11 flex-1 px-4 text-center text-note leading-tight"
           >
             Đưa vào trò chuyện
           </button>

@@ -40,7 +40,7 @@ export function ReloadNote({ children, onClose, className }: { children: ReactNo
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-note font-semibold text-white transition hover:bg-brand-deep"
+          className="btn btn-main press min-h-11 px-5 text-note"
         >
           <RotateCcw className="h-4 w-4" aria-hidden />
           Tải lại trang
@@ -48,7 +48,7 @@ export function ReloadNote({ children, onClose, className }: { children: ReactNo
         <button
           type="button"
           onClick={onClose}
-          className="press inline-flex min-h-11 items-center rounded-full border border-slate-200/80 bg-white px-5 text-note font-semibold text-brand transition hover:border-sky-300"
+          className="btn btn-plain press min-h-11 px-5 text-note"
         >
           Đóng
         </button>

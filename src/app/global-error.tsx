@@ -13,7 +13,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           <button
             type="button"
             onClick={() => retry()}
-            className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-6 font-semibold text-white"
+            className="btn btn-main mt-6 min-h-12 px-6"
           >
             Thử lại
           </button>

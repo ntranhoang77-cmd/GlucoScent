@@ -28,7 +28,7 @@ GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → b
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `/` | Trang chủ: Hero kèm viên nén 3D, video hướng dẫn tự chạy, số liệu có trích nguồn, "4 KHÔNG", câu hỏi gợi ý cho trợ lý (`AskList.tsx`), thành tích và đối tác |
+| `/` | Trang chủ: Hero kèm hộp và viên nén 3D, video hướng dẫn tự chạy, số liệu có trích nguồn, "4 KHÔNG", câu hỏi gợi ý cho trợ lý (`AskList.tsx`), thành tích và đối tác |
 | `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động (kéo thanh trượt để xem viên tan dần theo lần xả), hướng dẫn 4 bước trên bồn cầu 3D, lưu ý khi dùng và khi đọc kết quả |
 | `/hoi-dap-dang-ky` | Trợ lý GlucoScent AI, thẻ quét màu nước từ ảnh (`PhotoCard.tsx`), câu hỏi thường gặp, form đặt trước |
 | `/chinh-sach-bao-mat` | Chính sách bảo mật (ngôn ngữ dễ hiểu), liên kết từ ô đồng ý của form và chân trang |
@@ -54,12 +54,24 @@ Trợ lý, hộp quét ảnh và trang lưu ý cùng đọc `src/lib/medical.ts`
 
 ## Cách trình bày
 
-Theo lối của các trang y tế lớn (NHS, Medicare, Clearblue): chữ to rõ, ít màu, canh trái, mỗi mục một việc, lưu ý an toàn nằm ngay chỗ cần đọc.
+Hình ảnh lấy từ chính sản phẩm: hộp xanh đêm, viên nén trắng lấm tấm hạt xanh, dải sóng trên logo, nền lụa nước và vòng sáng trong video hướng dẫn. Nội dung theo lối của các trang y tế lớn (NHS, Medicare, Clearblue): chữ to rõ, canh trái, mỗi mục một việc, lưu ý an toàn nằm ngay chỗ cần đọc.
+
+Các chất liệu khai báo trong `src/app/globals.css`, mỗi thứ có chỗ riêng, không rải khắp trang:
+
+| Chất liệu | Dùng ở |
+|---|---|
+| `.silk` kèm `<Silk />` (lụa nước) | Đầu mỗi trang, lời mời đặt trước ở cuối trang |
+| `.night` (xanh đêm của hộp), `.glass` (thẻ kính) | Dải số liệu, lưu ý trước khi dùng, đầu khung trò chuyện, chân trang |
+| `.btn-main`, `.tile`, `.orb`, `.price` (xanh chuyển sắc) | Nút chính, số bước, biểu tượng, ô giá |
+| `Ribbon`, `.ribbon-line` (dải sóng của logo) | Dưới dải số liệu, các thanh tiến độ, đường kẻ chân trang |
+
+Hồng tím chỉ có ở dải sóng và vòng sáng quanh sản phẩm. Thang 5 màu nước (`COLOR_SCALE`) là thang đọc kết quả, không dùng để trang trí.
 
 - **Cỡ chữ** lấy từ bộ khai báo ở đầu `src/app/globals.css`: `text-display`, `text-title`, `text-heading`, `text-group`, `text-item`, `text-lead`, `text-body`, `text-ui`, `text-note`, `text-mini`. Không đặt cỡ chữ riêng cho từng chỗ. Khoảng cách dòng đã nới cho dấu tiếng Việt.
 - **Góc bo** có ba cỡ: `rounded-inner` (trong thẻ), `rounded-box` (thẻ), `rounded-stage` (khung lớn). **Lề và khoảng cách mục** dùng `wrap`, `section-y`.
 - **Tiêu đề** nói thẳng nội dung, canh trái, không có dòng nhãn nhỏ phía trên.
 - **Lưu ý** xếp theo mức cần để tâm: xanh nhạt (biết để yên tâm), xanh đậm hơn (theo dõi), vàng nhạt (cần đi khám hoặc không dùng). Không giấu lưu ý quan trọng trong mục phải bấm mở.
+- **Hộp và viên nén** ở đầu trang là mô hình 3D (`src/components/three/TabletScene.tsx`, mặt hộp là ảnh `hop-truoc-v1`, `hop-ben-v1`). Trong lúc chờ 3D, trang hiện ảnh chụp từ chính cảnh đó (`ProductPicture.tsx`, `TabletPicture.tsx`) và vòng sáng vẽ bằng SVG (`Halo.tsx`). Đổi góc máy, vị trí hay mặt hộp thì phải chụp lại ảnh và tính lại vòng sáng, nếu không hình sẽ giật khi chuyển sang 3D.
 - **Ảnh** ưu tiên hộp và viên thật. Ảnh nằm ở `public/media`, trình duyệt giữ 7 ngày, nên ảnh mới phải mang tên mới (`…-v2`).
 
 ## Video hướng dẫn

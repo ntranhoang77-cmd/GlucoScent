@@ -106,7 +106,7 @@ function CountdownRing({ elapsed }: { elapsed: number }) {
         cy="32"
         r={radius}
         fill="none"
-        stroke="#0B4F8A"
+        stroke="#0b4aa8"
         strokeWidth="5"
         strokeLinecap="round"
         strokeDasharray={`${circ * frac} ${circ}`}
@@ -201,7 +201,7 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
           <button
             type="button"
             onClick={onNext}
-            className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-brand px-4 text-note font-semibold text-white transition hover:bg-brand-deep"
+            className="btn btn-main mt-3 min-h-10 w-full px-4 text-note"
           >
             Tiếp tục: đối chiếu màu
             <ArrowRight className="h-4 w-4" aria-hidden />
@@ -312,7 +312,7 @@ export function UsageGuide() {
           <button
             type="button"
             onClick={start}
-            className="absolute left-1/2 top-1/2 z-10 inline-flex min-h-13 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-6 text-body font-semibold text-white shadow-lg transition hover:bg-brand-deep active:scale-[0.97]"
+            className="btn btn-main absolute left-1/2 top-1/2 z-10 min-h-13 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap px-6 text-body"
           >
             <Play className="h-4 w-4" aria-hidden />
             Xem mô phỏng 3D
@@ -320,7 +320,7 @@ export function UsageGuide() {
         )}
 
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
-          <span className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-note font-semibold text-white">Bước {step}/4</span>
+          <span className="inline-flex h-10 items-center rounded-full border border-slate-200/80 bg-white/90 px-4 text-note font-semibold text-brand shadow-sm">Bước {step}/4</span>
           <div className="pointer-events-auto flex gap-1.5" hidden={!started}>
             <button
               type="button"
@@ -365,7 +365,7 @@ export function UsageGuide() {
               <li key={s.id} className={cn("relative flex flex-1 flex-col transition-colors duration-300", active ? "bg-mist/50" : "hover:bg-surface")}>
                 <span
                   aria-hidden
-                  className={cn("absolute inset-y-0 left-0 w-1 bg-brand transition-opacity duration-300", active ? "opacity-100" : "opacity-0")}
+                  className={cn("absolute inset-y-0 left-0 w-1 bg-linear-to-b from-[#35a9f4] to-[#0b3fa4] transition-opacity duration-300", active ? "opacity-100" : "opacity-0")}
                 />
                 <button
                   type="button"
@@ -373,20 +373,13 @@ export function UsageGuide() {
                   aria-current={active ? "step" : undefined}
                   className="flex w-full flex-1 items-center gap-4 px-5 py-4 text-left sm:px-6"
                 >
-                  <span
-                    className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-body font-bold transition-colors duration-300",
-                      active ? "bg-brand text-white" : "bg-mist text-brand",
-                    )}
-                  >
-                    {s.id}
-                  </span>
+                  <span className="tile h-11 w-11 text-lg">{s.id}</span>
                   <span className="min-w-0">
                     <span className="block text-note font-semibold text-accent-ink">
                       <span className="sr-only">Bước {s.id}: </span>
                       {s.name}
                     </span>
-                    <span className="block text-balance text-item text-ink">{s.title}</span>
+                    <span className="block text-balance text-item text-navy">{s.title}</span>
                     <span className="mt-0.5 block text-ui text-ink-soft">{s.text}</span>
                   </span>
                 </button>
@@ -410,7 +403,7 @@ export function UsageGuide() {
             onClick={() => goTo(step - 1)}
             disabled={step === 1}
             aria-label="Bước trước"
-            className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 text-ui font-semibold text-brand transition hover:border-sky-300 disabled:cursor-not-allowed disabled:text-slate-400"
+            className="btn btn-plain min-h-12 whitespace-nowrap px-4 text-ui"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
             <span className="max-[359px]:hidden">Trước</span>
@@ -420,7 +413,7 @@ export function UsageGuide() {
             onClick={() => goTo(step + 1)}
             disabled={step === 4}
             aria-label="Bước tiếp theo"
-            className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-4 text-ui font-semibold text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+            className="btn btn-main min-h-12 whitespace-nowrap px-4 text-ui"
           >
             Bước tiếp theo
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />

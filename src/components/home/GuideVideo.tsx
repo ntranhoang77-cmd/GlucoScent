@@ -256,7 +256,7 @@ export function GuideVideo() {
               onClick={toggle}
               className="rise-fast group absolute inset-0 flex items-center justify-center bg-brand-deep/15"
             >
-              <span className="inline-flex min-h-14 items-center gap-2.5 rounded-full bg-brand px-6 text-body font-semibold text-white shadow-lg transition group-hover:bg-brand-deep group-active:scale-[0.97]">
+              <span className="btn btn-main min-h-14 px-7 text-body">
                 {status === "failed" ? <RotateCcw className="h-5 w-5" aria-hidden /> : <Play className="h-5 w-5" aria-hidden />}
                 {status === "failed" ? "Chưa tải được, bấm để thử lại" : shown ? "Xem tiếp" : "Xem video"}
               </span>
@@ -299,16 +299,11 @@ export function GuideVideo() {
                 aria-current={active ? "step" : undefined}
                 className={cn("flex min-h-16 w-full items-center gap-3.5 px-5 py-3 text-left transition-colors duration-300", active ? "bg-mist/50" : "hover:bg-surface")}
               >
-                <span
-                  className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-note font-semibold transition-colors duration-300",
-                    active ? "bg-brand text-white" : "bg-mist text-brand",
-                  )}
-                >
-                  {c.step ?? (i === 4 ? <Droplet className="h-4 w-4" aria-hidden /> : <ShieldAlert className="h-4 w-4" aria-hidden />)}
+                <span className="tile h-10 w-10 text-body">
+                  {c.step ?? (i === 4 ? <Droplet className="h-4.5 w-4.5" aria-hidden /> : <ShieldAlert className="h-4.5 w-4.5" aria-hidden />)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-body font-semibold text-ink">{c.title}</span>
+                  <span className="block text-body font-semibold text-navy">{c.title}</span>
                   <span className="block text-note text-ink-soft">{c.text}</span>
                 </span>
               </button>
@@ -317,7 +312,7 @@ export function GuideVideo() {
                   ref={(el) => {
                     bars.current[i] = el;
                   }}
-                  className="block h-full origin-left bg-accent transition-transform duration-300 ease-linear"
+                  className="ribbon-line block h-full origin-left transition-transform duration-300 ease-linear"
                   style={{ transform: "scaleX(0)" }}
                 />
               </span>

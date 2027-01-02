@@ -38,7 +38,7 @@ export function Navbar() {
   }, [open]);
 
   return (
-    <header ref={headerRef} className="site-header sticky top-0 z-50 border-b bg-white/85 backdrop-blur-xl">
+    <header ref={headerRef} className="site-header sticky top-0 z-50 border-b bg-white/92 backdrop-blur-xl">
       <nav aria-label="Điều hướng chính" className="wrap flex h-16 items-center justify-between gap-3 lg:gap-6">
         <Link href="/" aria-label="GlucoScent — Trang chủ" className="flex h-11 shrink-0 items-center">
           <Logo />
@@ -75,7 +75,7 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             href="/hoi-dap-dang-ky#dang-ky"
-            className="btn-sheen press hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-ui font-semibold text-white shadow-sm transition hover:bg-brand-deep active:scale-[0.97] sm:inline-flex"
+            className="btn btn-main btn-sheen press whitespace-nowrap px-5 py-2.5 text-ui max-sm:hidden"
           >
             <span>
               Đăng ký<span className="md:hidden lg:inline"> trải nghiệm</span>
@@ -122,7 +122,7 @@ export function Navbar() {
               <Link
                 href="/hoi-dap-dang-ky#dang-ky"
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-full bg-brand px-4 py-3.5 text-body font-semibold text-white"
+                className="btn btn-main press w-full px-4 py-3.5 text-body"
               >
                 Đăng ký trải nghiệm
                 <ArrowRight className="h-4 w-4" aria-hidden />
@@ -132,8 +132,8 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Thanh tiến độ đọc trang: đậm dần theo đúng thang màu của sản phẩm */}
-      <span aria-hidden className="scroll-progress" />
+      {/* Thanh tiến độ đọc trang, mang màu dải sóng của logo */}
+      <span aria-hidden className="ribbon-line scroll-progress" />
     </header>
   );
 }

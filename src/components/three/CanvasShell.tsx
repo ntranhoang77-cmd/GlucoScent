@@ -11,8 +11,8 @@ type CanvasShellProps = {
   children: ReactNode;
   className?: string;
   camera: CanvasProps["camera"];
-  /** Hiển thị khi trình duyệt không hỗ trợ WebGL. */
-  fallback: ReactNode;
+  /** Hiển thị khi trình duyệt không hỗ trợ WebGL. Không có thì báo lỗi lên trên, ảnh chờ ở lại thay cho mô hình. */
+  fallback?: ReactNode;
   /** Gọi một lần khi khung hình 3D đầu tiên đã vẽ xong (để ảnh chờ tan đi). */
   onReady?: () => void;
   label: string;
@@ -44,7 +44,7 @@ function detectWebGL() {
  * Bọc <Canvas>:
  * - chỉ mount khi khung gần vào màn hình, tạm dừng render khi cuộn khỏi (tiết kiệm GPU/pin),
  * - tự khôi phục khi WebGL context bị mất,
- * - có fallback tĩnh nếu thiết bị không hỗ trợ WebGL.
+ * - thiết bị không hỗ trợ WebGL: hiện `fallback`, hoặc giữ nguyên ảnh chờ.
  */
 export function CanvasShell({
   children,
@@ -82,6 +82,8 @@ export function CanvasShell({
 
   const done = useCallback(() => onReady?.(), [onReady]);
 
+  if (supported === false && !fallback) throw new Error("Trình duyệt không hỗ trợ WebGL");
+
   // Không có WebGL: hình dự phòng hiện ngay, không cần ảnh chờ nữa.
   useEffect(() => {
     if (supported === false) done();
@@ -103,29 +105,29 @@ export function CanvasShell({
     canvas.addEventListener("webglcontextrestored", onRestored, false);
   }, []);
 
+  const canvas = (
+    <Canvas
+      key={canvasKey}
+      className="!absolute inset-0"
+      dpr={[1, maxDpr]}
+      frameloop={active && !contextLost ? "always" : "never"}
+      camera={camera}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      onCreated={handleCreated}
+    >
+      <FirstFrames onDone={done} />
+      <PerformanceMonitor onDecline={() => setMaxDpr(LIGHT)} />
+      {children}
+    </Canvas>
+  );
+
   return (
     <div ref={wrapRef} className={cn("relative h-full w-full", className)} aria-label={label} role="img">
       {supported === false ? (
         fallback
       ) : (
         <>
-          {mounted && supported && (
-            <SafePart fallback={fallback}>
-              <Canvas
-                key={canvasKey}
-                className="!absolute inset-0"
-                dpr={[1, maxDpr]}
-                frameloop={active && !contextLost ? "always" : "never"}
-                camera={camera}
-                gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-                onCreated={handleCreated}
-              >
-                <FirstFrames onDone={done} />
-                <PerformanceMonitor onDecline={() => setMaxDpr(LIGHT)} />
-                {children}
-              </Canvas>
-            </SafePart>
-          )}
+          {mounted && supported && (fallback ? <SafePart fallback={fallback}>{canvas}</SafePart> : canvas)}
           {contextLost && (
             <p aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-mini font-medium text-slate-500">
               Đang khôi phục mô hình 3D…

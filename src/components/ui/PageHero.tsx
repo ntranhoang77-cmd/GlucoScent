@@ -1,11 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Silk } from "./Silk";
 import { SubNav, type SubNavItem } from "./SubNav";
 import { Words } from "./Words";
 
 export type { SubNavItem };
 
-/** Đầu trang con (kèm khối hình ở cột phải nếu có) + dải mục lục dính (sticky) để chuyển nhanh giữa các phần. */
+/** Đầu trang con trên nền lụa nước (kèm khối hình ở cột phải nếu có) + dải mục lục dính (sticky) để chuyển nhanh giữa các phần. */
 export function PageHero({
   id,
   title,
@@ -24,7 +25,8 @@ export function PageHero({
 }) {
   return (
     <>
-      <section id={id} className="sky relative overflow-hidden border-b border-slate-200/80">
+      <section id={id} className="silk -mt-16 pt-16">
+        <Silk />
         <div
           className={cn(
             "wrap grid grid-cols-1 gap-8 py-10 sm:py-14",
@@ -32,7 +34,7 @@ export function PageHero({
           )}
         >
           <div className="max-w-2xl">
-            <h1 aria-label={title} className="rise-words text-balance text-title text-ink">
+            <h1 aria-label={title} className="rise-words text-balance text-title text-navy">
               <Words>{title}</Words>
             </h1>
             <p style={{ "--d": 0.16 } as CSSProperties} className="rise mt-4 text-lead text-ink-soft">

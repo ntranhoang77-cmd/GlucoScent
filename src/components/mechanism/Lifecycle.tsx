@@ -121,7 +121,7 @@ export function Lifecycle({ children }: { children: ReactNode }) {
           </p>
         </div>
         <div className="p-5 sm:p-7">
-          <h3 className="text-group text-ink">Tan đều từng chút</h3>
+          <h3 className="text-group text-navy">Tan đều từng chút</h3>
           <p className="mt-2 text-body text-ink-soft">
             Lõi rỗng cho nước chạm cả mặt trong lẫn mặt ngoài, nên lần xả nào viên cũng tan một phần nhỏ như nhau.
           </p>
@@ -138,14 +138,14 @@ export function Lifecycle({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={togglePlay}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep"
+            className="btn btn-main h-12 w-12 shrink-0"
             aria-label={playing ? "Tạm dừng" : "Tự chạy từ viên mới tới lúc tan hết"}
           >
             {playing ? <Pause className="h-5 w-5" aria-hidden /> : <Play className="ml-0.5 h-5 w-5" aria-hidden />}
           </button>
           <div className="relative h-11 min-w-0 flex-1">
             <div aria-hidden className="absolute inset-x-[15px] top-1/2 h-2 -translate-y-1/2 rounded-full bg-slate-200">
-              <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+              <div className="h-full rounded-full bg-linear-to-r from-[#35a9f4] to-brand" style={{ width: `${pct}%` }} />
             </div>
             <input
               id={sliderId}

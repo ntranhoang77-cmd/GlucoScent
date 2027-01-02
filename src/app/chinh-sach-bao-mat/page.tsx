@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, EyeOff, Lock, MessageCircle, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/site";
+import { Silk } from "@/components/ui/Silk";
 
 const DESCRIPTION =
   "GlucoScent thu thập những thông tin nào khi bạn đăng ký đặt trước hoặc trò chuyện với trợ lý AI, dùng vào việc gì, lưu bao lâu và bạn có những quyền gì.";
@@ -42,7 +43,7 @@ function Block({ id, children }: { id: (typeof PARTS)[number]["id"]; children: R
   const index = PARTS.findIndex((p) => p.id === id);
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="border-t border-slate-200 pt-8 first:border-0 first:pt-0 sm:pt-10">
-      <h2 id={`${id}-title`} className="text-group text-ink">
+      <h2 id={`${id}-title`} className="text-group text-navy">
         {index + 1}. {PARTS[index].title}
       </h2>
       <div className="mt-4 space-y-4 text-body text-ink-soft [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_li]:marker:text-accent">
@@ -55,18 +56,21 @@ function Block({ id, children }: { id: (typeof PARTS)[number]["id"]; children: R
 export default function PrivacyPage() {
   return (
     <>
-      <section className="sky border-b border-slate-200/80">
+      <section className="silk -mt-16 pt-16">
+        <Silk />
         <div className="wrap py-10 sm:py-14">
-          <h1 className="text-balance text-title text-ink">Chính sách bảo mật</h1>
+          <h1 className="text-balance text-title text-navy">Chính sách bảo mật</h1>
           <p className="mt-4 max-w-2xl text-lead text-ink-soft">
             Chúng tôi chỉ hỏi những thông tin cần thiết để liên hệ xác nhận đơn đặt trước và hỗ trợ bạn sử dụng GlucoScent.
           </p>
           <ul className="mt-8 grid grid-cols-1 gap-5 border-t border-sky-200 pt-6 sm:grid-cols-3 sm:gap-8">
             {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3.5">
-                <Icon className="mt-0.5 h-6 w-6 shrink-0 text-accent" strokeWidth={1.75} aria-hidden />
+                <span className="orb h-11 w-11">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
                 <div>
-                  <p className="text-item text-ink">{title}</p>
+                  <p className="text-item text-navy">{title}</p>
                   <p className="text-body text-ink-soft">{text}</p>
                 </div>
               </li>
@@ -185,7 +189,7 @@ export default function PrivacyPage() {
                 href={SITE.zaloOaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 text-ui font-semibold text-white transition hover:bg-brand-deep"
+                className="btn btn-main press min-h-12 px-6 text-ui"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden />
                 Nhắn Zalo OA

@@ -26,7 +26,7 @@ type Mode = "unknown" | "ai" | "offline";
 const STATUS: Record<Mode, string> = {
   unknown: "Sẵn sàng hỗ trợ 24/7",
   ai: "AI Agent đang trả lời",
-  offline: "Trả lời nhanh, có dẫn nguồn",
+  offline: "Trả lời có dẫn nguồn",
 };
 
 const uniqueBy = <T,>(items: T[], key: (item: T) => string) => items.filter((a, i) => items.findIndex((b) => key(b) === key(a)) === i);
@@ -239,15 +239,16 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
 
   return (
     <div ref={rootRef} className={cn("relative flex flex-col overflow-hidden bg-white", panel ? "h-full" : "rounded-stage border border-slate-200/80 shadow-sm")}>
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 sm:px-5">
+      {/* Đầu khung là mặt hộp sản phẩm: xanh đêm, logo phát sáng */}
+      <div className="night flex items-center justify-between gap-2 px-4 py-3.5 sm:gap-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <span className="relative shrink-0">
-            <LogoMark className="h-10 w-10" />
-            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
+            <LogoMark className="h-11 w-11 shadow-[0_0_0_1px_rgb(111_227_255/0.45)]" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-night bg-emerald-400" />
           </span>
           <div className="min-w-0">
-            <p className="text-body font-semibold text-ink">Trợ lý GlucoScent</p>
-            <p className="truncate text-mini text-ink-soft">{busy ? "Đang trả lời…" : STATUS[mode]}</p>
+            <p className="truncate text-body font-semibold text-white sm:text-item">Trợ lý GlucoScent</p>
+            <p className="truncate text-note text-night-ink">{busy ? "Đang trả lời…" : STATUS[mode]}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -255,14 +256,14 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
             <button
               type="button"
               onClick={startNewConversation}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 text-mini font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
+              className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3.5 text-mini font-semibold text-white transition hover:bg-white/20"
             >
-              <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden />
+              <MessageSquarePlus className="h-3.5 w-3.5 max-sm:hidden" aria-hidden />
               Hỏi mới
             </button>
           )}
           {onClose && (
-            <button type="button" onClick={onClose} aria-label="Đóng trợ lý" className="flex h-11 w-11 items-center justify-center rounded-full text-ink-soft transition hover:bg-surface hover:text-ink">
+            <button type="button" onClick={onClose} aria-label="Đóng trợ lý" className="flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/15">
               <X className="h-5 w-5" aria-hidden />
             </button>
           )}
@@ -335,7 +336,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
             <button
               type="submit"
               disabled={!input.trim()}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-inner bg-brand text-white transition hover:bg-brand-deep active:scale-95 disabled:bg-slate-300"
+              className="btn btn-main h-11 w-11 shrink-0 rounded-inner"
               aria-label="Gửi câu hỏi"
             >
               <ArrowUp className="h-5 w-5" aria-hidden />

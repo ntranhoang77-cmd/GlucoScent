@@ -2,20 +2,34 @@
 @import "tailwindcss" source("..");
 
 /*
-  GlucoScent — Clinical Minimalism
-  Nền trắng / xám y tế, chữ xanh than, nhấn Medical Blue.
+  GlucoScent — màu và chất liệu lấy từ chính sản phẩm:
+  - lụa nước (.silk)  : nền sáng của video giới thiệu, dùng ở đầu trang
+  - xanh đêm (.night) : mặt hộp, dùng cho số liệu, phần an toàn và cuối trang
+  - ô số (.tile), đĩa biểu tượng (.orb), nút chính (.btn-main): xanh chuyển sắc như số bước trong video
+  - dải sóng (Ribbon.tsx): nét vẽ dưới tên trên logo; hồng tím chỉ xuất hiện ở đây
+  Phần còn lại giữ trắng, chữ xanh than, viền mảnh, bóng rất nhẹ.
 */
 
 @theme {
   --color-ink: #0f172a;
   --color-ink-soft: #475569;
-  --color-brand: #0b4f8a;
-  --color-brand-deep: #083a66;
+  /* Tiêu đề: xanh than của chữ trong video */
+  --color-navy: #0b1a55;
+  /* Xanh của hộp */
+  --color-brand: #0b4aa8;
+  --color-brand-deep: #0a3580;
   --color-accent: #0284c7;
   /* Biến thể đậm hơn của accent cho CHỮ nhỏ trên nền trắng (đạt WCAG AA 4.5:1). */
   --color-accent-ink: #0369a1;
   --color-mist: #e0f2fe;
   --color-surface: #f8fafc;
+  /* Mặt hộp: nền xanh đêm, chữ phụ và điểm sáng trên nền đó */
+  --color-night: #0f3676;
+  --color-night-deep: #0a1d4f;
+  --color-night-ink: #cddffa;
+  --color-aqua: #6fe3ff;
+  --color-amber: #ffd166;
+  --color-coral: #ff6b7d;
 
   /* Dải màu đối chiếu phản ứng */
   --color-scale-0: #f8fafc;
@@ -126,23 +140,126 @@ h3 {
   padding-block: clamp(3.5rem, 2.4rem + 4.2vw, 6rem);
 }
 
-/*
-  Sân khấu: đồ sứ trắng đứng trước một đĩa tròn xanh, giống các cảnh trong video hướng dẫn.
-  .sky  : nền xanh rất nhạt
-  .disc : đĩa tròn
-  .stage: khung hình có sẵn cả hai, đĩa cao --disc so với khung
-*/
+/* Nút bấm */
 @layer components {
-  .sky {
-    background: linear-gradient(165deg, #f7fbff 0%, #ecf6fe 48%, #ddeffd 100%);
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.97];
   }
 
-  .disc,
-  .stage::before {
-    border-radius: 50%;
-    background: linear-gradient(150deg, #d6ebfd 6%, #aedafb 52%, #8ecaf9 100%);
+  .btn-main {
+    background: var(--color-brand) linear-gradient(135deg, #0f6fd6, #0b50b8 52%, #0a3a94);
+    box-shadow: 0 10px 24px -12px rgb(11 74 168 / 0.75);
+    color: #ffffff;
   }
 
+  .btn:disabled {
+    cursor: not-allowed;
+    box-shadow: none;
+    color: var(--color-slate-500);
+  }
+
+  .btn-main:disabled {
+    background: var(--color-slate-200);
+  }
+
+  .btn-plain {
+    border: 1px solid rgb(226 232 240 / 0.8);
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
+    color: var(--color-brand);
+  }
+
+  .btn-plain:hover {
+    border-color: #7dd3fc;
+  }
+}
+
+/* Chất liệu của sản phẩm */
+@layer components {
+  .silk {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(165deg, #fbfeff 0%, #ecf7ff 45%, #bfe2fc 100%);
+  }
+
+  /* Mép trên đúng màu --color-night để nối liền với mặt nước (ui/Waterline.tsx) */
+  .night {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(56% 46% at 6% 48%, rgb(58 126 222 / 0.5), rgb(58 126 222 / 0)),
+      radial-gradient(50% 60% at 100% 100%, rgb(60 38 140 / 0.5), rgb(60 38 140 / 0)),
+      linear-gradient(var(--color-night), #0c2a63 45%, var(--color-night-deep));
+    color: #ffffff;
+  }
+
+  /* Thẻ kính trên nền xanh đêm */
+  .glass {
+    border: 1px solid rgb(158 198 255 / 0.24);
+    background: linear-gradient(150deg, rgb(160 205 255 / 0.17), rgb(160 205 255 / 0.06));
+  }
+
+  /* Ô số bước, đĩa biểu tượng: xanh chuyển sắc như trong video */
+  .tile,
+  .orb {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(140deg, #33a5f2, #1267cf 34%, #0b3fa4);
+    color: #ffffff;
+    font-weight: 800;
+  }
+
+  .tile {
+    border-radius: var(--radius-inner);
+  }
+
+  .orb {
+    border-radius: 999px;
+  }
+
+  /* Tên sản phẩm: chuyển sắc như chữ GLUCOSCENT mở đầu video, đủ đậm để đọc rõ trên nền sáng */
+  .wordmark .word-in {
+    background: linear-gradient(96deg, #0b3fb0, #0a6be0 46%, #1292e8 82%, #0a6be0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Ô giá: dải xanh sáng dần như khung kết luận trong video */
+  .price {
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgb(64 184 250 / 0.75), rgb(64 184 250 / 0) 70%),
+      linear-gradient(140deg, #1262cb, #0b49ae 55%, #0a3a94);
+  }
+
+  /* Con số phát sáng trên nền xanh đêm */
+  .glow {
+    background: linear-gradient(#f2fdff 12%, #8beaff 62%, #59bdfb);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Đường kẻ mang màu dải sóng của logo */
+  .ribbon-line {
+    background: linear-gradient(90deg, #01cad8, #54b6fb 34%, #7a92f5 56%, #9a64d4 74%, #d31c86);
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 999px;
+    opacity: 0.75;
+    background:
+      radial-gradient(circle at 32% 27%, rgb(255 255 255 / 0.95) 0 5%, rgb(255 255 255 / 0) 20%),
+      radial-gradient(closest-side, rgb(255 255 255 / 0.1) 55%, rgb(120 199 252 / 0.3) 84%, rgb(96 172 240 / 0.85) 96%, rgb(255 255 255 / 0) 100%);
+  }
+}
+
+/* Khung hình của mô hình bồn cầu: nền xanh nhạt, sau lưng là một đĩa tròn xanh cao --disc so với khung, như cảnh trong video hướng dẫn. */
+@layer components {
   .stage {
     position: relative;
     isolation: isolate;
@@ -158,6 +275,8 @@ h3 {
     z-index: -1;
     height: var(--disc, 84%);
     aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #d6ebfd 6%, #aedafb 52%, #8ecaf9 100%);
     translate: -50% -50%;
   }
 }
@@ -401,13 +520,13 @@ html[data-modal] {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
-  background: var(--color-brand);
+  background: var(--color-brand) linear-gradient(135deg, #0f6fd6, #0b50b8 52%, #0a3a94);
   color: #ffffff;
   font-size: 1rem;
   font-weight: 600;
   box-shadow:
     0 0 0 4px rgb(255 255 255 / 0.85),
-    0 14px 30px -10px rgb(8 58 102 / 0.55);
+    0 14px 30px -10px rgb(10 58 148 / 0.6);
   /* --lift: nhích lên khi bên dưới có nút bấm khác. */
   translate: 0 var(--lift, 0px);
   transition:
@@ -419,7 +538,6 @@ html[data-modal] {
 }
 
 .assistant-button:hover {
-  background: var(--color-brand-deep);
   transform: translateY(-2px);
 }
 
@@ -558,7 +676,7 @@ html[data-modal] {
     height: min(748px, calc(100dvh - 104px));
     border: 1px solid rgb(226 232 240 / 0.8);
     border-radius: var(--radius-stage);
-    box-shadow: 0 30px 70px -24px rgb(8 58 102 / 0.45);
+    box-shadow: 0 30px 70px -24px rgb(10 45 120 / 0.45);
   }
 }
 
@@ -568,7 +686,13 @@ html[data-modal] {
   }
 }
 
+/* In ra giấy: giữ nền màu, nếu không chữ trắng sẽ biến mất; bỏ thanh đầu trang và nút nổi */
 @media print {
+  html {
+    print-color-adjust: exact;
+  }
+
+  .site-header,
   .assistant-button,
   .assistant-panel {
     display: none;

@@ -6,7 +6,7 @@ export function FAQ() {
   const items = KNOWLEDGE.filter((k) => k.faq);
   return (
     <section id="cau-hoi" aria-labelledby="cau-hoi-title" className="rounded-stage border border-slate-200/80 bg-white px-5 pb-1 pt-5 sm:px-6 sm:pt-6">
-      <h2 id="cau-hoi-title" className="text-group text-ink">
+      <h2 id="cau-hoi-title" className="text-group text-navy">
         Câu hỏi thường gặp
       </h2>
       <div className="mt-3 divide-y divide-slate-200/80 border-t border-slate-200/80">

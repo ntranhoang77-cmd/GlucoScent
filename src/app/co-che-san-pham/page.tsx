@@ -50,11 +50,8 @@ export default function MechanismPage() {
         items={SUB_NAV}
         aside={
           <ViewTransition name="tablet-stage" share="morph" default="none">
-            <div className="relative mx-auto aspect-square w-full max-w-[34rem] lg:max-w-[32rem]">
-              <span aria-hidden className="disc absolute inset-[4%]" />
-              <div className="absolute inset-0">
-                <TabletViewer tapOnTouch />
-              </div>
+            <div className="relative mx-auto aspect-square w-full max-w-[34rem] max-lg:-my-6 lg:-mb-8 lg:-mt-12">
+              <TabletViewer tapOnTouch />
             </div>
           </ViewTransition>
         }
@@ -62,7 +59,7 @@ export default function MechanismPage() {
         <dl style={{ "--d": 0.26 } as CSSProperties} className="rise mt-7 grid max-w-xl grid-cols-2 border-t border-sky-200 sm:mt-9">
           {SPECS.map((s) => (
             <div key={s.label} className="flex flex-col-reverse border-b border-sky-200 py-3.5 even:pl-5 even:before:content-none sm:flex-row sm:items-baseline sm:justify-between sm:odd:pr-5">
-              <dd className="order-1 text-group text-ink sm:order-2">{s.value}</dd>
+              <dd className="order-1 text-group text-navy sm:order-2">{s.value}</dd>
               <dt className="order-2 text-note text-ink-soft sm:order-1 sm:text-body">{s.label}</dt>
             </div>
           ))}

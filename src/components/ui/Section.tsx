@@ -11,25 +11,27 @@ export function Badge({ children, className }: { children: ReactNode; className?
   );
 }
 
-/** Tiêu đề một phần của trang: ngắn, nói thẳng nội dung, canh trái. */
+/** Tiêu đề một phần của trang: ngắn, nói thẳng nội dung, canh trái. `night`: đặt trên nền xanh đêm. */
 export function SectionHeading({
   id,
   title,
   description,
   className,
+  night,
 }: {
   id?: string;
   title: ReactNode;
   description?: ReactNode;
   className?: string;
+  night?: boolean;
 }) {
   return (
     <Reveal effect="parts" className={cn("max-w-2xl", className)}>
-      <h2 id={id} className="text-balance text-heading text-ink">
+      <h2 id={id} className={cn("text-balance text-heading", night ? "text-white" : "text-navy")}>
         <Emerge delay={0.06}>{title}</Emerge>
       </h2>
       {description && (
-        <p style={{ "--d": 0.24 } as CSSProperties} className="part mt-3 text-body text-ink-soft sm:mt-4 sm:text-lead">
+        <p style={{ "--d": 0.24 } as CSSProperties} className={cn("part mt-3 text-body sm:mt-4 sm:text-lead", night ? "text-night-ink" : "text-ink-soft")}>
           {description}
         </p>
       )}

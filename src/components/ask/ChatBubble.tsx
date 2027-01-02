@@ -130,7 +130,7 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
                 type="button"
                 disabled={busy}
                 onClick={() => onAsk(m.ask ?? "")}
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-mini font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-50"
+                className="btn btn-main gap-1.5 px-3 py-1.5 text-mini"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
                 Hỏi Trợ lý về kết quả này

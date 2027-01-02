@@ -5,6 +5,7 @@ import { Rotate3d } from "lucide-react";
 import { useRef, useState } from "react";
 import { SafePart } from "@/components/ui/SafePart";
 import { patient } from "@/lib/patient";
+import { ProductPicture } from "./ProductPicture";
 import { StagePoster } from "./StagePoster";
 import { TabletPicture } from "./TabletPicture";
 import { useDeferred3D } from "./useDeferred3D";
@@ -15,9 +16,12 @@ const GlucoScentTablet3D = dynamic(() => patient(() => import("./GlucoScentTable
 type TabletViewerProps = {
   /** Trên điện thoại chỉ mở 3D khi người dùng chạm. */
   tapOnTouch?: boolean;
+  /** Viên nén đứng cạnh hộp, trong vòng sáng (khung 7 : 6). Không có thì chỉ hiện viên nén (khung vuông). */
+  withBox?: boolean;
 };
 
-export function TabletViewer({ tapOnTouch }: TabletViewerProps) {
+export function TabletViewer({ tapOnTouch, withBox }: TabletViewerProps) {
+  const Picture = withBox ? ProductPicture : TabletPicture;
   const ref = useRef<HTMLDivElement>(null);
   const { started, start, broken, giveUp } = useDeferred3D(ref, { tapOnTouch });
   const [ready, setReady] = useState(false);
@@ -25,11 +29,11 @@ export function TabletViewer({ tapOnTouch }: TabletViewerProps) {
   return (
     <div ref={ref} className="relative h-full w-full" onPointerEnter={(e) => e.pointerType === "mouse" && start()}>
       <StagePoster hidden={ready} loading={started && !broken}>
-        <TabletPicture still={started} />
+        <Picture still={started} />
       </StagePoster>
       {started ? (
         <SafePart onFail={giveUp}>
-          <GlucoScentTablet3D onReady={() => setReady(true)} />
+          <GlucoScentTablet3D withBox={withBox} onReady={() => setReady(true)} />
         </SafePart>
       ) : (
         <button type="button" onClick={start} className="group absolute inset-0 flex items-end justify-start p-3 text-left sm:p-4">

@@ -40,7 +40,7 @@ export function createTabletGeometry(scale = 1) {
     bevelThickness: bevel,
     bevelSize: bevel,
     bevelOffset: 0,
-    bevelSegments: 8,
+    bevelSegments: 10,
   });
 
   extruded.rotateX(-Math.PI / 2);
@@ -56,7 +56,7 @@ export function createTabletGeometry(scale = 1) {
 
 /**
  * - Trải hoa văn: mặt trên, mặt dưới chiếu thẳng; thân và lòng lõi cuốn theo đường tròn, nên hạt không bị kéo méo.
- * - Lòng lõi tối dần vào giữa (màu đỉnh) để nhìn là thấy viên rỗng.
+ * - Lòng lõi tối dần vào giữa, thân ngả xanh về phía đáy (màu đỉnh) để nhìn là thấy khối tròn và rỗng.
  */
 function paintTablet(geometry: THREE.BufferGeometry, scale: number) {
   const { innerRadius, height, bevel } = TABLET_DIMENSIONS;
@@ -80,7 +80,9 @@ function paintTablet(geometry: THREE.BufferGeometry, scale: number) {
 
       const inside = reach < innerRadius + bevel * 0.4;
       const depth = inside ? THREE.MathUtils.smoothstep(height / 2 - Math.abs(v.y), 0, height * 0.42) : 0;
-      color.set([1 - 0.34 * depth, 1 - 0.27 * depth, 1 - 0.19 * depth], (i + k) * 3);
+      // Thân viên ngả dần sang xanh về phía đáy, như có bóng nước hắt lên
+      const low = inside ? 0 : THREE.MathUtils.smoothstep(-v.y, -height * 0.45, height * 0.6);
+      color.set([1 - 0.56 * depth - 0.3 * low, 1 - 0.52 * depth - 0.17 * low, 1 - 0.47 * depth - 0.05 * low], (i + k) * 3);
     });
   }
   geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
@@ -106,12 +108,18 @@ export function createSpeckleTexture(size = 1024) {
   ctx.fillRect(0, 0, size, size);
 
   const rand = seeded(20251);
-  const blues = ["#8fcdf5", "#5db2ec", "#2f8fd8", "#1f74bd"];
-  for (let i = 0; i < 210; i++) {
+  // Bột nén: nền trắng lốm đốm xám rất nhạt
+  for (let i = 0; i < 2600; i++) {
+    ctx.fillStyle = rand() > 0.5 ? "rgba(120, 138, 160, 0.055)" : "rgba(150, 165, 185, 0.075)";
+    const spot = size * (0.0012 + 0.0046 * rand() ** 2);
+    ctx.fillRect(rand() * size, rand() * size, spot, spot);
+  }
+  const blues = ["#9bdcf6", "#7cc8f0", "#5aa9e6", "#3f8ad6"];
+  for (let i = 0; i < 300; i++) {
     const x = rand() * size;
     const y = rand() * size;
     // Phần lớn là hạt nhỏ, thỉnh thoảng mới có hạt to.
-    const radius = size * (0.0022 + 0.0085 * rand() ** 3);
+    const radius = size * (0.0024 + 0.0085 * rand() ** 3);
     const corners = 5 + Math.floor(rand() * 3);
     const shape = Array.from({ length: corners }, (_, k) => {
       const angle = ((k + rand() * 0.6) / corners) * Math.PI * 2;
@@ -165,7 +173,7 @@ export function createGrainTexture(size = 256) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(0.35, 0.35);
+  texture.repeat.set(0.62, 0.62);
   texture.anisotropy = 4;
   return texture;
 }

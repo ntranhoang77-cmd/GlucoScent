@@ -15,6 +15,20 @@ const PLANS = PLAN_SIZES.map((tablets) => ({
   detail: `Lên tới ${(tablets * SITE.flushesPerTablet).toLocaleString("vi-VN")}\u00a0lần\u00a0xả`,
 }));
 
+/** Các viên nén gối lên nhau, đúng số viên trong gói. Thẻ hẹp thì chúng tự xếp sát lại. */
+function Tablets({ count }: { count: number }) {
+  return (
+    <span aria-hidden className="flex max-w-full">
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} className={i < count - 1 ? "w-4 min-w-0 sm:w-6" : "shrink-0"}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
+          <img src="/media/vien-v1-nho.webp" width={361} height={360} alt="" loading="lazy" decoding="async" className="h-7 w-7 max-w-none sm:h-11 sm:w-11" />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 type FormState = {
   name: string;
   phone: string;
@@ -160,7 +174,7 @@ export function RegisterForm() {
           <span className="done-mark mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-8 w-8" aria-hidden />
           </span>
-          <h3 className="mt-5 text-balance text-heading text-ink">Đăng ký đặt trước thành công</h3>
+          <h3 className="mt-5 text-balance text-heading text-navy">Đăng ký đặt trước thành công</h3>
           <p className="mx-auto mt-3 max-w-md text-body text-ink-soft">
             Cảm ơn bạn đã tin chọn GlucoScent. Đội ngũ GlucoScent sẽ liên hệ qua số điện thoại/Zalo bạn cung cấp để xác
             nhận đơn đặt trước.
@@ -186,7 +200,7 @@ export function RegisterForm() {
               href={SITE.zaloOaUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-ui font-semibold text-white transition hover:bg-brand-deep"
+              className="btn btn-main press min-h-12 px-6 text-ui"
             >
               <MessageCircle className="h-4 w-4" aria-hidden />
               Quan tâm Zalo OA
@@ -197,7 +211,7 @@ export function RegisterForm() {
                 setSuccess(null);
                 setForm(INITIAL);
               }}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-200/80 px-6 text-ui font-semibold text-ink-soft transition hover:text-brand"
+              className="btn btn-plain press min-h-12 px-6 text-ui"
             >
               <RotateCcw className="h-4 w-4" aria-hidden />
               Đăng ký thêm
@@ -212,7 +226,7 @@ export function RegisterForm() {
             </p>
           )}
           <fieldset>
-            <legend className="text-group text-ink">Chọn gói trải nghiệm</legend>
+            <legend className="text-group text-navy">Chọn gói trải nghiệm</legend>
             <div className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
               {PLANS.map((p) => {
                 const active = form.months === p.tablets;
@@ -220,7 +234,7 @@ export function RegisterForm() {
                   <label
                     key={p.tablets}
                     className={cn(
-                      "relative flex cursor-pointer items-center gap-3 rounded-box border px-4 py-3 transition sm:flex-col sm:items-start sm:gap-2 sm:p-4",
+                      "relative flex cursor-pointer items-center gap-3 rounded-box border px-4 py-3 transition sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-2 sm:p-4",
                       active ? "border-brand bg-mist/50 ring-1 ring-brand" : "border-slate-300 hover:border-accent",
                     )}
                   >
@@ -232,14 +246,19 @@ export function RegisterForm() {
                       onChange={() => set("months", p.tablets)}
                       className="sr-only"
                     />
-                    <span aria-hidden className="shrink-0 sm:absolute sm:right-3.5 sm:top-4.5">
+                    <span aria-hidden className="shrink-0 sm:order-3 sm:mt-0.5 sm:self-start">
                       {active ? <CheckCircle2 className="pick h-5 w-5 text-brand" /> : <Circle className="h-5 w-5 text-slate-400" />}
                     </span>
-                    <span className="flex-1">
-                      <span className="block text-item text-ink">{p.label}</span>
+                    <span className="flex-1 sm:order-2">
+                      <span className="block text-item text-navy">{p.label}</span>
                       <span className="block text-mini text-ink-soft">{p.detail}</span>
                     </span>
-                    <span className="whitespace-nowrap text-lg font-bold text-brand">{formatVnd(p.tablets * SITE.pricePerTablet)}</span>
+                    <span className="flex flex-col items-end gap-1 sm:contents">
+                      <span className="whitespace-nowrap text-lg font-bold text-brand sm:order-4 sm:col-span-2">{formatVnd(p.tablets * SITE.pricePerTablet)}</span>
+                      <span className="sm:order-1 sm:col-span-2">
+                        <Tablets count={p.tablets} />
+                      </span>
+                    </span>
                   </label>
                 );
               })}
@@ -247,7 +266,7 @@ export function RegisterForm() {
           </fieldset>
 
           <fieldset className="grid gap-5 border-t border-slate-200/80 pt-6 sm:grid-cols-2">
-            <legend className="float-left w-full text-group text-ink sm:col-span-2">Thông tin nhận hàng</legend>
+            <legend className="float-left w-full text-group text-navy sm:col-span-2">Thông tin nhận hàng</legend>
             <Field id="reg-name" label="Họ và tên" error={errors.name}>
               <input
                 id="reg-name"
@@ -379,7 +398,7 @@ export function RegisterForm() {
                 checked={form.consent}
                 onChange={(e) => set("consent", e.target.checked)}
                 aria-invalid={Boolean(errors.consent)}
-                className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-[#0B4F8A]"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-brand"
               />
               <span className="text-note text-ink-soft">
                 Tôi đồng ý để GlucoScent liên hệ qua số điện thoại/Zalo để xác nhận đặt trước. Tôi hiểu sản phẩm hỗ trợ
@@ -401,14 +420,14 @@ export function RegisterForm() {
           <div className="flex flex-col gap-4 border-t border-slate-200/80 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-note text-ink-soft">Tạm tính cho {form.months} viên</p>
-              <p key={total} className="tick text-heading text-ink">
+              <p key={total} className="tick text-heading text-navy">
                 {formatVnd(total)}
               </p>
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="press inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-brand px-7 text-body font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-70"
+              className="btn btn-main btn-sheen press min-h-13 px-7 text-body"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
               Gửi đăng ký đặt trước

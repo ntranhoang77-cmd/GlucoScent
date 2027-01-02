@@ -5,9 +5,10 @@ import { cn } from "@/lib/cn";
  * Bốn biểu tượng (nét vẽ theo lucide) tách rời từng chi tiết để tự diễn tả nội dung khi thẻ hiện ra (home.css).
  * Mỗi chi tiết chuyển động là một <svg> riêng xếp chồng lên nhau: card đồ họa tự dời cả lớp hình,
  * còn nếu dời nét vẽ bên trong một <svg> chung thì trình duyệt phải tính lại bố cục ở từng khung hình.
+ * Nét trắng trên đĩa xanh (.orb); chỗ cần che nét bên dưới thì tô đúng màu xanh ở giữa đĩa.
  */
 const Icon = ({ children }: { children: ReactNode }) => (
-  <span className="relative block h-9 w-9" aria-hidden>
+  <span className="relative block h-9 w-9 shrink-0 sm:h-10 sm:w-10" aria-hidden>
     {children}
   </span>
 );
@@ -33,7 +34,7 @@ export const NoNeedle = () => (
       <path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6" />
     </Part>
     <Part>
-      <path d="M2 2 22 22" className="ic-slash" stroke="#ffffff" strokeWidth={6} pathLength={1} strokeDasharray="1 2" />
+      <path d="M2 2 22 22" className="ic-slash" stroke="#176fd6" strokeWidth={6} pathLength={1} strokeDasharray="1 2" />
       <path d="M2 2 22 22" className="ic-slash" pathLength={1} strokeDasharray="1 2" />
     </Part>
   </Icon>
@@ -61,7 +62,7 @@ export const SmallCost = () => (
       <circle cx="11" cy="8" r="3" />
     </Part>
     <Part className="ic-wallet">
-      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z" fill="#ffffff" />
+      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z" fill="#1262cb" />
       <path d="M21 12h-3a2 2 0 0 0 0 4h3" />
     </Part>
   </Icon>

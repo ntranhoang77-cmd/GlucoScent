@@ -15,14 +15,14 @@ export function PhotoCard() {
           <Bowl key={c.level} level={c.level} className="w-full" />
         ))}
       </div>
-      <h2 id="quet-anh" className="mt-5 text-group text-ink">
+      <h2 id="quet-anh" className="mt-5 text-group text-navy">
         Quét màu nước từ ảnh
       </h2>
       <p className="mt-1 text-body text-ink-soft">Trợ lý tự tìm vùng nước rồi so với 5 mức màu. {PHOTO_PRIVACY}</p>
       <button
         type="button"
         onClick={openPhotoReader}
-        className="press mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-ui font-semibold text-brand transition hover:border-sky-300 sm:w-auto"
+        className="btn btn-plain press mt-4 min-h-12 w-full px-6 text-ui sm:w-auto"
       >
         <Camera className="h-5 w-5" aria-hidden />
         Chụp hoặc chọn ảnh

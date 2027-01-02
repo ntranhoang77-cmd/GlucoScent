@@ -7,10 +7,11 @@ const WAVE = `M0 14 ${Array.from({ length: 16 }, (_, i) => `Q ${50 + i * 100} ${
  * Mặt nước ở mép trên một phần của trang: bình thường là đường kẻ mảnh, cuộn nhanh thì gợn sóng rồi lắng xuống
  * (lib/scrollEngine.ts điều khiển). Phần cha cần `relative`; màu bên dưới mặt nước lấy theo `className` (text-…).
  * Cả lớp sóng được dời và bóp dẹt như một khối, không sửa nét vẽ bên trong, nên lúc gợn không phải vẽ lại gì.
+ * `night`: bên dưới là vùng xanh đêm.
  */
-export function Waterline({ className }: { className?: string }) {
+export function Waterline({ className, night }: { className?: string; night?: boolean }) {
   return (
-    <div aria-hidden className={cn("waterline", className)}>
+    <div aria-hidden data-night={night || undefined} className={cn("waterline", className)}>
       <div className="waterline-wave">
         <svg viewBox="0 0 1600 28" preserveAspectRatio="none">
           <path d={`${WAVE} V 28 H 0 Z`} fill="currentColor" />

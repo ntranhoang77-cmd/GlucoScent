@@ -102,17 +102,17 @@ export default function AskAndRegisterPage() {
               className="aspect-[5/3] w-full object-cover"
             />
             <div className="p-5 sm:p-6">
-              <h3 className="text-group text-ink">Trong mỗi hộp</h3>
+              <h3 className="text-group text-navy">Trong mỗi hộp</h3>
               <ul className="mt-4 space-y-4">
                 {KIT.map((k, i) => {
                   const Icon = k.icon;
                   return (
-                    <li key={k.title} className="flex gap-4">
-                      <span style={{ "--d": 0.35 + i * 0.15 } as CSSProperties} className="part-pop mt-0.5 shrink-0 text-accent">
-                        <Icon className="h-6 w-6" strokeWidth={1.75} aria-hidden />
+                    <li key={k.title} className="flex items-center gap-4">
+                      <span style={{ "--d": 0.35 + i * 0.15 } as CSSProperties} className="part-pop orb h-11 w-11">
+                        <Icon className="h-5 w-5" aria-hidden />
                       </span>
                       <div>
-                        <p className="text-body font-semibold text-ink">{k.title}</p>
+                        <p className="text-body font-semibold text-navy">{k.title}</p>
                         <p className="text-body text-ink-soft">{k.text}</p>
                       </div>
                     </li>
