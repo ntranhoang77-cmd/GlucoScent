@@ -193,7 +193,7 @@ export function Precautions() {
 
         <Group id="ket-qua-sai" title="Khi màu nước có thể sai">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
-            <FalseCases title="Dương tính giả" text="Nước xanh dù đường huyết có thể không cao." cases={listed(FALSE_POSITIVES)} />
+            <FalseCases title="Dương tính giả" text="Nước xanh dù có thể không phải tiểu đường." cases={listed(FALSE_POSITIVES)} />
             <FalseCases title="Âm tính giả" text="Nước trong dù vẫn có thể có vấn đề." cases={listed(FALSE_NEGATIVES)} delay={0.08} />
           </div>
         </Group>

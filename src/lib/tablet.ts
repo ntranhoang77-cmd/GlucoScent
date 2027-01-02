@@ -1,5 +1,5 @@
 /**
- * Thông số viên nén GlucoScent (kích thước tổng thể), nằm gọn trong giới hạn vỏ 65 × 65 × 30 mm.
+ * Thông số viên nén GlucoScent (kích thước tổng thể), nằm gọn trong vỏ hộp 65 × 65 × 40 mm.
  * Chỉ cần sửa ở đây: mô hình 3D, hình minh họa, ảnh chia sẻ, bảng thông số và trợ lý AI đều lấy số từ tệp này.
  */
 export const TABLET_SPEC = {

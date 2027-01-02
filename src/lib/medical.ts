@@ -160,7 +160,7 @@ export type FalseCase = {
 export const FALSE_POSITIVES: FalseCase[] = [
   {
     title: "Vừa dùng chất tẩy hoặc viên xanh khử mùi",
-    why: "Chất tẩy mạnh có thể tự gây đổi màu, còn viên xanh nhuộm xanh sẵn nước.",
+    why: "Chất tẩy chứa clo, oxy già có thể tự gây đổi màu, còn viên xanh nhuộm xanh sẵn nước.",
     action: "Xả 2–3 lần cho nước trong hẳn rồi mới đọc. Không dùng chung viên xanh.",
   },
   {
@@ -181,6 +181,11 @@ export const FALSE_POSITIVES: FalseCase[] = [
     action: "Nếu xanh lặp lại mà đường huyết bình thường, nhờ bác sĩ kiểm tra thận.",
   },
   {
+    title: "Vừa ăn nhiều đồ ngọt, đang\u00a0ốm\u00a0nặng hoặc dùng corticoid",
+    why: "Đường huyết có thể tăng một thời gian mà chưa phải tiểu đường.",
+    action: "Ăn nhiều đồ ngọt: đọc lại vào hôm sau. Đang ốm hoặc dùng corticoid: báo bác sĩ, không tự ngưng thuốc.",
+  },
+  {
     title: "Thực phẩm, đồ uống làm đổi màu nước tiểu",
     why: "Thanh long đỏ, củ dền hay phẩm màu dễ làm sai lệch quan sát.",
     action: "Tránh trước khi theo dõi, đọc lại vào hôm sau.",
@@ -195,9 +200,9 @@ export const FALSE_POSITIVES: FalseCase[] = [
 /** Nước vẫn trắng nhưng vẫn có thể có vấn đề. */
 export const FALSE_NEGATIVES: FalseCase[] = [
   {
-    title: "Dùng Vitamin C liều cao",
-    why: "Vitamin C có thể cản phản ứng đổi màu.",
-    action: "Đọc lại vào ngày không dùng liều cao. Không tự ngưng thuốc bác sĩ kê.",
+    title: "Dùng Vitamin C liều cao hoặc aspirin",
+    why: "Hai loại này có thể cản phản ứng đổi màu.",
+    action: "Đọc lại vào ngày không dùng. Thuốc bác sĩ kê thì không tự ngưng.",
   },
   {
     title: "Đường huyết tăng nhưng chưa đủ cao",
@@ -211,23 +216,23 @@ export const FALSE_NEGATIVES: FalseCase[] = [
   },
   {
     title: "Đọc quá sớm hoặc xả quá nhanh",
-    why: "Màu cần khoảng 20–30 giây để hiện rõ.",
+    why: "Màu cần 30 giây đến 1 phút để hiện rõ.",
     action: "Đợi đủ thời gian, xem màu rồi mới xả.",
   },
   {
-    title: "Viên mới thả hoặc sắp tan hết",
-    why: "Lớp phủ trong lòng bồn chưa đều hoặc đã quá mỏng.",
-    action: "Viên mới: đợi 10 phút rồi xả một lần. Viên sắp hết: thay viên mới.",
+    title: "Viên mới thả, sắp\u00a0tan\u00a0hết, bị ẩm hoặc hết hạn",
+    why: "Lớp phủ trong lòng bồn chưa đều, quá mỏng hoặc đã yếu đi.",
+    action: "Viên mới: đợi 10 phút rồi xả một lần. Còn lại: thay viên mới.",
   },
 ];
 
-/** An toàn khi dùng, theo video hướng dẫn. */
+/** An toàn khi dùng, theo video hướng dẫn và vỏ hộp. */
 export const SAFETY = [
   { id: "swallow", text: "Không nuốt. Lỡ nuốt thì đi khám ngay, mang theo vỏ hộp." },
   { id: "children", text: "Để xa tầm tay trẻ em và vật nuôi." },
   { id: "cleaner", text: "Không dùng cùng chất tẩy khác." },
-  { id: "hands", text: "Rửa tay sau khi cầm viên." },
-  { id: "store", text: "Cất nơi khô ráo, thoáng mát." },
+  { id: "hands", text: "Rửa tay sau khi cầm viên. Dính mắt thì rửa với nhiều nước." },
+  { id: "store", text: "Cất nơi khô ráo, thoáng mát, dưới 30\u00a0°C, tránh nắng." },
 ] as const;
 
 export const PREGNANCY_GUIDE = [

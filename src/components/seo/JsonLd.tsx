@@ -30,7 +30,7 @@ export function HomeJsonLd() {
     name: "Bộ trải nghiệm GlucoScent",
     description: SITE.description,
     brand: { "@id": `${SITE.url}/#organization` },
-    image: `${SITE.url}/media/san-pham-v1.webp`,
+    image: `${SITE.url}/media/san-pham-v2.webp`,
     offers: {
       "@type": "Offer",
       price: SITE.pricePerTablet,

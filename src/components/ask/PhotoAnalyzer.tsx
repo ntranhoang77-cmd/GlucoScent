@@ -47,7 +47,7 @@ const recentTest = () => (lastTest && Date.now() - lastTest.at < TEST_WINDOW_MS 
 let photoCounter = 0;
 
 const TIPS = [
-  { icon: Timer, text: "Chụp trong khoảng 20–30 giây sau khi đi vệ sinh, trước khi xả nước." },
+  { icon: Timer, text: "Chụp sau khi đi vệ sinh 30 giây đến 1 phút, trước khi xả nước." },
   { icon: SunMedium, text: "Bật đèn phòng và tắt đèn flash để tránh lóa sáng." },
   { icon: ScanLine, text: "Chụp từ trên xuống, để vùng nước ở giữa và lấy cả phần sứ trắng xung quanh." },
 ];

@@ -93,7 +93,7 @@ export default function AskAndRegisterPage() {
           <Reveal delay={0.06} className="overflow-hidden rounded-stage border border-slate-200/80 bg-white lg:sticky lg:top-32 lg:self-start">
             {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
             <img
-              src="/media/san-pham-v1.webp"
+              src="/media/san-pham-v2.webp"
               width={1100}
               height={660}
               alt="Hộp GlucoScent màu xanh đậm và viên nén trắng lấm tấm hạt xanh"
@@ -102,7 +102,7 @@ export default function AskAndRegisterPage() {
               className="aspect-[5/3] w-full object-cover"
             />
             <div className="p-5 sm:p-6">
-              <h3 className="text-group text-navy">Trong mỗi hộp</h3>
+              <h3 className="text-group text-navy">Bạn nhận được</h3>
               <ul className="mt-4 space-y-4">
                 {KIT.map((k, i) => {
                   const Icon = k.icon;

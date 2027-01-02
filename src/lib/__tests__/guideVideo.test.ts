@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { entryById } from "@/lib/knowledge";
 import { CHAPTERS, GUIDE_VIDEO, chapterAt, chapterProgress } from "@/lib/guideVideo";
-import { FALSE_POSITIVES, LEVEL_GUIDES, SAFETY, adviceText } from "@/lib/medical";
+import { TIMELINE } from "@/components/three/guideTimeline";
+import { FALSE_NEGATIVES, FALSE_POSITIVES, LEVEL_GUIDES, SAFETY, adviceText } from "@/lib/medical";
 
 const file = (url: string) => path.resolve(__dirname, "../../../public", url.slice(1));
 
@@ -59,5 +60,25 @@ describe("chữ trên web khớp với video", () => {
 
   it("2 trong 1 là làm sạch bồn cầu và tầm soát", () => {
     expect(entryById("what")!.answer).toMatch(/làm sạch bồn cầu.*tầm soát sớm/);
+  });
+});
+
+describe("chữ trên web khớp với vỏ hộp", () => {
+  const all = (cases: Array<{ title: string; why: string }>) => cases.map((c) => `${c.title}. ${c.why}`).join("\n").replace(/\u00a0/g, " ");
+
+  it("chờ 30 giây đến 1 phút rồi nhìn màu", () => {
+    for (const id of ["how-to", "colors", "photo", "timing"]) expect(entryById(id)!.answer.replace(/\*\*/g, ""), id).toMatch(/30 giây đến 1 phút/);
+    expect(all(FALSE_NEGATIVES)).toMatch(/30 giây đến 1 phút/);
+    expect([TIMELINE.step3.readWindowStart, TIMELINE.step3.simulatedSeconds]).toEqual([30, 60]);
+  });
+
+  it("kể đủ những nguyên nhân làm màu sai in trên hộp", () => {
+    for (const cause of [/clo, oxy già/, /corticoid/, /ốm nặng/, /đồ ngọt/, /bệnh thận/, /SGLT2/]) expect(all(FALSE_POSITIVES)).toMatch(cause);
+    for (const cause of [/Vitamin C/, /aspirin/, /ẩm hoặc hết hạn/, /180 mg\/dL/, /nhiều nước/]) expect(all(FALSE_NEGATIVES)).toMatch(cause);
+  });
+
+  it("cất giữ và sơ cứu như trên hộp", () => {
+    expect(SAFETY.map((s) => s.text).join(" ")).toMatch(/Dính mắt thì rửa với nhiều nước.*dưới 30\s°C, tránh nắng/);
+    expect(entryById("safety")!.answer).toMatch(/dưới 30 °C[\s\S]*mắt thì rửa ngay/);
   });
 });

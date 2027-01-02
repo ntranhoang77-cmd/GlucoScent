@@ -25,9 +25,10 @@ export const TIMELINE = {
     doneAt: 6.4,
   },
   step3: {
-    simulatedSeconds: 30,
-    readWindowStart: 20,
-    speed: 4, // 30 giây mô phỏng trong 7.5 giây
+    /** Vỏ hộp ghi "chờ 30 giây đến 1 phút, nhìn màu nước". */
+    simulatedSeconds: 60,
+    readWindowStart: 30,
+    speed: 8, // 1 phút mô phỏng trong 7.5 giây
   },
 } as const;
 

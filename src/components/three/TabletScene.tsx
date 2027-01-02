@@ -139,6 +139,8 @@ export function TabletScene({ showSpecs, withBox = false, labelEls }: TabletScen
   const progress = useRef(showSpecs ? 1 : 0);
   /** Hộp và vòng sáng mờ đi khi xem thông số. */
   const around = useRef(showSpecs ? 0 : 1);
+  /** Vòng sáng còn mờ thêm khi xoay ra sau: nhìn từ đó vòng cắt ngang mặt hộp. */
+  const halo = useRef(around.current);
   const clock = useRef(0);
   // Tôn trọng cài đặt "giảm chuyển động" của hệ điều hành: dừng tự xoay & lơ lửng.
   const reduceMotion = useReducedMotion();
@@ -164,6 +166,7 @@ export function TabletScene({ showSpecs, withBox = false, labelEls }: TabletScen
     progress.current = THREE.MathUtils.damp(progress.current, showSpecs ? 1 : 0, 5, dt);
     const p = progress.current;
     around.current = THREE.MathUtils.smoothstep(1 - p, 0.35, 0.95);
+    halo.current = around.current * (withBox ? THREE.MathUtils.smoothstep(camera.position.z / camera.position.length(), 0.15, 0.7) : 1);
     clock.current += dt;
     const t = clock.current;
     // Lắc nhẹ dần lên từ đúng tư thế của ảnh chờ, để lúc đổi từ ảnh sang 3D không bị nhảy.
@@ -238,7 +241,7 @@ export function TabletScene({ showSpecs, withBox = false, labelEls }: TabletScen
             </group>
           )}
           <group name="vong" position={ring.at} rotation={RING_TURN} scale={ring.radius}>
-            <HaloRing opacity={around} still={reduceMotion} />
+            <HaloRing opacity={halo} still={reduceMotion} />
           </group>
         </group>
 

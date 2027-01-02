@@ -53,7 +53,7 @@ const STEPS: StepInfo[] = [
   {
     id: 3,
     name: "Sinh hoạt",
-    title: "Đi vệ sinh bình thường, đợi 20\u2060–\u206030\u00a0giây",
+    title: "Đi vệ sinh bình thường, đợi 30\u00a0giây đến 1\u00a0phút",
     text: "Chưa xả vội, để màu kịp hiện rõ.",
   },
   {
@@ -193,7 +193,7 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
               {done ? "Phản ứng màu hoàn tất" : inWindow ? "Có thể quan sát màu" : "Đang chờ phản ứng màu"}
             </p>
             <p className="mt-0.5 hidden text-mini text-ink-soft sm:block">
-              Vùng xanh nhạt trên vòng: thời điểm quan sát 20–30 giây.
+              Vùng xanh nhạt trên vòng: lúc nhìn màu, từ 30 giây đến 1 phút.
             </p>
           </div>
         </div>
@@ -259,7 +259,8 @@ export function UsageGuide() {
     let last = performance.now();
     let lastHud = 0;
     const loop = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // Khung hình đầu có thể mang mốc giờ sớm hơn `last` một chút
+      const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
       last = now;
       clock.current.t += dt;
       if (now - lastHud > 90 && clock.current.t < 14) {

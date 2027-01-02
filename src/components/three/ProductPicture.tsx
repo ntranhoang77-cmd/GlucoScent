@@ -21,16 +21,16 @@ export function ProductPicture({ still = false, lazy }: { still?: boolean; lazy?
       <Halo scene="box" />
       {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
       <img
-        src="/media/hop-v1.webp"
-        srcSet="/media/hop-v1-nho.webp 496w, /media/hop-v1.webp 826w"
-        sizes={sizes(0.59)}
-        width={826}
-        height={876}
+        src="/media/hop-v2.webp"
+        srcSet="/media/hop-v2-nho.webp 525w, /media/hop-v2.webp 875w"
+        sizes={sizes(0.625)}
+        width={875}
+        height={870}
         alt=""
         loading={lazy ? "lazy" : undefined}
         fetchPriority={lazy ? undefined : "high"}
         decoding="async"
-        className="absolute left-[4.5%] top-[8.5%] h-[73%] w-[59%] max-w-none"
+        className="absolute left-[3%] top-[8.5%] h-[72.5%] w-[62.5%] max-w-none"
       />
       {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
       <img
