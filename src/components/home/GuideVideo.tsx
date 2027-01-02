@@ -22,7 +22,7 @@ type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void; webki
 const isFullscreen = (video: AppleVideo) => document.fullscreenElement === video || Boolean(video.webkitDisplayingFullscreen);
 
 const CONTROL =
-  "press inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink-soft transition hover:bg-mist/60 hover:text-brand sm:px-4";
+  "press inline-flex min-h-11 items-center gap-2 rounded-inner px-3 text-note font-semibold text-ink-soft transition hover:bg-mist/60 hover:text-brand sm:px-4";
 
 /**
  * Video hướng dẫn: tự chạy (tắt tiếng) khi cuộn tới, tạm dừng khi khuất. Mục lục bên cạnh vừa là tiến độ,
@@ -83,7 +83,7 @@ export function GuideVideo() {
     }
 
     let seen = false;
-    // Gần cuộn tới mới tải: không giành mạng với phần đầu trang, và khách chỉ ghé qua không tốn dung lượng.
+    // Đã cuộn và sắp tới nơi mới tải: không giành mạng với phần đầu trang, khách chỉ ghé qua không tốn dung lượng.
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || held.current) return;
@@ -112,15 +112,19 @@ export function GuideVideo() {
     const onFullscreen = () => {
       video.controls = document.fullscreenElement === video;
     };
+    const arm = () => near.observe(box);
     const watch = () => {
-      near.observe(box);
       view.observe(box);
+      // Trên máy tính, video nằm ngay dưới phần đầu trang nên phải đợi khách bắt đầu cuộn.
+      if (window.scrollY > 0) arm();
+      else window.addEventListener("scroll", arm, { once: true, passive: true });
     };
     if (document.readyState === "complete") watch();
     else window.addEventListener("load", watch, { once: true });
     document.addEventListener("fullscreenchange", onFullscreen);
     return () => {
       window.removeEventListener("load", watch);
+      window.removeEventListener("scroll", arm);
       document.removeEventListener("fullscreenchange", onFullscreen);
       near.disconnect();
       view.disconnect();
@@ -187,7 +191,7 @@ export function GuideVideo() {
   };
 
   return (
-    <div className="overflow-hidden border-y border-slate-200/80 bg-white shadow-sm max-sm:-mx-5 sm:rounded-[28px] sm:border lg:grid lg:grid-cols-[minmax(0,2.35fr)_minmax(0,1fr)]">
+    <div className="overflow-hidden border-y border-slate-200/80 bg-white shadow-sm max-sm:-mx-5 sm:rounded-stage sm:border lg:grid lg:grid-cols-[minmax(0,2.35fr)_minmax(0,1fr)]">
       <div className="flex flex-col">
         <div ref={boxRef} className="relative aspect-video overflow-hidden bg-mist">
           {/* eslint-disable-next-line @next/next/no-img-element -- khung hình đầu của video, đã tối ưu sẵn */}
@@ -252,7 +256,7 @@ export function GuideVideo() {
               onClick={toggle}
               className="rise-fast group absolute inset-0 flex items-center justify-center bg-brand-deep/15"
             >
-              <span className="inline-flex min-h-14 items-center gap-2.5 rounded-full bg-brand px-6 text-[15px] font-semibold text-white shadow-lg transition group-hover:bg-brand-deep group-active:scale-[0.97]">
+              <span className="inline-flex min-h-14 items-center gap-2.5 rounded-full bg-brand px-6 text-body font-semibold text-white shadow-lg transition group-hover:bg-brand-deep group-active:scale-[0.97]">
                 {status === "failed" ? <RotateCcw className="h-5 w-5" aria-hidden /> : <Play className="h-5 w-5" aria-hidden />}
                 {status === "failed" ? "Chưa tải được, bấm để thử lại" : shown ? "Xem tiếp" : "Xem video"}
               </span>
@@ -297,15 +301,15 @@ export function GuideVideo() {
               >
                 <span
                   className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors duration-300",
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-note font-semibold transition-colors duration-300",
                     active ? "bg-brand text-white" : "bg-mist text-brand",
                   )}
                 >
                   {c.step ?? (i === 4 ? <Droplet className="h-4 w-4" aria-hidden /> : <ShieldAlert className="h-4 w-4" aria-hidden />)}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-bold leading-snug text-ink">{c.title}</span>
-                  <span className="mt-0.5 block text-sm leading-snug text-ink-soft">{c.text}</span>
+                  <span className="block text-body font-semibold text-ink">{c.title}</span>
+                  <span className="block text-note text-ink-soft">{c.text}</span>
                 </span>
               </button>
               <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] overflow-hidden">

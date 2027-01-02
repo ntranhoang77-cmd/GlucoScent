@@ -1,14 +1,15 @@
 import type { CSSProperties } from "react";
 import { CountUp } from "@/components/ui/CountUp";
-import { Emerge } from "@/components/ui/Emerge";
 import { Reveal } from "@/components/ui/Reveal";
+import { SectionHeading, Split } from "@/components/ui/Section";
 import { Waterline } from "@/components/ui/Waterline";
 
 // Mỗi số liệu gắn với nguồn công bố (xem SOURCES bên dưới). Cập nhật cả hai khi có số liệu mới.
-const STATS = [
+// `people`: hình minh họa "mấy trong 10 người", để ai cũng hình dung được con số phần trăm.
+const STATS: Array<{ prefix: string; value: number; suffix: string; label: string; source: number; people?: number }> = [
   { prefix: "~", value: 7, suffix: " triệu", label: "người Việt Nam đang sống chung với bệnh tiểu đường", source: 1 },
-  { prefix: "~", value: 60, suffix: "%", label: "người mắc chưa được chẩn đoán", source: 2 },
-  { prefix: ">", value: 55, suffix: "%", label: "người bệnh đã có biến chứng", source: 1 },
+  { prefix: "~", value: 60, suffix: "%", label: "người mắc chưa được chẩn đoán", source: 2, people: 6 },
+  { prefix: ">", value: 55, suffix: "%", label: "người bệnh đã có biến chứng", source: 1, people: 5.5 },
 ];
 
 const SOURCES = [
@@ -24,42 +25,72 @@ const SOURCES = [
   },
 ];
 
+const Person = () => (
+  <svg viewBox="0 0 12 23" fill="currentColor" className="absolute inset-0 h-full w-full">
+    <circle cx="6" cy="3.6" r="3.1" />
+    <path d="M1 13.2C1 10.3 3.1 8.2 6 8.2s5 2.1 5 5V21a1.4 1.4 0 0 1-1.4 1.4H2.4A1.4 1.4 0 0 1 1 21z" />
+  </svg>
+);
+
+/** Mười người xếp hàng, tô đậm đúng số người mà con số phần trăm nói tới. */
+function People({ count, delay }: { count: number; delay: number }) {
+  return (
+    <span aria-hidden className="mt-4 flex gap-[7px]">
+      {Array.from({ length: 10 }, (_, i) => {
+        const share = Math.min(1, Math.max(0, count - i));
+        return (
+          <span key={i} className="relative block h-[31px] w-4 text-sky-200">
+            <Person />
+            {share > 0 && (
+              <span
+                className="part-pop absolute inset-0 text-brand"
+                style={{ "--d": delay + i * 0.07, clipPath: share < 1 ? `inset(0 ${(1 - share) * 100}% 0 0)` : undefined } as CSSProperties}
+              >
+                <Person />
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 export function StatStrip() {
   return (
     <section aria-labelledby="boi-canh" className="relative border-b border-slate-200/80 bg-surface">
       <Waterline className="text-surface" />
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
-        <Reveal effect="parts" className="max-w-2xl">
-          <h2 id="boi-canh" className="text-balance text-2xl font-bold tracking-tight text-ink sm:text-[1.9rem]">
-            <Emerge>Vì sao cần tầm soát thụ động tại nhà?</Emerge>
-          </h2>
-          <p style={{ "--d": 0.18 } as CSSProperties} className="part mt-3 text-[16px] leading-relaxed text-ink-soft">
-            Tiểu đường thường diễn tiến âm thầm. Nhận ra dấu hiệu sớm thì kịp đi khám sớm.
-          </p>
-        </Reveal>
-        <dl className="mt-10 grid gap-px overflow-clip rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-3">
+      <Split className="wrap section-y lg:grid-rows-[auto_1fr]">
+        <SectionHeading
+          id="boi-canh"
+          title="Bệnh tiểu đường thường được phát hiện muộn"
+          description="Tiểu đường thường diễn tiến âm thầm. Nhận ra dấu hiệu sớm thì kịp đi khám sớm."
+        />
+        <dl className="lg:row-span-2">
           {STATS.map((s, i) => (
-            <Reveal key={s.label} effect="drain" delay={i * 0.14} className="bg-white p-6 sm:p-8">
-              <dt className="sr-only">{s.label}</dt>
-              <dd>
-                <p className="text-[2.6rem] font-extrabold leading-none tracking-tight text-brand sm:text-5xl">
-                  {s.prefix}
-                  <CountUp to={s.value} delay={0.35 + i * 0.14} />
-                  <span className="text-[0.62em] font-bold">{s.suffix}</span>
-                </p>
-                <p className="mt-3 text-[15px] leading-snug text-ink-soft">
-                  {s.label}
-                  <sup className="ml-0.5 text-[11px] font-semibold text-accent-ink">
-                    <a href={`#nguon-${s.source}`} aria-label={`Nguồn ${s.source}`} className="hover:underline">
-                      [{s.source}]
-                    </a>
-                  </sup>
-                </p>
+            <Reveal
+              key={s.label}
+              effect="parts"
+              className="grid gap-x-8 gap-y-2 border-t border-slate-200 py-6 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[15rem_minmax(0,1fr)] sm:py-8"
+            >
+              <dt className="text-item font-medium text-ink sm:order-2 sm:self-center">
+                {s.label}
+                <sup className="ml-0.5 text-[11px] font-semibold text-accent-ink">
+                  <a href={`#nguon-${s.source}`} aria-label={`Nguồn ${s.source}`} className="hover:underline">
+                    [{s.source}]
+                  </a>
+                </sup>
+                {s.people && <People count={s.people} delay={0.3 + i * 0.1} />}
+              </dt>
+              <dd className="order-first text-display leading-none text-brand sm:self-center">
+                {s.prefix}
+                <CountUp to={s.value} delay={0.2 + i * 0.1} />
+                <span className="text-[0.62em]">{s.suffix}</span>
               </dd>
             </Reveal>
           ))}
         </dl>
-        <ol className="mt-4 space-y-1 text-xs leading-relaxed text-slate-500">
+        <ol className="space-y-1 self-end text-mini text-slate-500">
           {SOURCES.map((src) => (
             <li key={src.id} id={`nguon-${src.id}`}>
               [{src.id}]{" "}
@@ -69,7 +100,7 @@ export function StatStrip() {
             </li>
           ))}
         </ol>
-      </div>
+      </Split>
     </section>
   );
 }

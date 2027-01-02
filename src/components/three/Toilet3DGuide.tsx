@@ -122,7 +122,7 @@ type SceneProps = {
   resetViewKey: number;
 };
 
-const LABEL_TEXT = ["Ống xả", "Viên nén · góc két nước", "Nhấn xả nước"] as const;
+const LABEL_TEXT = ["Ống xả", "Viên nén ở góc két", "Nhấn xả nước"] as const;
 
 function ToiletScene({
   step,
@@ -531,7 +531,7 @@ function ToiletScene({
           {/* Viên nén GlucoScent */}
           <group ref={tabletRef} visible={false}>
             <mesh geometry={tabletGeo}>
-              <meshPhysicalMaterial color="#F6F8FA" roughness={0.72} metalness={0.02} sheen={0.3} sheenColor="#ffffff" />
+              <meshPhysicalMaterial vertexColors color="#F6F8FA" roughness={0.72} metalness={0.02} sheen={0.3} sheenColor="#ffffff" />
             </mesh>
           </group>
           <mesh ref={hazeRef} position={TABLET_REST} material={hazeMat}>
@@ -624,7 +624,7 @@ export default function Toilet3DGuide({ className, overlay, onReady, ...scenePro
         {LABEL_TEXT.map((text) => (
           <span
             key={text}
-            className="block select-none whitespace-nowrap rounded-full border border-sky-200/90 bg-white/92 px-2.5 py-1 text-[11px] font-semibold text-brand shadow-sm backdrop-blur"
+            className="block select-none whitespace-nowrap rounded-full border border-sky-200/90 bg-white/92 px-3 py-1 text-xs font-semibold text-brand shadow-sm backdrop-blur"
           >
             {text}
           </span>

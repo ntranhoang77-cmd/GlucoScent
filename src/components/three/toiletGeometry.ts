@@ -47,6 +47,11 @@ function ellipsePoints(cx: number, cz: number, a: number, b: number, from: numbe
   return pts;
 }
 
+/** Lỗ khoét: phải đi ngược chiều đường viền ngoài, cùng chiều thì mép vát lật ra sau và hở một vòng quanh lỗ. */
+function ellipseHole(cz: number, a: number, b: number) {
+  return new THREE.Path(ellipsePoints(0, cz, a, b, Math.PI * 2, 0, 96).map((p) => new THREE.Vector2(p.x, -p.y)));
+}
+
 /** Thân bồn cầu (skirted) — ExtrudeGeometry từ đường viền nhìn từ trên, có khoét miệng bồn. */
 export function createPedestalGeometry() {
   const zBack = -2.55;
@@ -63,12 +68,8 @@ export function createPedestalGeometry() {
 
   // Shape nằm trong mặt phẳng XY với y = -z (sau khi xoay -90° quanh X sẽ về đúng XZ).
   const shape = new THREE.Shape(outline.map((p) => new THREE.Vector2(p.x, -p.y)));
-  const hole = new THREE.Path(
-    ellipsePoints(0, TOILET.bowl.cz, TOILET.bowl.a, TOILET.bowl.b, 0, Math.PI * 2, 96).map(
-      (p) => new THREE.Vector2(p.x, -p.y),
-    ),
-  );
-  shape.holes.push(hole);
+  const { bowl } = TOILET;
+  shape.holes.push(ellipseHole(bowl.cz, bowl.a, bowl.b));
 
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: TOILET.extrudeDepth,
@@ -81,10 +82,11 @@ export function createPedestalGeometry() {
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, TOILET.bevel, 0);
 
-  // Thon nhẹ phần chân để dáng thanh thoát.
+  // Thon nhẹ phần chân để dáng thanh thoát; thành lỗ giữ thẳng đứng để không lấn vào lòng bồn.
   const pos = geo.attributes.position as THREE.BufferAttribute;
   const zc = 0.4;
   for (let i = 0; i < pos.count; i++) {
+    if (Math.hypot(pos.getX(i) / bowl.a, (pos.getZ(i) - bowl.cz) / bowl.b) < 1.001) continue;
     const y = pos.getY(i);
     const s = 0.86 + 0.14 * smoothstep(0.2, 2.9, y);
     pos.setX(i, pos.getX(i) * s);
@@ -110,11 +112,7 @@ export function createSeatGeometry() {
   const shape = new THREE.Shape(
     ellipsePoints(0, cz, a + 0.34, b + 0.36, 0, Math.PI * 2, 96).map((p) => new THREE.Vector2(p.x, -p.y)),
   );
-  shape.holes.push(
-    new THREE.Path(
-      ellipsePoints(0, cz, a - 0.08, b - 0.06, 0, Math.PI * 2, 96).map((p) => new THREE.Vector2(p.x, -p.y)),
-    ),
-  );
+  shape.holes.push(ellipseHole(cz, a - 0.08, b - 0.06));
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: 0.1,
     bevelEnabled: true,
@@ -138,9 +136,10 @@ export function createFloorTexture() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, "rgba(226,234,242,1)");
-  g.addColorStop(0.55, "rgba(233,239,246,0.85)");
-  g.addColorStop(1, "rgba(248,250,252,0)");
+  // Sàn xanh nhạt cùng tông nền sân khấu để sứ trắng nổi lên.
+  g.addColorStop(0, "rgba(168,208,242,1)");
+  g.addColorStop(0.55, "rgba(186,219,247,0.8)");
+  g.addColorStop(1, "rgba(214,235,252,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   const tex = new THREE.CanvasTexture(canvas);

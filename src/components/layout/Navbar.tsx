@@ -21,16 +21,16 @@ export function Navbar() {
 
   return (
     <header className="site-header sticky top-0 z-50 border-b bg-white/85 backdrop-blur-xl">
-      <nav aria-label="Điều hướng chính" className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:gap-6">
+      <nav aria-label="Điều hướng chính" className="wrap flex h-16 items-center justify-between gap-3 lg:gap-6">
         <Link href="/" aria-label="GlucoScent — Trang chủ" className="flex h-11 shrink-0 items-center">
           <Logo />
         </Link>
 
-        <ul ref={listRef} className="relative hidden items-center gap-1 rounded-full border border-slate-200/80 bg-white/70 p-1 md:flex">
+        <ul ref={listRef} className="relative hidden items-center gap-1 md:flex">
           {pill && (
             <li
               aria-hidden
-              className="absolute inset-y-1 left-0 rounded-full bg-mist transition-[transform,width] duration-500 ease-soft"
+              className="absolute inset-y-0 left-0 rounded-full bg-mist transition-[transform,width] duration-500 ease-soft"
               style={{ transform: `translateX(${pill.left}px)`, width: pill.width }}
             />
           )}
@@ -42,7 +42,7 @@ export function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "block whitespace-nowrap rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors lg:px-4 lg:text-sm",
+                    "block whitespace-nowrap rounded-full px-3 py-2.5 text-note font-semibold transition-colors lg:px-4.5 lg:text-ui",
                     active ? "text-brand" : "text-ink-soft hover:text-ink",
                     active && !pill && "bg-mist",
                   )}
@@ -57,7 +57,7 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             href="/hoi-dap-dang-ky#dang-ky"
-            className="btn-sheen press hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-deep active:scale-[0.97] sm:inline-flex"
+            className="btn-sheen press hidden items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 py-2.5 text-ui font-semibold text-white shadow-sm transition hover:bg-brand-deep active:scale-[0.97] sm:inline-flex"
           >
             <span>
               Đăng ký<span className="md:hidden lg:inline"> trải nghiệm</span>
@@ -89,7 +89,7 @@ export function Navbar() {
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between rounded-2xl px-4 py-3 text-base font-medium",
+                      "flex items-center justify-between rounded-inner px-4 py-3.5 text-item",
                       active ? "bg-mist text-brand" : "text-ink hover:bg-surface",
                     )}
                   >
@@ -103,7 +103,7 @@ export function Navbar() {
               <Link
                 href="/hoi-dap-dang-ky#dang-ky"
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3.5 text-base font-semibold text-white"
+                className="flex items-center justify-center gap-2 rounded-full bg-brand px-4 py-3.5 text-body font-semibold text-white"
               >
                 Đăng ký trải nghiệm
                 <ArrowRight className="h-4 w-4" aria-hidden />

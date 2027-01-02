@@ -98,7 +98,7 @@
   }
 }
 
-/* ---------- Phần đầu trang chìm dần khi cuộn đi, dải câu hỏi trôi theo tay cuộn ---------- */
+/* ---------- Phần đầu trang chìm dần khi cuộn đi ---------- */
 @keyframes hero-text {
   45% {
     opacity: 1;
@@ -113,23 +113,5 @@
   to {
     translate: 0 30px;
     scale: 0.965;
-  }
-}
-
-@keyframes slide-left {
-  from {
-    translate: 5vw 0;
-  }
-  to {
-    translate: -9vw 0;
-  }
-}
-
-@keyframes slide-right {
-  from {
-    translate: -9vw 0;
-  }
-  to {
-    translate: 5vw 0;
   }
 }

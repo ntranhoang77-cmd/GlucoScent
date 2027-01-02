@@ -6,16 +6,13 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock3,
-  Droplets,
-  Eye,
   Focus,
-  Play,
   PackageOpen,
+  Play,
   RotateCcw,
   Rotate3d,
-  Timer,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ColorScaleSimulator } from "./ColorScaleSimulator";
 import { StagePoster } from "@/components/three/StagePoster";
 import { useDeferred3D } from "@/components/three/useDeferred3D";
@@ -38,7 +35,6 @@ type StepInfo = {
   name: string;
   title: string;
   text: string;
-  icon: ComponentType<{ className?: string }>;
 };
 
 const STEPS: StepInfo[] = [
@@ -47,28 +43,24 @@ const STEPS: StepInfo[] = [
     name: "Lắp đặt",
     title: "Thả viên nén vào két nước",
     text: "Mở nắp két, đặt 01 viên ở góc, cách xa ống xả.",
-    icon: PackageOpen,
   },
   {
     id: 2,
     name: "Kích hoạt",
     title: "Đợi 10 phút rồi xả nước",
     text: "Lần xả đầu tiên phủ lớp enzym khắp lòng bồn cầu.",
-    icon: Droplets,
   },
   {
     id: 3,
     name: "Sinh hoạt",
-    title: "Đi vệ sinh bình thường, đợi 20–30 giây",
+    title: "Đi vệ sinh bình thường, đợi 20\u2060–\u206030\u00a0giây",
     text: "Chưa xả vội, để màu kịp hiện rõ.",
-    icon: Timer,
   },
   {
     id: 4,
     name: "Nhận diện",
     title: "Đối chiếu màu nước với cột màu",
     text: "Cột màu đi kèm trong hộp. Xem xong mới xả nước.",
-    icon: Eye,
   },
 ];
 
@@ -81,7 +73,7 @@ function HudCard({ children, className }: { children: ReactNode; className?: str
   return (
     <div
       className={cn(
-        "rounded-2xl border border-slate-200/80 bg-white/88 p-3 shadow-sm backdrop-blur-md sm:p-3.5",
+        "rounded-box border border-slate-200/80 bg-white/92 p-3.5 shadow-sm backdrop-blur-md sm:p-4",
         className,
       )}
     >
@@ -136,10 +128,10 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
             <PackageOpen className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
           )}
           <div>
-            <p className="text-[13px] font-semibold text-ink">
+            <p className="text-note font-semibold text-ink">
               {t < s1.dropAt ? "Mở nắp két nước" : settled ? "Viên nén đã nằm ổn định" : "Thả 01 viên vào góc két"}
             </p>
-            {!settled && <p className="mt-0.5 text-xs leading-snug text-ink-soft">Vách két hiển thị trong suốt để quan sát.</p>}
+            {!settled && <p className="mt-0.5 text-mini text-ink-soft">Vách két trong suốt để dễ nhìn.</p>}
           </div>
         </div>
       </HudCard>
@@ -152,17 +144,17 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
     const remaining = 600 * (1 - waitFrac);
     const phase = t < s2.waitEnd ? "wait" : t < s2.coatStart ? "press" : t < s2.doneAt ? "coat" : "done";
     return (
-      <HudCard className="w-[210px] sm:w-[260px]">
+      <HudCard className="w-[220px] sm:w-[290px]">
         <div className="flex items-center gap-3">
-          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mist text-brand sm:flex">
+          <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-mist text-brand sm:flex">
             {phase === "done" ? <CheckCircle2 className="h-6 w-6 text-emerald-600" aria-hidden /> : <Clock3 className="h-6 w-6" aria-hidden />}
           </div>
           <div className="min-w-0">
-            <p className="font-mono text-lg font-semibold tabular-nums tracking-tight text-ink sm:text-xl">
+            <p className="text-lg font-bold tabular-nums text-ink sm:text-xl">
               {phase === "wait" ? formatClock(remaining) : "00:00"}
-              <span className="ml-1.5 font-sans text-xs font-medium text-slate-500">/ 10 phút</span>
+              <span className="ml-1.5 text-mini font-medium text-slate-500">/ 10 phút</span>
             </p>
-            <p className="text-xs text-ink-soft">
+            <p className="text-mini text-ink-soft">
               {phase === "wait" && "Đang chờ viên nén hòa tan ổn định"}
               {phase === "press" && "Nhấn nút xả nước"}
               {phase === "coat" && "Dòng nước đang tráng lớp enzym…"}
@@ -172,11 +164,11 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 sm:mt-3">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-sky-300 to-brand"
+            className="h-full rounded-full bg-accent"
             style={{ width: `${(phase === "wait" ? waitFrac : 1) * 100}%` }}
           />
         </div>
-        <p className="mt-1.5 hidden text-[10px] text-slate-500 sm:block">Mô phỏng tua nhanh thời gian chờ</p>
+        <p className="mt-2 hidden text-mini text-slate-500 sm:block">Mô phỏng tua nhanh thời gian chờ</p>
       </HudCard>
     );
   }
@@ -188,7 +180,7 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
     const done = remaining <= 0;
     const inWindow = elapsed >= s3.readWindowStart;
     return (
-      <HudCard className="max-w-[270px] sm:w-[270px]">
+      <HudCard className="max-w-[290px] sm:w-[290px]">
         <div className="flex items-center gap-3">
           <div className="relative">
             <CountdownRing elapsed={elapsed} />
@@ -197,10 +189,10 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
             </span>
           </div>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-ink">
+            <p className="text-note font-semibold text-ink">
               {done ? "Phản ứng màu hoàn tất" : inWindow ? "Có thể quan sát màu" : "Đang chờ phản ứng màu"}
             </p>
-            <p className="mt-0.5 hidden text-xs leading-snug text-ink-soft sm:block">
+            <p className="mt-0.5 hidden text-mini text-ink-soft sm:block">
               Vùng xanh nhạt trên vòng: thời điểm quan sát 20–30 giây.
             </p>
           </div>
@@ -209,7 +201,7 @@ function StepHud({ step, t, onNext }: { step: GuideStep; t: number; onNext: () =
           <button
             type="button"
             onClick={onNext}
-            className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-[13px] font-semibold text-white transition hover:bg-brand-deep"
+            className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full bg-brand px-4 text-note font-semibold text-white transition hover:bg-brand-deep"
           >
             Tiếp tục: đối chiếu màu
             <ArrowRight className="h-4 w-4" aria-hidden />
@@ -287,19 +279,18 @@ export function UsageGuide() {
   }, []);
 
   return (
-    <div className="grid grid-cols-1 gap-6 [overflow-anchor:none] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
+    <div className="grid grid-cols-1 gap-4 [overflow-anchor:none] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-5">
       {/* Sân khấu 3D */}
       <div
         ref={stageRef}
-        className="relative aspect-[4/3.6] overflow-hidden rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface via-white to-[#eaf1f7] shadow-sm sm:aspect-[4/3] lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
+        className="stage aspect-[4/3.6] rounded-stage [--disc-y:52%] [--disc:88%] sm:aspect-[4/3] lg:sticky lg:top-36 lg:aspect-auto lg:h-[min(660px,calc(100vh-10.5rem))]"
       >
-        <div className="bg-clinical-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
         <StagePoster hidden={ready} loading={started && !broken}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
           <img
-            src="/media/toilet.webp"
+            src="/media/toilet-v2.webp"
             width={800}
-            height={727}
+            height={726}
             alt=""
             decoding="async"
             loading="lazy"
@@ -321,7 +312,7 @@ export function UsageGuide() {
           <button
             type="button"
             onClick={start}
-            className="absolute left-1/2 top-1/2 z-10 inline-flex min-h-12 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-lg transition hover:bg-brand-deep active:scale-[0.97]"
+            className="absolute left-1/2 top-1/2 z-10 inline-flex min-h-13 -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-6 text-body font-semibold text-white shadow-lg transition hover:bg-brand-deep active:scale-[0.97]"
           >
             <Play className="h-4 w-4" aria-hidden />
             Xem mô phỏng 3D
@@ -329,24 +320,21 @@ export function UsageGuide() {
         )}
 
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3 sm:p-4">
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/85 px-3 py-1.5 text-xs font-semibold text-brand shadow-sm backdrop-blur">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] text-white">{step}</span>
-            Bước {step}/4
-          </span>
-          <div className="pointer-events-auto flex gap-1.5">
+          <span className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-note font-semibold text-white">Bước {step}/4</span>
+          <div className="pointer-events-auto flex gap-1.5" hidden={!started}>
             <button
               type="button"
               onClick={() => setReplayKey((k) => k + 1)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/85 px-3 text-xs font-semibold text-ink-soft shadow-sm backdrop-blur transition hover:text-brand"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/90 px-3.5 text-note font-semibold text-ink-soft shadow-sm backdrop-blur transition hover:text-brand"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+              <RotateCcw className="h-4 w-4" aria-hidden />
               <span className="hidden sm:inline">Phát lại</span>
               <span className="sr-only sm:hidden">Phát lại hoạt ảnh</span>
             </button>
             <button
               type="button"
               onClick={() => setResetViewKey((k) => k + 1)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/85 text-ink-soft shadow-sm backdrop-blur transition hover:text-brand"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-ink-soft shadow-sm backdrop-blur transition hover:text-brand"
               aria-label="Căn lại góc nhìn"
               title="Căn lại góc nhìn"
             >
@@ -355,107 +343,87 @@ export function UsageGuide() {
           </div>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 sm:p-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 sm:p-4" hidden={!started}>
           <div className="pointer-events-auto origin-bottom-left scale-[0.9] sm:scale-100">
             <div key={step} className="rise-fast">
               <StepHud step={step} t={hudT} onNext={() => goTo(4)} />
             </div>
           </div>
-          <span className="hidden items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-ink-soft shadow-sm backdrop-blur sm:inline-flex">
-            <Rotate3d className="h-3.5 w-3.5 text-accent" aria-hidden />
+          <span className="hidden items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/90 px-3.5 py-2 text-mini font-medium text-ink-soft shadow-sm backdrop-blur sm:inline-flex">
+            <Rotate3d className="h-4 w-4 text-accent" aria-hidden />
             Kéo để xoay
           </span>
         </div>
       </div>
 
-      {/* Các bước */}
-      <div className="flex flex-col gap-3">
-        <ol className="flex flex-col gap-3">
+      {/* Các bước: chữ luôn hiện đủ, bước đang xem được tô nền */}
+      <div className="flex flex-col overflow-hidden rounded-stage border border-slate-200/80 bg-white lg:min-h-[min(660px,calc(100vh-10.5rem))]">
+        <ol className="flex flex-1 flex-col divide-y divide-slate-200/80">
           {STEPS.map((s) => {
             const active = s.id === step;
-            const done = s.id < step;
-            const Icon = s.icon;
             return (
-              <li
-                key={s.id}
-                className={cn(
-                  "overflow-hidden rounded-2xl border transition-[border-color,box-shadow,background-color] duration-300",
-                  active
-                    ? "border-sky-300/80 bg-white shadow-sm ring-4 ring-sky-100/70"
-                    : "border-slate-200/80 bg-white/70 hover:border-slate-300",
-                )}
-              >
+              <li key={s.id} className={cn("relative flex flex-1 flex-col transition-colors duration-300", active ? "bg-mist/50" : "hover:bg-surface")}>
+                <span
+                  aria-hidden
+                  className={cn("absolute inset-y-0 left-0 w-1 bg-brand transition-opacity duration-300", active ? "opacity-100" : "opacity-0")}
+                />
                 <button
                   type="button"
                   onClick={() => goTo(s.id)}
-                  aria-expanded={active}
-                  aria-controls={`step-panel-${s.id}`}
-                  className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left"
+                  aria-current={active ? "step" : undefined}
+                  className="flex w-full flex-1 items-center gap-4 px-5 py-4 text-left sm:px-6"
                 >
                   <span
                     className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-                      active ? "bg-brand text-white" : done ? "bg-mist text-brand" : "bg-surface text-slate-400",
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-body font-bold transition-colors duration-300",
+                      active ? "bg-brand text-white" : "bg-mist text-brand",
                     )}
                   >
-                    {done ? <CheckCircle2 className="h-5 w-5" aria-hidden /> : <Icon className="h-5 w-5" />}
+                    {s.id}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-semibold text-accent-ink">
-                      Bước {s.id}: {s.name}
+                    <span className="block text-note font-semibold text-accent-ink">
+                      <span className="sr-only">Bước {s.id}: </span>
+                      {s.name}
                     </span>
-                    <span className={cn("block text-[15px] font-semibold leading-snug", active ? "text-ink" : "text-ink-soft")}>
-                      {s.title}
-                    </span>
+                    <span className="block text-balance text-item text-ink">{s.title}</span>
+                    <span className="mt-0.5 block text-ui text-ink-soft">{s.text}</span>
                   </span>
                 </button>
-                <div id={`step-panel-${s.id}`} className="fold" data-open={active} inert={!active}>
-                  <div>
-                    <div className="px-4 pb-4 sm:pl-[4.375rem]">
-                      <p className="text-[15px] leading-relaxed text-ink-soft">{s.text}</p>
-                      {s.id === 4 && (
-                        <div className="mt-3 sm:-ml-[3.375rem]">
-                          <ColorScaleSimulator level={level} onChange={setLevel} />
-                        </div>
-                      )}
+                {s.id === 4 && (
+                  <div className="fold" data-open={active} inert={!active}>
+                    <div>
+                      <div className="px-5 pb-5 sm:px-6">
+                        <ColorScaleSimulator level={level} onChange={setLevel} />
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
               </li>
             );
           })}
         </ol>
 
-        <div className="mt-1 flex items-center justify-between gap-3">
+        <div className="grid grid-cols-[3rem_1fr] gap-3 border-t border-slate-200/80 p-4 min-[360px]:grid-cols-[2fr_3fr] sm:px-6">
           <button
             type="button"
             onClick={() => goTo(step - 1)}
             disabled={step === 1}
             aria-label="Bước trước"
-            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200/80 bg-white px-4 text-sm font-semibold text-ink-soft shadow-sm transition hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 text-ui font-semibold text-brand transition hover:border-sky-300 disabled:cursor-not-allowed disabled:text-slate-400"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            <span className="sm:hidden">Trước</span>
-            <span className="hidden sm:inline">Bước trước</span>
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="max-[359px]:hidden">Trước</span>
           </button>
-          <div className="flex gap-1.5" aria-hidden>
-            {STEPS.map((s) => (
-              <span
-                key={s.id}
-                className={cn("h-1.5 rounded-full transition-all duration-300", s.id === step ? "w-6 bg-brand" : "w-1.5 bg-slate-300")}
-              />
-            ))}
-          </div>
           <button
             type="button"
             onClick={() => goTo(step + 1)}
             disabled={step === 4}
             aria-label="Bước tiếp theo"
-            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-4 text-ui font-semibold text-white transition hover:bg-brand-deep disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
           >
-            <span className="sm:hidden">Tiếp theo</span>
-            <span className="hidden sm:inline">Bước tiếp theo</span>
-            <ArrowRight className="h-4 w-4" aria-hidden />
+            Bước tiếp theo
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
           </button>
         </div>
       </div>

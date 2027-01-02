@@ -1,4 +1,6 @@
-import { Archive, Baby, ChevronDown, CircleSlash, Hand, Pill, Siren, SprayCan, Utensils, type LucideIcon } from "lucide-react";
+import { Archive, Baby, ChevronDown, CircleSlash, Hand, Siren, SprayCan, TriangleAlert, Utensils, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { Bowl } from "@/components/ui/Bowl";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/Section";
 import { cn } from "@/lib/cn";
@@ -14,12 +16,12 @@ import {
   type AdviceTone,
   type FalseCase,
 } from "@/lib/medical";
-import { COLOR_SCALE } from "@/lib/site";
 
-const TONE: Record<AdviceTone, string> = {
-  ok: "border-emerald-200/80 bg-emerald-50/50",
-  watch: "border-sky-200/80 bg-mist/40",
-  soon: "border-amber-200/80 bg-amber-50/60",
+/** Dải tiêu đề đậm dần theo mức cần làm gấp, màu dịu; màu đặc duy nhất là đỏ của "Gọi 115". */
+const STRIP: Record<AdviceTone, string> = {
+  ok: "bg-mist/70 text-brand-deep",
+  watch: "bg-sky-200/80 text-brand-deep",
+  soon: "bg-amber-200/80 text-amber-950",
 };
 
 const SAFETY_ICONS: Record<(typeof SAFETY)[number]["id"], LucideIcon> = {
@@ -30,26 +32,50 @@ const SAFETY_ICONS: Record<(typeof SAFETY)[number]["id"], LucideIcon> = {
   store: Archive,
 };
 
-const GROUP = "text-[1.35rem] font-bold leading-snug tracking-tight text-ink";
+/** Một nhóm lưu ý: tên nhóm ở cột trái, nội dung ở cột phải. `wide`: nội dung trải hết chiều ngang. */
+function Group({ id, title, wide, children }: { id?: string; title: string; wide?: boolean; children: ReactNode }) {
+  return (
+    <div
+      id={id}
+      className={cn(
+        "mt-10 grid gap-x-12 gap-y-5 border-t border-slate-200 pt-8 sm:mt-14 sm:pt-12",
+        !wide && "lg:grid-cols-[minmax(0,3.4fr)_minmax(0,9fr)]",
+      )}
+    >
+      <h3 className="text-balance text-group text-ink">{title}</h3>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+/** Thẻ hướng dẫn: dải màu cho biết mức cần làm gấp, bên dưới là việc cần làm. */
+function CareCard({ strip, title, children }: { strip: string; title: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-box border border-slate-200/80 bg-white">
+      <h4 className={cn("flex items-center gap-3 text-balance px-5 py-3.5 text-item sm:px-6", strip)}>{title}</h4>
+      <div className="flex-1 p-5 sm:p-6">{children}</div>
+    </div>
+  );
+}
 
 /** Mỗi trường hợp là một dòng, bấm để xem lý do và nên làm gì. */
 function FalseCases({ title, text, cases, delay }: { title: string; text: string; cases: FalseCase[]; delay?: number }) {
   return (
-    <Reveal delay={delay} className="rounded-3xl border border-slate-200/80 bg-white px-5 pb-2 pt-5 shadow-sm sm:px-6">
-      <h4 className="text-[17px] font-bold text-ink">{title}</h4>
-      <p className="mt-0.5 text-[15px] text-ink-soft">{text}</p>
-      <div className="mt-3 divide-y divide-slate-200/80 border-t border-slate-200/80">
+    <Reveal delay={delay} className="self-start rounded-box border border-slate-200/80 bg-white px-5 pb-1 pt-5 sm:px-6">
+      <h4 className="text-item text-ink">{title}</h4>
+      <p className="text-body text-ink-soft">{text}</p>
+      <div className="mt-4 divide-y divide-slate-200/80 border-t border-slate-200/80">
         {cases.map((c) => (
           <details key={c.title} className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">
-              {c.title}
+            <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-body font-medium text-ink marker:hidden hover:text-brand [&::-webkit-details-marker]:hidden">
+              <span className="text-balance">{c.title}</span>
               <ChevronDown
-                className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-300 group-open:rotate-180 group-data-[folding]:rotate-0"
+                className="h-5 w-5 shrink-0 text-accent transition-transform duration-300 group-open:rotate-180 group-data-[folding]:rotate-0"
                 aria-hidden
               />
             </summary>
             <div className="overflow-clip">
-              <p className="pb-4 text-[15px] leading-relaxed text-ink-soft">
+              <p className="pb-4 text-body text-ink-soft">
                 {c.why} <span className="font-medium text-brand-deep">{c.action}</span>
               </p>
             </div>
@@ -63,104 +89,108 @@ function FalseCases({ title, text, cases, delay }: { title: string; text: string
 export function Precautions() {
   const drug = FALSE_POSITIVES.find((c) => c.own && c.title.includes("SGLT2"));
   const listed = (cases: FalseCase[]) => cases.filter((c) => !c.own);
+  const pregnancy = PREGNANCY_GUIDE.slice(1);
 
   return (
-    <section id="luu-y" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+    <section id="luu-y" className="wrap section-y">
       <SectionHeading
-        title="Lưu ý để đọc kết quả cho đúng."
+        title="Lưu ý khi dùng và đọc kết quả"
         description="GlucoScent chỉ giúp tầm soát cảnh báo sớm ban đầu, không thay thế xét nghiệm hay chẩn đoán. Nước đổi màu chưa chắc là tiểu đường, nước trong chưa chắc là khỏe."
       />
 
-      <h3 className={cn(GROUP, "mt-10")}>Trước khi dùng</h3>
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <Group title="Trước khi dùng">
         {drug && (
-          <Reveal className="flex gap-4 rounded-3xl border border-amber-300/80 bg-amber-50 p-5 sm:p-6">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white">
-              <Pill className="h-6 w-6" aria-hidden />
-            </span>
-            <div>
-              <h4 className="text-[17px] font-bold leading-snug text-ink">Không dùng khi đang uống thuốc nhóm SGLT2</h4>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">
+          <Reveal>
+            <CareCard
+              strip={STRIP.soon}
+              title={
+                <>
+                  <TriangleAlert className="h-5 w-5 shrink-0" aria-hidden />
+                  <span className="text-balance">Không dùng khi đang uống thuốc nhóm SGLT2</span>
+                </>
+              }
+            >
+              <p className="max-w-[70ch] text-body text-ink-soft">
                 {drug.why} {drug.action}
               </p>
-            </div>
+            </CareCard>
           </Reveal>
         )}
-        <Reveal as="ul" delay={0.08} className="grid content-center gap-x-6 gap-y-3.5 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:grid-cols-2 sm:p-6">
+        <Reveal as="ul" effect="parts" className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
           {SAFETY.map((item) => {
             const Icon = SAFETY_ICONS[item.id];
             return (
-              <li key={item.id} className={cn("flex items-center gap-3 text-[15px] leading-snug text-ink", item.id === "swallow" && "font-semibold sm:col-span-2")}>
-                <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
-                  <Icon className="h-[18px] w-[18px]" aria-hidden />
-                  {item.id === "swallow" && <CircleSlash className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-white text-rose-600" aria-hidden />}
+              <li key={item.id} className={cn("flex items-start gap-3.5 text-body text-ink", item.id === "swallow" && "font-semibold sm:col-span-2")}>
+                <span className="relative mt-0.5 shrink-0 text-accent">
+                  <Icon className="h-5.5 w-5.5" aria-hidden />
+                  {item.id === "swallow" && <CircleSlash className="absolute -bottom-1.5 -right-1.5 h-4 w-4 rounded-full bg-white text-red-700" aria-hidden />}
                 </span>
                 {item.text}
               </li>
             );
           })}
         </Reveal>
-      </div>
+      </Group>
 
-      <div id="khi-nao-di-kham" className="mt-12">
-        <h3 className={GROUP}>Nên làm gì theo màu nước</h3>
-        <ul className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <Group id="khi-nao-di-kham" title="Nên làm gì theo màu nước" wide>
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
           {LEVEL_GUIDES.map((guide, i) => (
-            <Reveal as="li" key={guide.tone} delay={i * 0.1} className={cn("rounded-3xl border p-5 sm:p-6", TONE[guide.tone])}>
-              <div className="flex items-center gap-3">
-                <span className="flex" aria-hidden>
+            <Reveal as="li" key={guide.tone} delay={i * 0.1}>
+              <CareCard strip={STRIP[guide.tone]} title={guide.title}>
+                <ul className="flex gap-7">
                   {guide.levels.map((level) => (
-                    <span
-                      key={level}
-                      className="part-pop tint relative -ml-2 h-9 w-9 rounded-full border-2 border-white shadow-sm ring-1 ring-slate-300/70 first:ml-0"
-                      style={{ backgroundColor: COLOR_SCALE[level].hex }}
-                    />
+                    <li key={level} className="flex items-center gap-3">
+                      <Bowl level={level} className="w-16 sm:w-18" />
+                      <p className="text-note text-ink-soft">
+                        <span className="block font-semibold text-ink">Mức {level}</span>
+                        {SUGAR_LEVELS[level]}
+                      </p>
+                    </li>
                   ))}
-                </span>
-                <p className="text-sm font-semibold text-ink-soft">
-                  Mức {guide.levels.join("–")}: {guide.levels.map((level) => SUGAR_LEVELS[level].toLowerCase()).join(", ")}
-                </p>
-              </div>
-              <h4 className="mt-4 text-[17px] font-bold leading-snug text-ink">{guide.title}</h4>
-              <ul className="mt-2 space-y-2 text-[15px] leading-relaxed text-ink-soft">
-                {guide.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ul>
+                </ul>
+                <ul className="mt-5 list-disc space-y-2.5 pl-5 text-body text-ink-soft marker:text-accent">
+                  {guide.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ul>
+              </CareCard>
             </Reveal>
           ))}
         </ul>
-        <Reveal className="mt-4 flex items-center gap-4 rounded-3xl border border-rose-200 bg-rose-50/70 p-4 sm:px-6">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white">
-            <Siren className="part-shake h-5 w-5" aria-hidden />
-          </span>
-          <p className="text-[15px] leading-relaxed text-ink">
-            <strong>Gọi 115 ngay</strong> khi có {EMERGENCY_SIGNS}. Đừng chờ đọc lại màu nước.
-          </p>
+        <Reveal className="mt-4 grid overflow-hidden rounded-box border border-red-700/30 bg-white lg:mt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.05fr)]">
+          <h4 className="flex items-center gap-3 bg-red-700 px-5 py-3.5 text-item text-white sm:px-6">
+            <Siren className="part-shake h-5 w-5 shrink-0" aria-hidden />
+            <a href="tel:115" className="hover:underline">
+              Gọi 115 ngay
+            </a>
+          </h4>
+          <p className="px-5 py-4 text-body text-ink sm:px-6">Khi có {EMERGENCY_SIGNS}. Đừng chờ đọc lại màu nước.</p>
         </Reveal>
-      </div>
+      </Group>
 
-      <div id="ket-qua-sai" className="mt-12">
-        <h3 className={GROUP}>Khi màu nước có thể sai</h3>
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+      <Group id="ket-qua-sai" title="Khi màu nước có thể sai">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
           <FalseCases title="Dương tính giả" text="Nước xanh dù đường huyết có thể không cao." cases={listed(FALSE_POSITIVES)} />
           <FalseCases title="Âm tính giả" text="Nước trong dù vẫn có thể có vấn đề." cases={listed(FALSE_NEGATIVES)} delay={0.08} />
         </div>
-      </div>
+      </Group>
 
-      <div id="me-bau" className="mt-12">
-        <h3 className={GROUP}>Mẹ bầu vẫn dùng được, chỉ cần đọc kết quả khác đi</h3>
-        <Reveal as="dl" className="mt-4 grid gap-px overflow-hidden rounded-3xl border border-sky-200/80 bg-sky-200/80 lg:grid-cols-3">
-          {PREGNANCY_GUIDE.slice(1).map((item) => (
-            <div key={item.title} className="bg-[#f3fafe] p-5 sm:p-6">
-              <dt className="text-[17px] font-bold text-ink">{item.title}</dt>
-              <dd className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{item.text}</dd>
-            </div>
-          ))}
+      <Group id="me-bau" title={"Mẹ bầu vẫn dùng được, chỉ\u00a0cần đọc kết quả khác đi"}>
+        <Reveal as="dl" className="divide-y divide-slate-200/80 rounded-box border border-slate-200/80 bg-white">
+          {pregnancy.map((item, i) => {
+            // Mục cuối là lúc phải đi khám ngay nên tô nổi.
+            const urgent = i === pregnancy.length - 1;
+            return (
+              <div key={item.title} className="grid gap-x-6 gap-y-1 px-5 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:px-6 sm:py-5">
+                <dt className={cn("text-item", urgent ? "text-red-700" : "text-ink")}>{item.title}</dt>
+                <dd className={cn("max-w-[65ch] text-body", urgent ? "text-ink" : "text-ink-soft")}>{item.text}</dd>
+              </div>
+            );
+          })}
         </Reveal>
-      </div>
+      </Group>
 
-      <p className="mt-8 text-xs leading-relaxed text-slate-500">
+      <p className="mt-10 max-w-[90ch] text-mini text-slate-500">
         Nguồn tham khảo:{" "}
         {MEDICAL_SOURCES.map((source, i) => (
           <span key={source.href}>

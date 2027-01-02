@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BellOff, Database, EyeOff, FileText, Lock, MessageCircle, UserCheck } from "lucide-react";
+import { ArrowRight, EyeOff, Lock, MessageCircle, UserCheck } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/Section";
 import { SITE } from "@/lib/site";
 
 const DESCRIPTION =
@@ -30,18 +29,23 @@ const HIGHLIGHTS = [
   { icon: UserCheck, title: "Bạn làm chủ thông tin", text: "Xem, sửa hoặc yêu cầu xóa bất kỳ lúc nào." },
 ];
 
-function Block({ id, title, icon: Icon, children }: { id: string; title: string; icon: typeof FileText; children: ReactNode }) {
+const PARTS = [
+  { id: "thu-thap", title: "Thông tin chúng tôi thu thập" },
+  { id: "khong-thu-thap", title: "Những gì chúng tôi không thu thập" },
+  { id: "muc-dich", title: "Chúng tôi dùng thông tin để làm gì" },
+  { id: "luu-tru", title: "Lưu trữ và bảo vệ" },
+  { id: "quyen", title: "Quyền của bạn" },
+  { id: "lien-he", title: "Liên hệ" },
+] as const;
+
+function Block({ id, children }: { id: (typeof PARTS)[number]["id"]; children: ReactNode }) {
+  const index = PARTS.findIndex((p) => p.id === id);
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
-          <Icon className="h-5 w-5" aria-hidden />
-        </span>
-        <h2 id={`${id}-title`} className="text-xl font-bold tracking-tight text-ink">
-          {title}
-        </h2>
-      </div>
-      <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+    <section id={id} aria-labelledby={`${id}-title`} className="border-t border-slate-200 pt-8 first:border-0 first:pt-0 sm:pt-10">
+      <h2 id={`${id}-title`} className="text-group text-ink">
+        {index + 1}. {PARTS[index].title}
+      </h2>
+      <div className="mt-4 space-y-4 text-body text-ink-soft [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_li]:marker:text-accent">
         {children}
       </div>
     </section>
@@ -51,37 +55,45 @@ function Block({ id, title, icon: Icon, children }: { id: string; title: string;
 export default function PrivacyPage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-slate-200/80">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-40 -top-48 h-[520px] w-[520px] rounded-full bg-mist/70 blur-3xl" />
-          <div className="bg-clinical-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
-        </div>
-        <div className="relative mx-auto max-w-4xl px-5 pb-12 pt-12 sm:px-8 sm:pt-16">
-          <Badge>Quyền riêng tư</Badge>
-          <h1 className="text-balance mt-5 text-[2.3rem] font-extrabold leading-[1.06] tracking-tight text-ink sm:text-[3.1rem]">
-            Chính sách bảo mật
-          </h1>
-          <p className="text-pretty mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-soft">
+      <section className="sky border-b border-slate-200/80">
+        <div className="wrap py-10 sm:py-14">
+          <h1 className="text-balance text-title text-ink">Chính sách bảo mật</h1>
+          <p className="mt-4 max-w-2xl text-lead text-ink-soft">
             Chúng tôi chỉ hỏi những thông tin cần thiết để liên hệ xác nhận đơn đặt trước và hỗ trợ bạn sử dụng GlucoScent.
-            Trang này giải thích bằng ngôn ngữ dễ hiểu: thu thập gì, dùng vào việc gì, lưu bao lâu và bạn có quyền gì.
           </p>
-          <p className="mt-4 text-sm text-slate-500">Cập nhật lần cuối: {UPDATED}</p>
-
-          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-1 gap-5 border-t border-sky-200 pt-6 sm:grid-cols-3 sm:gap-8">
             {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm">
-                <Icon className="h-5 w-5 text-brand" aria-hidden />
-                <p className="mt-2 text-[15px] font-bold text-ink">{title}</p>
-                <p className="mt-0.5 text-sm text-ink-soft">{text}</p>
+              <li key={title} className="flex gap-3.5">
+                <Icon className="mt-0.5 h-6 w-6 shrink-0 text-accent" strokeWidth={1.75} aria-hidden />
+                <div>
+                  <p className="text-item text-ink">{title}</p>
+                  <p className="text-body text-ink-soft">{text}</p>
+                </div>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <div className="bg-surface">
-        <div className="mx-auto max-w-4xl space-y-5 px-5 py-14 sm:px-8 sm:py-20">
-          <Block id="thu-thap" title="1. Thông tin chúng tôi thu thập" icon={FileText}>
+      <div className="wrap section-y grid grid-cols-1 gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,3.4fr)_minmax(0,9fr)]">
+        <nav aria-label="Mục lục" className="lg:sticky lg:top-28 lg:self-start">
+          <ol className="border-l border-slate-200">
+            {PARTS.map((p, i) => (
+              <li key={p.id}>
+                <a
+                  href={`#${p.id}`}
+                  className="-ml-px flex min-h-11 items-center border-l-2 border-transparent py-1.5 pl-4 text-note font-medium text-ink-soft transition-colors hover:border-brand hover:text-brand sm:text-ui"
+                >
+                  {i + 1}. {p.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 text-note text-slate-500">Cập nhật lần cuối: {UPDATED}</p>
+        </nav>
+
+        <div className="max-w-[65ch] space-y-8 sm:space-y-10">
+          <Block id="thu-thap">
             <p>
               <strong>Khi bạn đăng ký đặt trước:</strong> họ tên, số điện thoại (Zalo), email (nếu bạn điền), tỉnh/thành phố,
               địa chỉ nhận hàng, ghi chú, số viên đặt mua và lựa chọn nhận nhắc lịch qua Zalo OA.
@@ -98,7 +110,7 @@ export default function PrivacyPage() {
               Khi bạn bấm “Nghe”, câu trả lời được đọc bằng giọng tiếng Việt có sẵn trong máy của bạn.
             </p>
             <p>
-              <strong>Khi bạn dùng tính năng đọc màu từ ảnh:</strong> ảnh được xử lý ngay trên trình duyệt của bạn để so màu
+              <strong>Khi bạn quét màu nước từ ảnh:</strong> ảnh được xử lý ngay trên trình duyệt của bạn để so màu
               với thang màu. Ảnh không được tải lên máy chủ của GlucoScent, không gửi cho bên thứ ba và không được lưu lại;
               khi bạn đóng khung đọc màu, ảnh được xóa khỏi bộ nhớ của trang. Mức màu và tình huống bạn chọn (ví dụ đang mang
               thai) chỉ nằm trên máy của bạn. Hai thông tin này chỉ được gửi tới trợ lý khi bạn tự bấm “Hỏi Trợ lý về kết quả
@@ -115,7 +127,7 @@ export default function PrivacyPage() {
             </p>
           </Block>
 
-          <Block id="khong-thu-thap" title="2. Những gì chúng tôi không thu thập" icon={EyeOff}>
+          <Block id="khong-thu-thap">
             <ul>
               <li>
                 Kết quả quan sát màu nước tại nhà và ảnh bạn dùng để đọc màu: website không yêu cầu và không lưu lại trên máy
@@ -126,7 +138,7 @@ export default function PrivacyPage() {
             </ul>
           </Block>
 
-          <Block id="muc-dich" title="3. Chúng tôi dùng thông tin để làm gì" icon={UserCheck}>
+          <Block id="muc-dich">
             <ul>
               <li>Liên hệ xác nhận đơn đặt trước và sắp xếp giao hàng.</li>
               <li>Nhắc lịch thay viên mới qua Zalo OA — chỉ khi bạn chọn nhận nhắc lịch.</li>
@@ -139,7 +151,7 @@ export default function PrivacyPage() {
             </p>
           </Block>
 
-          <Block id="luu-tru" title="4. Lưu trữ và bảo vệ" icon={Database}>
+          <Block id="luu-tru">
             <p>
               Thông tin đăng ký được lưu trong kho dữ liệu riêng tư của website (dịch vụ Vercel, máy chủ đặt tại Hoa Kỳ) và
               bảng quản lý đơn hàng trên Google Sheets; chỉ người phụ trách của GlucoScent mới được truy cập. Dữ liệu được
@@ -151,7 +163,7 @@ export default function PrivacyPage() {
             </p>
           </Block>
 
-          <Block id="quyen" title="5. Quyền của bạn" icon={BellOff}>
+          <Block id="quyen">
             <ul>
               <li>Xem lại và yêu cầu chỉnh sửa thông tin đã cung cấp.</li>
               <li>Yêu cầu xóa thông tin hoặc hủy đơn đặt trước.</li>
@@ -163,24 +175,24 @@ export default function PrivacyPage() {
             </p>
           </Block>
 
-          <Block id="lien-he" title="6. Liên hệ" icon={MessageCircle}>
+          <Block id="lien-he">
             <p>
               Để thực hiện các quyền trên hoặc hỏi thêm về quyền riêng tư, hãy nhắn cho GlucoScent qua Zalo OA và cho biết mã
-              đặt trước (dạng GS-XXXXXX) nếu có.
+              đặt trước (dạng <span className="whitespace-nowrap">GS-XXXXXX</span>) nếu có.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <a
                 href={SITE.zaloOaUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-deep"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 text-ui font-semibold text-white transition hover:bg-brand-deep"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden />
                 Nhắn Zalo OA
               </a>
               <Link
                 href="/hoi-dap-dang-ky#dang-ky"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200/80 bg-white px-5 text-sm font-semibold text-brand shadow-sm transition hover:border-sky-300"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-slate-200 bg-white px-6 text-ui font-semibold text-brand transition hover:border-sky-300"
               >
                 Về trang đăng ký
                 <ArrowRight className="h-4 w-4" aria-hidden />

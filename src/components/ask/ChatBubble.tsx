@@ -46,7 +46,7 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
   if (m.role === "user") {
     return (
       <div className="rise-fast flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-brand px-4 py-3 text-[15px] leading-relaxed text-white [overflow-wrap:anywhere]">
+        <p className="max-w-[85%] whitespace-pre-wrap rounded-box rounded-br-md bg-brand px-4 py-3 text-ui text-white [overflow-wrap:anywhere]">
           {m.local && <Camera className="mr-1.5 inline h-4 w-4 align-[-2px]" aria-hidden />}
           {m.content}
         </p>
@@ -59,11 +59,11 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
     <div className="rise-fast flex gap-2.5">
       <LogoMark className="mt-0.5 h-7 w-7 shrink-0" />
       <div className="min-w-0 max-w-[88%] flex-1">
-        <div className="w-fit max-w-full rounded-2xl rounded-tl-md border border-slate-200/80 bg-white px-4 py-3 text-[15px] leading-relaxed text-ink-soft shadow-sm [overflow-wrap:anywhere]">
+        <div className="w-fit max-w-full rounded-box rounded-tl-md border border-slate-200/80 bg-white px-4 py-3 text-ui text-ink-soft shadow-sm [overflow-wrap:anywhere]">
           {m.steps && (
             <ul className="mb-2 flex flex-wrap gap-1.5">
               {m.steps.map((step) => (
-                <li key={step} className="inline-flex items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-brand">
+                <li key={step} className="inline-flex items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-mini font-medium text-brand">
                   <Check className="h-3.5 w-3.5" aria-hidden />
                   {step}
                 </li>
@@ -71,7 +71,7 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
             </ul>
           )}
           {m.reading && (
-            <div className="mb-3 flex items-center gap-3 rounded-xl border border-slate-200/80 bg-surface p-2.5">
+            <div className="mb-3 flex items-center gap-3 rounded-inner border border-slate-200/80 bg-surface p-2.5">
               <span
                 aria-hidden
                 className="h-10 w-10 shrink-0 rounded-lg shadow-inner ring-1 ring-slate-300/70"
@@ -90,7 +90,7 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
             </span>
           )}
           {m.sources && (
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-2.5 text-[13px]">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-2.5 text-mini">
               <span className="inline-flex items-center gap-1 font-medium text-ink-soft">
                 <BookOpenCheck className="h-3.5 w-3.5 text-accent" aria-hidden />
                 Nguồn:
@@ -130,7 +130,7 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
                 type="button"
                 disabled={busy}
                 onClick={() => onAsk(m.ask ?? "")}
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-mini font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-50"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden />
                 Hỏi Trợ lý về kết quả này
@@ -140,7 +140,7 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
               <Link
                 key={action.href + action.label}
                 href={action.href}
-                className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-brand shadow-sm transition hover:border-sky-300 hover:bg-mist"
+                className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-mini font-semibold text-brand shadow-sm transition hover:border-sky-300 hover:bg-mist"
               >
                 {action.label}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -151,14 +151,14 @@ export const ChatBubble = memo(function ChatBubble({ message: m, latest, busy, o
 
         {latest && !busy && m.next && (
           <div className="rise-fast mt-3">
-            <p className="text-xs font-semibold text-ink-soft">Hỏi tiếp</p>
+            <p className="text-mini font-semibold text-ink-soft">Hỏi tiếp</p>
             <ul className="mt-1.5 space-y-1.5">
               {m.next.map((question) => (
                 <li key={question}>
                   <button
                     type="button"
                     onClick={() => onAsk(question)}
-                    className="flex w-full items-start gap-2 rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 text-left text-[14px] font-medium text-ink transition hover:border-sky-300 hover:bg-white hover:text-brand"
+                    className="flex w-full items-start gap-2 rounded-inner border border-slate-200/80 bg-white/70 px-3 py-2 text-left text-note font-medium text-ink transition hover:border-sky-300 hover:bg-white hover:text-brand"
                   >
                     <CornerDownRight className="mt-[3px] h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
                     {question}

@@ -12,13 +12,18 @@ type Shot = {
   light: readonly [number, number, number];
   noise: number;
   floor: RGB;
+  /** Màu lòng bồn và vành bồn, khi sứ bị ánh sáng nhuộm màu. */
+  bowl?: RGB;
+  rim?: RGB;
+  /** Một đồ vật tròn ở gần bồn: tâm, bán kính theo tỉ lệ ảnh, màu. */
+  thing?: { at: [x: number, y: number, r: number]; color: RGB };
 };
 
 const lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
 const srgb = (v: number) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.min(1, v) ** (1 / 2.4) - 0.055);
 
 /** Ảnh giả lập lòng bồn cầu: sàn nhà, bồn sứ có bóng đổ dần, vùng nước, ánh phản chiếu và nhiễu của máy ảnh. */
-function toilet(water: RGB, { width, height, water: [cx, cy, rx, ry], light, noise, floor }: Shot) {
+function toilet(water: RGB, { width, height, water: [cx, cy, rx, ry], light, noise, floor, bowl = [246, 246, 243], rim = bowl, thing }: Shot) {
   const data = new Uint8ClampedArray(width * height * 4);
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
@@ -28,7 +33,8 @@ function toilet(water: RGB, { width, height, water: [cx, cy, rx, ry], light, noi
       const v = y / height - cy;
       const inWater = (u / rx) ** 2 + (v / ry) ** 2;
       const inBowl = (u / 0.44) ** 2 + (v / 0.46) ** 2;
-      const base: RGB = inWater <= 1 ? water : inBowl <= 1 ? [246, 246, 243] : floor;
+      const onThing = thing && Math.hypot(x / width - thing.at[0], y / height - thing.at[1]) < thing.at[2];
+      const base: RGB = onThing ? thing.color : inWater <= 1 ? water : inBowl <= 0.75 ? bowl : inBowl <= 1 ? rim : floor;
       const shade = inBowl <= 1 ? 1 - 0.18 * (1 - inBowl) : 0.8;
       const glare = inWater <= 1 && Math.hypot((u + rx * 0.4) / 0.03, (v + ry * 0.4) / 0.02) < 1;
       const at = (y * width + x) * 4;
@@ -39,6 +45,7 @@ function toilet(water: RGB, { width, height, water: [cx, cy, rx, ry], light, noi
   return data;
 }
 
+const COLOR_WHITE = hexToRgb(COLOR_SCALE[0].hex);
 const FLOOR: RGB = [120, 104, 92];
 const SHOTS: Record<string, Shot> = {
   "đèn trắng, chụp thẳng": { width: 480, height: 640, water: [0.5, 0.56, 0.2, 0.15], light: [0.9, 0.9, 0.9], noise: 6, floor: FLOOR },
@@ -76,6 +83,47 @@ describe("tự quét vùng nước", () => {
     expect(scan).not.toBeNull();
     expect(Math.abs((scan?.x ?? 0) / shot.width - 0.5)).toBeLessThan(0.04);
     expect(Math.abs((scan?.y ?? 0) / shot.height - 0.56)).toBeLessThan(0.04);
+  });
+
+  it("nước xanh đen, xanh tím than như trong video là mức 4, không bị coi là sắc tím hay ảnh tối", () => {
+    for (const water of [[12, 19, 81], [20, 29, 95], [14, 16, 48]] as RGB[]) {
+      for (const [name, shot] of Object.entries(SHOTS)) {
+        const reading = read(water, shot);
+        expect(reading?.level, `${water} ${name}`).toBe(4);
+        expect(reading?.notes, `${water} ${name}`).not.toContain("reddish");
+      }
+      expect(read(water, SHOTS["đèn trắng, chụp thẳng"])?.notes).not.toContain("dark");
+    }
+  });
+
+  it("sứ bị ánh sáng nhuộm xanh vẫn tách được vùng nước", () => {
+    const bowl: RGB = [172, 182, 204];
+    const shot: Shot = { ...SHOTS["đèn trắng, chụp thẳng"], light: [1, 1, 1], bowl, rim: [232, 236, 243] };
+    // Ánh sáng nhuộm sứ thế nào thì nhuộm nước thế ấy.
+    const under = (c: RGB) => c.map((v, k) => srgb((lin(v) * lin(bowl[k])) / lin(COLOR_WHITE[k]))) as unknown as RGB;
+    for (const c of COLOR_SCALE.slice(1)) {
+      expect(read(under(hexToRgb(c.hex)), shot)?.level, c.name).toBe(c.level);
+      // Sứ cạnh nước bị bóng che còn nước thì sáng: không được đọc nhẹ thành nước trong.
+      expect(read(hexToRgb(c.hex), shot)?.level, c.name).toBeGreaterThan(0);
+    }
+    expect(read([12, 19, 81], shot)?.level).toBe(4);
+    // Nước trong mà cả lòng bồn ngả xanh: mức 0 hoặc không kết luận, không bao giờ báo có màu.
+    expect(read(under(COLOR_WHITE), shot)?.level ?? 0).toBe(0);
+  });
+
+  it("nước trong trên sứ hơi ngả xanh, hơi ngả vàng vẫn là mức 0", () => {
+    for (const bowl of [[214, 222, 236], [205, 214, 230], [236, 228, 208]] as RGB[]) {
+      for (const [name, shot] of Object.entries(SHOTS)) {
+        expect(read(bowl, { ...shot, bowl, rim: [244, 245, 246] })?.level, `${bowl} ${name}`).toBe(0);
+      }
+    }
+  });
+
+  it("nước trong mà có đồ vật xanh ở góc ảnh vẫn là mức 0", () => {
+    for (const color of [[20, 90, 200], [0, 160, 220]] as RGB[]) {
+      const shot: Shot = { ...SHOTS["đèn trắng, chụp thẳng"], thing: { at: [0.13, 0.12, 0.07], color } };
+      expect(read(hexToRgb(COLOR_SCALE[0].hex), shot)?.level).toBe(0);
+    }
   });
 
   it("ảnh không phải lòng bồn cầu thì không đoán bừa", () => {

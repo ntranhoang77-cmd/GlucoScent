@@ -24,6 +24,46 @@
   --color-scale-3: #0284c7;
   --color-scale-4: #0c4a6e;
 
+  /*
+    Thang chữ: mỗi vai một cỡ, dùng text-display, text-title… thay cho số đo lẻ.
+    Dấu tiếng Việt chồng cao (ế, ộ, ữ) nên tiêu đề không ép dòng dưới 1.2.
+  */
+  --text-display: clamp(2.375rem, 1.25rem + 2.9vw, 3.625rem);
+  --text-display--line-height: 1.22;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-title: clamp(2rem, 1.2rem + 2vw, 2.875rem);
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 700;
+  --text-heading: clamp(1.625rem, 1.2rem + 1.1vw, 2.125rem);
+  --text-heading--line-height: 1.26;
+  --text-heading--letter-spacing: -0.012em;
+  --text-heading--font-weight: 700;
+  --text-group: clamp(1.1875rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-group--line-height: 1.36;
+  --text-group--letter-spacing: -0.006em;
+  --text-group--font-weight: 700;
+  --text-item: 1.0625rem;
+  --text-item--line-height: 1.45;
+  --text-item--font-weight: 600;
+  --text-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-lead--line-height: 1.6;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  /* Chữ trên nút, đường dẫn và trong khung trò chuyện */
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.6;
+  --text-note: 0.875rem;
+  --text-note--line-height: 1.5;
+  --text-mini: 0.8125rem;
+  --text-mini--line-height: 1.45;
+
+  /* Góc bo: khung nội dung, khung hình lớn, ô nhỏ bên trong. Bo tròn hẳn chỉ dành cho thứ bấm được. */
+  --radius-inner: 0.625rem;
+  --radius-box: 1rem;
+  --radius-stage: 1.25rem;
+
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -48,6 +88,15 @@ body {
   font-family: var(--font-sans);
   font-feature-settings: "ss01", "cv11";
   overflow-x: clip;
+  /* Không để một chữ rơi lẻ loi xuống dòng cuối của đoạn. */
+  text-wrap: pretty;
+}
+
+/* Nới khoảng cách từ trong tiêu đề để dấu của hai từ cạnh nhau không dính vào nhau */
+h1,
+h2,
+h3 {
+  word-spacing: 0.06em;
 }
 
 ::selection {
@@ -61,18 +110,60 @@ body {
   border-radius: 10px;
 }
 
-/* Lưới chấm y khoa rất nhẹ cho nền section */
-.bg-clinical-grid {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* Khung nội dung và nhịp cách giữa các phần, dùng chung cho mọi trang */
+@utility wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @variant sm {
+    padding-inline: 2rem;
+  }
+}
+
+@utility section-y {
+  padding-block: clamp(3.5rem, 2.4rem + 4.2vw, 6rem);
+}
+
+/*
+  Sân khấu: đồ sứ trắng đứng trước một đĩa tròn xanh, giống các cảnh trong video hướng dẫn.
+  .sky  : nền xanh rất nhạt
+  .disc : đĩa tròn
+  .stage: khung hình có sẵn cả hai, đĩa cao --disc so với khung
+*/
+@layer components {
+  .sky {
+    background: linear-gradient(165deg, #f7fbff 0%, #ecf6fe 48%, #ddeffd 100%);
+  }
+
+  .disc,
+  .stage::before {
+    border-radius: 50%;
+    background: linear-gradient(150deg, #d6ebfd 6%, #aedafb 52%, #8ecaf9 100%);
+  }
+
+  .stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(165deg, #f7fbff 0%, #ecf6fe 48%, #ddeffd 100%);
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    top: var(--disc-y, 50%);
+    left: var(--disc-x, 50%);
+    z-index: -1;
+    height: var(--disc, 84%);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
 }
 
 .text-balance {
   text-wrap: balance;
-}
-
-.text-pretty {
-  text-wrap: pretty;
 }
 
 /* Thanh kéo của cột màu đối chiếu */
@@ -170,7 +261,8 @@ body {
   }
 }
 
-/* Bọt khí nhỏ trong minh họa "Vòng đời viên nén" */
+/* ---------- Viên nén trong két nước (mechanism/Lifecycle.tsx) ----------
+   Quãng rơi và quãng bay tính theo phần trăm cỡ của chính viên, của chính bọt khí, nên khung to nhỏ gì cũng khớp. */
 @keyframes lc-bubble-rise {
   0% {
     transform: translateY(0) scale(0.6);
@@ -180,14 +272,12 @@ body {
     opacity: 0.9;
   }
   100% {
-    transform: translateY(-80px) scale(1);
+    transform: translateY(-1500%) scale(1);
     opacity: 0;
   }
 }
 
 .lc-bubble {
-  transform-box: fill-box;
-  transform-origin: center;
   opacity: 0;
   animation: lc-bubble-rise 3.2s ease-in infinite;
 }
@@ -198,18 +288,18 @@ body {
   }
 }
 
-/* Vòng đời viên nén: khi khối hiện ra, viên mới rơi qua mặt nước rồi chìm chậm xuống góc két */
+/* Khi khối hiện ra, viên mới rơi qua mặt nước rồi chìm chậm xuống góc két */
 @keyframes lc-drop {
   0% {
     opacity: 0;
-    translate: 0 -168px;
+    translate: 0 -380%;
     animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
   }
   14% {
     opacity: 1;
   }
   34% {
-    translate: 0 -112px;
+    translate: 0 -225%;
     animation-timing-function: cubic-bezier(0.15, 0.6, 0.35, 1);
   }
 }
@@ -217,21 +307,19 @@ body {
 @keyframes lc-ring {
   0% {
     opacity: 0;
-    transform: scale(0.5);
+    scale: 0.5;
   }
   15% {
     opacity: 0.9;
   }
   100% {
     opacity: 0;
-    transform: scale(1.9);
+    scale: 1.5;
   }
 }
 
 .lc-ring {
   opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
 }
 
 @media screen {
@@ -243,10 +331,6 @@ body {
     .lc-ring {
       animation: lc-ring 1.2s ease-out 0.95s;
     }
-
-    .lc-shade {
-      animation: gs-appear 0.5s 1.6s backwards;
-    }
   }
 }
 
@@ -256,65 +340,6 @@ html[data-modal] {
 }
 
 /* Hiệu ứng mở web, xuất hiện và cuộn: xem motion.css */
-
-/* Nền trời nước rất nhẹ ở đầu trang: dải màu mềm sẵn nên không cần làm mờ (tốn GPU) */
-/* Dải màu nhạt dần về chính màu đó với độ đậm 0, không về "transparent": trình duyệt cũ sẽ pha ra viền xám */
-.aurora {
-  position: absolute;
-  inset: -25% -15%;
-  background:
-    radial-gradient(38% 48% at 78% 26%, rgb(186 230 253 / 0.75), rgb(186 230 253 / 0) 72%),
-    radial-gradient(34% 44% at 16% 16%, rgb(224 242 254 / 0.95), rgb(224 242 254 / 0) 72%),
-    radial-gradient(30% 36% at 52% 82%, rgb(224 242 254 / 0.8), rgb(224 242 254 / 0) 72%);
-}
-
-@keyframes gs-drift {
-  from {
-    transform: translate3d(-2%, -1.5%, 0);
-  }
-  to {
-    transform: translate3d(4%, 3%, 0) scale(1.08);
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .aurora {
-    animation: gs-drift 16s ease-in-out infinite alternate;
-  }
-}
-
-/* Thẻ có quầng sáng đi theo con trỏ (SiteEffects đặt --x, --y) */
-.glow {
-  position: relative;
-  isolation: isolate;
-  transition:
-    transform 0.35s var(--ease-soft),
-    border-color 0.35s,
-    box-shadow 0.35s;
-}
-
-.glow::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 0%), rgb(56 189 248 / 0.16), rgb(56 189 248 / 0) 70%);
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-
-@media (hover: hover) {
-  .glow:hover {
-    transform: translateY(-3px);
-    border-color: #bae6fd;
-    box-shadow: 0 14px 32px -18px rgb(11 79 138 / 0.35);
-  }
-
-  .glow:hover::before {
-    opacity: 1;
-  }
-}
 
 /* Vệt sáng lướt qua nút chính khi rê chuột */
 .btn-sheen {
@@ -378,7 +403,7 @@ html[data-modal] {
   border-radius: 999px;
   background: var(--color-brand);
   color: #ffffff;
-  font-size: 15px;
+  font-size: 1rem;
   font-weight: 600;
   box-shadow:
     0 0 0 4px rgb(255 255 255 / 0.85),
@@ -406,6 +431,25 @@ html[data-modal] {
   opacity: 0;
   pointer-events: none;
   transform: scale(0.8);
+}
+
+/* Máy tính: đầu trang có kèm chữ, cuộn xuống thì gọn lại còn biểu tượng để không che nội dung; rê chuột hoặc đi phím Tab tới thì chữ hiện lại. */
+@media (min-width: 640px) {
+  .assistant-button > span {
+    max-width: 8rem;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      max-width 0.4s var(--ease-soft),
+      margin 0.4s var(--ease-soft),
+      opacity 0.25s;
+  }
+
+  .assistant-button[data-top="false"]:not(:hover, :focus-visible) > span {
+    max-width: 0;
+    margin-left: -0.5rem;
+    opacity: 0;
+  }
 }
 
 /* Điện thoại, đang ở đầu trang: nhường chỗ cho hai nút chính, cuộn xuống mới hiện. */
@@ -446,13 +490,13 @@ html[data-modal] {
     clip-path: var(--button);
   }
   to {
-    clip-path: inset(-80px round 28px);
+    clip-path: inset(-80px round var(--radius-stage));
   }
 }
 
 @keyframes panel-close {
   from {
-    clip-path: inset(0 round 28px);
+    clip-path: inset(0 round var(--radius-stage));
   }
   to {
     clip-path: var(--button);
@@ -505,15 +549,15 @@ html[data-modal] {
   .assistant-button {
     right: 1.5rem;
     bottom: 1.5rem;
-    padding: 0 1.25rem 0 1rem;
+    padding: 0 1rem;
   }
 
   .assistant-panel {
     inset: auto 1.5rem 1.5rem auto;
     width: 410px;
-    height: min(680px, calc(100dvh - 104px));
+    height: min(748px, calc(100dvh - 104px));
     border: 1px solid rgb(226 232 240 / 0.8);
-    border-radius: 28px;
+    border-radius: var(--radius-stage);
     box-shadow: 0 30px 70px -24px rgb(8 58 102 / 0.45);
   }
 }
@@ -528,44 +572,6 @@ html[data-modal] {
   .assistant-button,
   .assistant-panel {
     display: none;
-  }
-}
-
-/* ---------- Dải câu hỏi chạy ngang ---------- */
-@keyframes gs-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .marquee-track {
-    animation: gs-marquee var(--speed, 60s) linear infinite;
-  }
-
-  .marquee-track[data-reverse="true"] {
-    animation-direction: reverse;
-  }
-
-  .marquee:hover .marquee-track,
-  .marquee:focus-within .marquee-track {
-    animation-play-state: paused;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee {
-    overflow-x: auto;
   }
 }
 

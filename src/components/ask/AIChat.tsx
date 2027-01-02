@@ -7,11 +7,13 @@ import { LogoMark } from "@/components/layout/Logo";
 import { ReloadNote, SafePart } from "@/components/ui/SafePart";
 import type { AgentEvent } from "@/lib/agent";
 import { PHOTO_RESULT_ACTIONS } from "@/lib/assistant";
+import { onOpenPhotoReader } from "@/lib/assistantBus";
 import type { ChatTurn } from "@/lib/chatInput";
 import { sendPrefill } from "@/lib/orderPrefill";
 import { COLOR_SCALE } from "@/lib/site";
 import { cn } from "@/lib/cn";
 import { BRIEF, patient } from "@/lib/patient";
+import { scrollToElement } from "@/lib/scroll";
 import { ChatBubble } from "./ChatBubble";
 import { ChatStarter } from "./ChatStarter";
 import { MAX_LEVEL, groupTurns, isAction, isSource, loadConversation, nextId, saveConversation, type ChatMessage } from "./chatStore";
@@ -38,6 +40,7 @@ type Props = {
 };
 
 export function AIChat({ variant = "page", onClose, question }: Props) {
+  const panel = variant === "panel";
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,6 +48,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
   const [restored, setRestored] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
   const { canSpeak, speaking, toggle: speak, stop: stopSpeaking } = useSpeech();
+  const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -174,17 +178,33 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
     ask(question.text);
   }, [restored, question, ask]);
 
+  // Ô "Quét màu nước từ ảnh" nằm cạnh khung trò chuyện ở trang hỏi đáp.
+  useEffect(() => (panel ? undefined : onOpenPhotoReader(() => setPhotoOpen(true))), [panel]);
+
   // Máy tính: mở khung là gõ được ngay. Điện thoại thì không, để bàn phím không che mất nội dung.
   useEffect(() => {
-    if (variant === "panel" && window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus();
-  }, [variant]);
+    if (panel && window.matchMedia("(hover: hover) and (pointer: fine)").matches) inputRef.current?.focus();
+  }, [panel]);
+
+  const photoAdded = useRef(false);
+  /** Đóng hộp đọc ảnh. Vừa có kết quả mà khung trò chuyện đang khuất thì cuộn tới đó. */
+  function closePhoto() {
+    setPhotoOpen(false);
+    const root = rootRef.current;
+    if (photoAdded.current && root && !panel) {
+      const { top } = root.getBoundingClientRect();
+      if (top < 72 || top > window.innerHeight / 2) scrollToElement(root);
+    }
+    photoAdded.current = false;
+  }
 
   async function addPhotoResult({ test, situations }: PhotoResult) {
+    photoAdded.current = true;
     const [{ describeTest }, { SITUATIONS }] = await Promise.all([import("@/lib/colorAnalysis"), import("@/lib/medical")]);
     const labels = SITUATIONS.filter((x) => situations.includes(x.id)).map((x) => x.label.toLowerCase());
     setMessages((prev) => [
       ...prev,
-      { id: nextId(), role: "user", content: test.shots > 1 ? `Đọc màu nước từ ${test.shots} ảnh` : "Đọc màu nước từ ảnh", local: true },
+      { id: nextId(), role: "user", content: test.shots > 1 ? `Quét màu nước từ ${test.shots} ảnh` : "Quét màu nước từ ảnh", local: true },
       {
         id: nextId(),
         role: "assistant",
@@ -192,7 +212,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
         local: true,
         reading: { level: test.level, position: Math.round(test.position * 100) / 100, color: test.color },
         actions: PHOTO_RESULT_ACTIONS,
-        ask: `Mình vừa đọc màu nước từ ảnh: mức ${test.level}/${MAX_LEVEL} (${COLOR_SCALE[test.level].name.toLowerCase()}).${labels.length ? ` Tình huống: ${labels.join(", ")}.` : ""} Mình nên làm gì tiếp theo?`,
+        ask: `Mình vừa quét màu nước từ ảnh: mức ${test.level}/${MAX_LEVEL} (${COLOR_SCALE[test.level].name.toLowerCase()}).${labels.length ? ` Tình huống: ${labels.join(", ")}.` : ""} Mình nên làm gì tiếp theo?`,
       },
     ]);
   }
@@ -217,9 +237,8 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
     }
   };
 
-  const panel = variant === "panel";
   return (
-    <div className={cn("relative flex flex-col overflow-hidden bg-white", panel ? "h-full" : "rounded-[28px] border border-slate-200/80 shadow-sm")}>
+    <div ref={rootRef} className={cn("relative flex flex-col overflow-hidden bg-white", panel ? "h-full" : "rounded-stage border border-slate-200/80 shadow-sm")}>
       <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <span className="relative shrink-0">
@@ -227,8 +246,8 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
             <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
           </span>
           <div className="min-w-0">
-            <p className="text-[15px] font-bold text-ink">Trợ lý GlucoScent</p>
-            <p className="truncate text-xs text-ink-soft">{busy ? "Đang trả lời…" : STATUS[mode]}</p>
+            <p className="text-body font-semibold text-ink">Trợ lý GlucoScent</p>
+            <p className="truncate text-mini text-ink-soft">{busy ? "Đang trả lời…" : STATUS[mode]}</p>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -236,7 +255,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
             <button
               type="button"
               onClick={startNewConversation}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 text-xs font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 text-mini font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
             >
               <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden />
               Hỏi mới
@@ -256,9 +275,9 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
         aria-label="Cuộc trò chuyện"
         aria-live="polite"
         aria-busy={busy}
-        className={cn("relative overflow-y-auto overscroll-contain bg-surface/60 px-3.5 py-4 sm:px-5", panel ? "min-h-0 flex-1" : "h-[500px] sm:h-[540px]")}
+        className={cn("text-wrap relative overflow-y-auto overscroll-contain bg-surface/60 px-3.5 py-4 sm:px-5", panel ? "min-h-0 flex-1" : "h-[460px] sm:h-[500px] lg:h-[529px]")}
       >
-        {turns.length === 0 && <ChatStarter onAsk={ask} onPhoto={() => setPhotoOpen(true)} />}
+        {turns.length === 0 && <ChatStarter onAsk={ask} onPhoto={panel ? () => setPhotoOpen(true) : undefined} />}
         {turns.map((turn, i) => (
           <div key={turn[0].id} data-turn={turn[0].id} className={cn("space-y-3 pb-5", i === turns.length - 1 && "min-h-full")}>
             {turn.map((m, k) => (
@@ -279,7 +298,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
       <div className={cn("border-t border-slate-200/80 bg-white px-3.5 pt-3 sm:px-5", panel ? "pb-[max(0.75rem,env(safe-area-inset-bottom))]" : "pb-4")}>
         <form
           onSubmit={onSubmit}
-          className="flex items-end gap-1 rounded-2xl border border-slate-200/80 bg-surface p-1.5 transition focus-within:border-sky-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-sky-100"
+          className="flex items-end gap-1 rounded-box border border-slate-200/80 bg-surface p-1.5 transition focus-within:border-sky-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-sky-100"
         >
           <button
             type="button"
@@ -287,7 +306,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
             onClick={() => setPhotoOpen(true)}
             aria-label="Quét màu nước từ ảnh"
             title="Quét màu nước từ ảnh"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-soft transition hover:bg-mist hover:text-brand disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-inner text-ink-soft transition hover:bg-mist hover:text-brand disabled:opacity-50"
           >
             <Camera className="h-5 w-5" aria-hidden />
           </button>
@@ -307,7 +326,7 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-ink transition hover:bg-slate-300"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-inner bg-slate-200 text-ink transition hover:bg-slate-300"
               aria-label="Dừng trả lời"
             >
               <Square className="h-4 w-4" aria-hidden />
@@ -316,15 +335,15 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
             <button
               type="submit"
               disabled={!input.trim()}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand text-white transition hover:bg-brand-deep active:scale-95 disabled:bg-slate-300"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-inner bg-brand text-white transition hover:bg-brand-deep active:scale-95 disabled:bg-slate-300"
               aria-label="Gửi câu hỏi"
             >
               <ArrowUp className="h-5 w-5" aria-hidden />
             </button>
           )}
         </form>
-        <p className="mt-2 flex items-center gap-1.5 text-[11px] leading-snug text-slate-500">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+        <p className="mt-2.5 flex items-start gap-1.5 text-mini text-slate-500">
+          <ShieldCheck className="mt-px h-4 w-4 shrink-0 text-accent" aria-hidden />
           Thông tin tham khảo, không thay thế xét nghiệm hay chẩn đoán của bác sĩ.
         </p>
       </div>
@@ -332,12 +351,12 @@ export function AIChat({ variant = "page", onClose, question }: Props) {
       {photoOpen && (
         <SafePart
           fallback={
-            <ReloadNote onClose={() => setPhotoOpen(false)} className="absolute inset-0 z-20">
+            <ReloadNote onClose={closePhoto} className="absolute inset-0 z-20">
               Chưa mở được phần quét ảnh vì mạng không ổn định. Kiểm tra kết nối rồi tải lại trang nhé, cuộc trò chuyện vẫn được giữ.
             </ReloadNote>
           }
         >
-          <PhotoAnalyzer onClose={() => setPhotoOpen(false)} onResult={(result) => void addPhotoResult(result)} />
+          <PhotoAnalyzer onClose={closePhoto} onResult={(result) => void addPhotoResult(result)} />
         </SafePart>
       )}
     </div>

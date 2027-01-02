@@ -6,7 +6,7 @@ import { useActivePill } from "./useActivePill";
 
 export type SubNavItem = { href: string; label: string };
 
-/** Dải mục lục dính (sticky): viên nền trượt tới mục đang xem khi cuộn trang. */
+/** Dải mục lục dính (sticky): vạch xanh trượt tới mục đang xem khi cuộn trang. */
 export function SubNav({ items }: { items: SubNavItem[] }) {
   const [active, setActive] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -36,6 +36,9 @@ export function SubNav({ items }: { items: SubNavItem[] }) {
       { rootMargin: "-20% 0px -65% 0px" },
     );
     sections.forEach((s) => io.observe(s));
+    // Theo dõi cả phần đầu trang: nhảy thẳng từ cuối lên đầu thì mục đang sáng phải tắt.
+    const hero = listRef.current?.parentElement?.previousElementSibling;
+    if (hero) io.observe(hero);
     return () => io.disconnect();
   }, [items]);
 
@@ -51,12 +54,12 @@ export function SubNav({ items }: { items: SubNavItem[] }) {
   }, [active]);
 
   return (
-    <nav aria-label="Mục lục trang" className="sticky top-16 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
-      <ul ref={listRef} className="no-scrollbar relative mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 py-2 sm:px-8">
+    <nav aria-label="Mục lục trang" className="sticky top-16 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
+      <ul ref={listRef} className="no-scrollbar wrap relative flex gap-7 overflow-x-auto sm:gap-9">
         {pill && (
           <li
             aria-hidden
-            className="absolute inset-y-2 left-0 rounded-full bg-mist transition-[transform,width] duration-500 ease-soft"
+            className="absolute bottom-0 left-0 h-[3px] rounded-t-full bg-brand transition-[transform,width] duration-500 ease-soft"
             style={{ transform: `translateX(${pill.left}px)`, width: pill.width }}
           />
         )}
@@ -72,7 +75,7 @@ export function SubNav({ items }: { items: SubNavItem[] }) {
                 }}
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors",
+                  "inline-flex min-h-13 items-center text-note font-semibold transition-colors sm:text-body",
                   isActive ? "text-brand" : "text-ink-soft hover:text-brand",
                 )}
               >

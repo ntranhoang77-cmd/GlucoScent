@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Bowl } from "@/components/ui/Bowl";
 import { COLOR_SCALE, RESULT_COPY } from "@/lib/site";
 import { cn } from "@/lib/cn";
 
@@ -16,19 +17,23 @@ export function ColorScaleSimulator({ level, onChange }: Props) {
   const copy = changed ? RESULT_COPY.changed : RESULT_COPY.normal;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="text-sm font-semibold text-ink">Cột màu đối chiếu</p>
-        <p className="text-xs text-slate-500">Bấm hoặc kéo để chọn mức màu</p>
+    <div className="rounded-box border border-slate-200/80 bg-white p-4">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-body font-semibold text-ink">Cột màu đối chiếu</p>
+          <p className="text-note text-ink-soft">Bấm hoặc kéo để chọn mức màu.</p>
+        </div>
+        {/* Màn hình nhỏ: lúc kéo cột màu thì bồn cầu 3D đã trôi lên trên, nên cho xem màu nước ngay tại đây. */}
+        <Bowl level={level} className="w-16 lg:hidden" />
       </div>
 
       <div className="relative mt-3">
-        <div className="flex h-11 gap-[3px] overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 p-[3px]">
+        <div className="flex h-11 gap-[3px] overflow-hidden rounded-inner border border-slate-300/80 bg-slate-300/50 p-[3px]">
           {COLOR_SCALE.map((c) => (
             <span
               key={c.level}
               className={cn(
-                "flex-1 rounded-[9px] transition-[box-shadow] duration-300",
+                "flex-1 rounded-[7px] transition-[box-shadow] duration-300",
                 c.level === level && "shadow-[inset_0_0_0_2px_rgba(255,255,255,0.9)]",
               )}
               style={{ backgroundColor: c.hex }}
@@ -57,12 +62,11 @@ export function ColorScaleSimulator({ level, onChange }: Props) {
             onClick={() => onChange(c.level)}
             aria-pressed={c.level === level}
             className={cn(
-              "flex min-h-11 flex-col items-center justify-start rounded-lg px-0.5 pt-1.5 text-center text-[11px] leading-tight transition sm:text-xs",
-              c.level === level ? "font-semibold text-brand" : "text-slate-500 hover:text-ink",
+              "flex min-h-11 flex-col items-center justify-start rounded-inner px-0.5 pt-1.5 text-center text-xs leading-tight transition",
+              c.level === level ? "font-semibold text-brand" : "text-ink-soft hover:text-ink",
             )}
           >
             {c.name}
-            {c.level === 0 && <span className="mt-0.5 text-[10px] font-normal text-slate-500">Bình thường</span>}
           </button>
         ))}
       </div>
@@ -70,35 +74,26 @@ export function ColorScaleSimulator({ level, onChange }: Props) {
       <div aria-live="polite" className="mt-3">
         <div
           key={changed ? `changed-${level}` : "normal"}
-          className={cn(
-            "rise-fast flex gap-3 rounded-xl border p-3.5",
-            changed ? "border-amber-200/80 bg-amber-50/70" : "border-emerald-200/80 bg-emerald-50/60",
-          )}
+          className={cn("rise-fast flex gap-3 rounded-inner border-l-4 p-3.5", changed ? "border-amber-500 bg-amber-50" : "border-emerald-500 bg-emerald-50/70")}
         >
-          <span
-            className={cn(
-              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-              changed ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700",
-            )}
-          >
-            {changed ? <AlertTriangle className="h-4 w-4" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />}
-          </span>
+          {changed ? (
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden />
+          ) : (
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden />
+          )}
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm font-semibold text-ink">{copy.title}</p>
-              {changed && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: current.hex }} />
-                  Mức {level}/4 · {current.intensity}
-                </span>
-              )}
-            </div>
-            <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{copy.body}</p>
+            <p className="text-body font-semibold text-ink">{copy.title}</p>
+            {changed && (
+              <p className="text-note font-semibold text-amber-800">
+                Mức {level}/4: {current.intensity.toLowerCase()}
+              </p>
+            )}
+            <p className="mt-1 text-note text-ink-soft">{copy.body}</p>
           </div>
         </div>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-slate-500">Mô phỏng minh họa, không phải kết quả chẩn đoán.</p>
+      <p className="mt-3 text-mini text-slate-500">Mô phỏng minh họa, không phải kết quả chẩn đoán.</p>
     </div>
   );
 }

@@ -563,22 +563,6 @@ html[data-instant] {
   }
 }
 
-/* Dòng nước chảy xuống qua ba nhịp ở trang cơ chế (mechanism/HowItWorks.tsx) */
-@keyframes grow-y {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes cta-ring {
-  from {
-    transform: rotate(-50deg);
-  }
-  to {
-    transform: rotate(50deg);
-  }
-}
-
 /* Thanh điều hướng đậm dần khi rời đầu trang, vạch tiến độ đọc theo đúng thang màu của sản phẩm */
 @keyframes gs-header {
   from {
@@ -687,8 +671,7 @@ html[data-instant] {
 }
 
 /* ---------- Hoạt ảnh lặp ngủ khi khuất màn hình (layout/SiteEffects.tsx) ---------- */
-.aurora[data-asleep],
-[data-asleep] :is(.marquee-track, .tablet-body, .tablet-shade, .lc-bubble) {
+[data-asleep] :is(.tablet-body, .tablet-shade, .lc-bubble) {
   /* !important: `animation: …` ở các quy tắc chi tiết hơn luôn đặt lại thành "đang chạy" */
   animation-play-state: paused !important;
 }

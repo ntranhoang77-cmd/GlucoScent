@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { LogoBadge } from "./Logo";
@@ -33,21 +34,28 @@ const COLUMNS = [
   },
 ] as const;
 
-export function Footer() {
+/** Năm ở dòng bản quyền, tự đổi khi sang năm mới. */
+async function currentYear() {
+  "use cache";
+  cacheLife("max");
+  return new Date().getFullYear();
+}
+
+export async function Footer() {
   return (
     <footer className="relative bg-surface">
       <Waterline className="text-surface" />
-      <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8">
+      <div className="wrap pb-10 pt-14 sm:pt-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)]">
           <div className="max-w-sm">
             <LogoBadge />
-            <p className="mt-4 text-[15px] font-medium text-ink-soft">{SITE.tagline}</p>
+            <p className="mt-4 text-body text-ink-soft">{SITE.tagline}</p>
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {COLUMNS.map((col) => (
               <div key={col.title}>
-                <p className="text-sm font-semibold text-ink">{col.title}</p>
-                <ul className="mt-4 space-y-2.5">
+                <p className="text-body font-semibold text-ink">{col.title}</p>
+                <ul className="mt-3">
                   {col.links.map((link) => (
                     <li key={link.label}>
                       {"external" in link ? (
@@ -55,12 +63,12 @@ export function Footer() {
                           href={link.href}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-sm text-ink-soft transition hover:text-brand"
+                          className="inline-flex min-h-9 items-center text-note text-ink-soft transition hover:text-brand sm:text-ui"
                         >
                           {link.label}
                         </a>
                       ) : (
-                        <Link href={link.href} className="text-sm text-ink-soft transition hover:text-brand">
+                        <Link href={link.href} className="inline-flex min-h-9 items-center text-note text-ink-soft transition hover:text-brand sm:text-ui">
                           {link.label}
                         </Link>
                       )}
@@ -72,16 +80,16 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 text-[13px] leading-relaxed text-ink-soft sm:p-5">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-          <p>
+        <div className="mt-12 flex gap-3 border-t border-slate-200 pt-6 text-note text-ink-soft">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden />
+          <p className="max-w-[70ch]">
             <span className="font-semibold text-ink">Miễn trừ trách nhiệm y khoa: </span>
             {MEDICAL_DISCLAIMER}
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-slate-200/80 pt-6 text-[13px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 GlucoScent. Bảo lưu mọi quyền.</p>
+        <div className="mt-6 flex flex-col gap-2 border-t border-slate-200 pt-6 text-note text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {await currentYear()} GlucoScent. Bảo lưu mọi quyền.</p>
           <Link href="/chinh-sach-bao-mat" className="inline-flex min-h-6 items-center font-medium text-ink-soft transition hover:text-brand">
             Chính sách bảo mật
           </Link>

@@ -11,7 +11,7 @@ export function ScaleStrip({ position, className }: { position: number; classNam
   return (
     <div
       role="img"
-      aria-label={`Vị trí trên thang màu: mức ${level}/${MAX_LEVEL} · ${COLOR_SCALE[level].name}`}
+      aria-label={`Vị trí trên thang màu: mức ${level}/${MAX_LEVEL}, ${COLOR_SCALE[level].name.toLowerCase()}`}
       className={cn("relative pt-2.5", className)}
     >
       <span
@@ -24,7 +24,7 @@ export function ScaleStrip({ position, className }: { position: number; classNam
           <span key={c.level} className="flex-1 first:rounded-l-full last:rounded-r-full" style={{ backgroundColor: c.hex }} />
         ))}
       </div>
-      <div aria-hidden className="mt-1 grid grid-cols-5 text-center text-[10px] font-medium leading-none text-slate-500">
+      <div aria-hidden className="mt-1.5 grid grid-cols-5 text-center text-xs font-medium leading-none text-slate-500">
         {COLOR_SCALE.map((c) => (
           <span key={c.level} className={cn(c.level === level && "font-bold text-brand")}>
             {c.level}

@@ -1,129 +1,80 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { Reveal } from "@/components/ui/Reveal";
 import { cn } from "@/lib/cn";
 import { FLUSH_STEP, MAX_FLUSHES, remainingShare, stageOf } from "@/lib/lifecycle";
-import { TABLET_SPEC } from "@/lib/tablet";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
-const PX_PER_MM = 1.93;
+/** Bọt khí bay lên từ viên đang tan: [cách trái %, cỡ %, chờ giây] trong khoang nước phía trên viên. */
+const BUBBLES = [
+  [12, 9, 0],
+  [44, 7, 0.9],
+  [70, 10, 1.7],
+  [28, 6, 2.4],
+];
 
-/** Minh họa két nước nhìn nghiêng, viên nén nhỏ dần đều theo số lần xả. */
-function TankIllustration({ flushes, animate }: { flushes: number; animate: boolean }) {
+/** Két nước cắt dọc lấy từ video hướng dẫn; viên nén là một ảnh riêng, nhỏ dần đều theo số lần xả. */
+function TankPicture({ flushes, animate }: { flushes: number; animate: boolean }) {
   const t = flushes / MAX_FLUSHES;
   const gone = flushes >= MAX_FLUSHES;
   const sx = 0.3 + 0.7 * Math.pow(1 - t, 0.75);
   const sy = 0.18 + 0.82 * Math.pow(1 - t, 0.85);
-  // Viên nén: tâm đáy (112, 222), nhìn hơi nghiêng từ trên xuống, vẽ đúng tỉ lệ TABLET_SPEC.
-  const cx = 112;
-  const by = 222;
-  const rx = (TABLET_SPEC.outerDiameterMm / 2) * PX_PER_MM;
-  const ry = rx * 0.276;
-  const h = TABLET_SPEC.heightMm * PX_PER_MM * 0.96;
-  const core = TABLET_SPEC.innerDiameterMm / TABLET_SPEC.outerDiameterMm;
-  const top = by - h;
 
   return (
-    <svg viewBox="0 0 360 260" className="h-full w-full" role="img" aria-labelledby="lifecycle-svg-title">
-      <title id="lifecycle-svg-title">
-        {gone
-          ? "Minh họa két nước: viên nén đã tự tiêu hết"
-          : `Minh họa két nước: viên nén ở góc két, lần xả thứ ${flushes} trên ${MAX_FLUSHES}`}
-      </title>
-      <defs>
-        <linearGradient id="lc-water" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f0f9ff" />
-          <stop offset="1" stopColor="#e0f2fe" />
-        </linearGradient>
-        <linearGradient id="lc-side" x1="0" x2="1">
-          <stop offset="0" stopColor="#e6ebf1" />
-          <stop offset="0.5" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#dfe6ee" />
-        </linearGradient>
-        <clipPath id="lc-tank">
-          <rect x="24" y="28" width="312" height="208" rx="22" />
-        </clipPath>
-      </defs>
-
-      <g clipPath="url(#lc-tank)">
-        <rect x="24" y="28" width="312" height="208" fill="#ffffff" />
-        <path d="M24 78 Q 66 70 108 78 T 192 78 T 276 78 T 360 78 V 240 H 24 Z" fill="url(#lc-water)" />
-        <path d="M24 78 Q 66 70 108 78 T 192 78 T 276 78 T 360 78" fill="none" stroke="#bae6fd" strokeWidth="2" />
-        {/* Ống xả ở phía đối diện viên nén */}
-        <rect x="262" y="52" width="24" height="190" rx="6" fill="#e2e8f0" />
-        <rect x="256" y="46" width="36" height="12" rx="6" fill="#cbd5e1" />
-      </g>
-      <rect x="24" y="28" width="312" height="208" rx="22" fill="none" stroke="#dbe3ec" strokeWidth="2" />
-      <text x="274" y="40" textAnchor="middle" fontSize="11" fontWeight="600" fill="#64748b">
-        ống xả
-      </text>
+    <div
+      role="img"
+      aria-label={
+        gone
+          ? "Két nước cắt dọc: viên nén đã tự tiêu hết"
+          : `Két nước cắt dọc: viên nén ở góc két, lần xả thứ ${flushes} trên ${MAX_FLUSHES}`
+      }
+      className="absolute inset-0"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
+      <img src="/media/ket-nuoc-v1.webp" width={840} height={840} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full" />
 
       {/* Vòng nước lúc viên nén rơi xuống */}
-      <ellipse className="lc-ring" cx={cx} cy={77} rx={40} ry={7} fill="none" stroke="#7dd3fc" strokeWidth={2} />
+      <span className="lc-ring absolute left-[24%] top-[35%] h-[4%] w-[17%] rounded-[50%] border-2 border-sky-300" />
 
-      {/* Bóng đổ */}
-      <ellipse
-        className="lc-shade"
-        cx={cx}
-        cy={by + 4}
-        rx={rx * 1.1}
-        ry={ry * 0.7}
-        fill="#0b2a4a"
-        opacity={gone ? 0 : 0.08}
-        style={{
-          transform: `scale(${sx}, 1)`,
-          transformOrigin: `${cx}px ${by + 4}px`,
-          transition: animate ? "transform 500ms var(--ease-soft), opacity 500ms" : undefined,
-        }}
-      />
-
-      {/* Viên nén: nhóm ngoài thả rơi khi khối hiện ra, nhóm trong nhỏ dần theo số lần xả */}
-      <g className="lc-drop">
-        <g
+      {/* Viên nén: khung ngoài thả rơi khi khối hiện ra, ảnh trong nhỏ dần theo số lần xả */}
+      <div className="lc-drop absolute left-[23.67%] top-[70.33%] h-[14%] w-[18.33%]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
+        <img
+          src="/media/vien-trong-ket-v1.webp"
+          width={220}
+          height={168}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full max-w-none"
           style={{
             transform: gone ? "scale(0.2, 0.1)" : `scale(${sx}, ${sy})`,
-            transformOrigin: `${cx}px ${by}px`,
+            transformOrigin: "49.5% 91%",
             opacity: gone ? 0 : 1,
             transition: animate ? "transform 500ms var(--ease-soft), opacity 500ms" : undefined,
           }}
-        >
-          <path
-            d={`M ${cx - rx} ${top} L ${cx - rx} ${by} A ${rx} ${ry} 0 0 0 ${cx + rx} ${by} L ${cx + rx} ${top} Z`}
-            fill="url(#lc-side)"
-            stroke="#dbe3ec"
-          />
-          <ellipse cx={cx} cy={top} rx={rx} ry={ry} fill="#f6f8fa" stroke="#dbe3ec" />
-          <ellipse cx={cx} cy={top} rx={rx * core} ry={ry * core} fill="#e3e9f0" />
-        </g>
-      </g>
+        />
+      </div>
 
-      {/* Bọt nhỏ khi viên đang tan */}
       {animate && !gone && flushes > 0 && (
-        <g fill="#ffffff" stroke="#bae6fd">
-          {[
-            [92, 0],
-            [118, 0.9],
-            [136, 1.7],
-            [104, 2.4],
-          ].map(([x, delay]) => (
-            <circle
-              key={x}
-              className="lc-bubble"
-              cx={x}
-              cy={by - h * sy - 6}
-              r={3}
-              style={{ animationDelay: `${delay}s` }}
+        <div className="absolute left-[25%] top-[42%] h-[30%] w-[16%]">
+          {BUBBLES.map(([left, size, delay]) => (
+            <span
+              key={left}
+              className="lc-bubble absolute bottom-0 aspect-square rounded-full border border-white/90 bg-white/35"
+              style={{ left: `${left}%`, width: `${size}%`, animationDelay: `${delay}s` }}
             />
           ))}
-        </g>
+        </div>
       )}
-    </svg>
+    </div>
   );
 }
 
-/** Một viên từ lúc mới thả tới lúc tan hết: kéo thanh trượt hoặc bấm phát. */
-export function Lifecycle() {
+/** Một viên từ lúc mới thả tới lúc tan hết: kéo thanh trượt hoặc bấm phát. `children`: các ô đứng cạnh hình két nước. */
+export function Lifecycle({ children }: { children: ReactNode }) {
   const [flushes, setFlushes] = useState(0);
   const [playing, setPlaying] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -153,62 +104,72 @@ export function Lifecycle() {
   };
 
   return (
-    <div className="rounded-[28px] border border-slate-200/80 bg-gradient-to-b from-surface to-white p-4 shadow-sm sm:p-6">
-      <div className="flex items-start justify-between gap-4 px-1">
-        <label htmlFor={sliderId} className="text-[17px] font-bold leading-snug text-ink">
-          Một viên dùng lên tới {MAX_FLUSHES} lần xả
-          <span className="mt-0.5 block text-sm font-normal text-ink-soft">Kéo thanh trượt để xem viên tan dần.</span>
-        </label>
-        <p aria-hidden className="shrink-0 text-right text-sm tabular-nums text-ink-soft">
-          <span className="block text-2xl font-extrabold leading-none tracking-tight text-brand">{flushes}</span>
-          <span className="mt-1 block">lần xả, còn {remainingPct}%</span>
-        </p>
-      </div>
-
-      <div data-loop className="relative mx-auto my-3 aspect-[360/260] w-full max-w-[560px]">
-        <TankIllustration flushes={flushes} animate={!reduceMotion} />
-        <p aria-hidden className="absolute inset-x-0 bottom-[3%] flex justify-center px-4">
-          <span
-            key={stage.id}
-            className={cn(
-              "rise-fast rounded-full border bg-white/95 px-3.5 py-1.5 text-center text-[13px] font-semibold shadow-sm",
-              stage.id === "dissolved" ? "border-emerald-200 text-emerald-700" : "border-slate-200/80 text-brand",
-            )}
-          >
-            {stage.label}
-          </span>
-        </p>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={togglePlay}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep"
-          aria-label={playing ? "Tạm dừng" : "Tự chạy từ viên mới tới lúc tan hết"}
-        >
-          {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="ml-0.5 h-4 w-4" aria-hidden />}
-        </button>
-        <div className="relative h-11 min-w-0 flex-1">
-          <div aria-hidden className="absolute inset-x-[15px] top-1/2 h-2 -translate-y-1/2 rounded-full bg-slate-200">
-            <div className="h-full rounded-full bg-gradient-to-r from-sky-300 to-brand" style={{ width: `${pct}%` }} />
-          </div>
-          <input
-            id={sliderId}
-            type="range"
-            min={0}
-            max={MAX_FLUSHES}
-            step={FLUSH_STEP}
-            value={flushes}
-            onChange={(e) => {
-              setPlaying(false);
-              setFlushes(Number(e.target.value));
-            }}
-            aria-valuetext={`${flushes} lần xả, viên còn khoảng ${remainingPct}%. ${stage.label}`}
-            className="scale-range relative"
-          />
+    <div className="grid gap-px overflow-hidden rounded-stage border border-slate-200/80 bg-slate-200/80 lg:grid-cols-3">
+      <Reveal effect="parts" className="bg-white">
+        <div data-loop className="relative aspect-square overflow-hidden bg-mist">
+          <TankPicture flushes={flushes} animate={!reduceMotion} />
+          <p aria-hidden className="absolute right-3 top-3 sm:right-4 sm:top-4">
+            <span
+              key={stage.id}
+              className={cn(
+                "rise-fast block rounded-full border bg-white/95 px-3.5 py-1.5 text-mini font-semibold shadow-sm",
+                stage.id === "dissolved" ? "border-emerald-200 text-emerald-700" : "border-slate-200/80 text-brand",
+              )}
+            >
+              {stage.label}
+            </span>
+          </p>
         </div>
+        <div className="p-5 sm:p-7">
+          <h3 className="text-group text-ink">Tan đều từng chút</h3>
+          <p className="mt-2 text-body text-ink-soft">
+            Lõi rỗng cho nước chạm cả mặt trong lẫn mặt ngoài, nên lần xả nào viên cũng tan một phần nhỏ như nhau.
+          </p>
+        </div>
+      </Reveal>
+
+      {/* Điện thoại: thanh kéo nằm ngay dưới hình két nước; máy tính: trải dài dưới cả ba hình */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 bg-white p-5 sm:px-7 lg:order-last lg:col-span-3 lg:grid-cols-[auto_minmax(0,1fr)_6rem] lg:gap-x-10 lg:py-6">
+        <label htmlFor={sliderId} className="text-balance text-item text-ink">
+          Một viên dùng lên tới {MAX_FLUSHES} lần xả
+          <span className="block text-note font-normal text-ink-soft">Kéo để xem viên tan dần.</span>
+        </label>
+        <div className="order-last col-span-2 flex items-center gap-3 lg:order-none lg:col-span-1">
+          <button
+            type="button"
+            onClick={togglePlay}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-sm transition hover:bg-brand-deep"
+            aria-label={playing ? "Tạm dừng" : "Tự chạy từ viên mới tới lúc tan hết"}
+          >
+            {playing ? <Pause className="h-5 w-5" aria-hidden /> : <Play className="ml-0.5 h-5 w-5" aria-hidden />}
+          </button>
+          <div className="relative h-11 min-w-0 flex-1">
+            <div aria-hidden className="absolute inset-x-[15px] top-1/2 h-2 -translate-y-1/2 rounded-full bg-slate-200">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+            </div>
+            <input
+              id={sliderId}
+              type="range"
+              min={0}
+              max={MAX_FLUSHES}
+              step={FLUSH_STEP}
+              value={flushes}
+              onChange={(e) => {
+                setPlaying(false);
+                setFlushes(Number(e.target.value));
+              }}
+              aria-valuetext={`${flushes} lần xả, viên còn khoảng ${remainingPct}%. ${stage.label}`}
+              className="scale-range relative"
+            />
+          </div>
+        </div>
+        <p aria-hidden className="whitespace-nowrap text-right text-note tabular-nums text-ink-soft">
+          <span className="block text-group text-brand">{flushes} lần xả</span>
+          còn {remainingPct}%
+        </p>
       </div>
+
+      {children}
     </div>
   );
 }

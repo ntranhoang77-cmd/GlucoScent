@@ -62,7 +62,7 @@ export const isPhone = (raw: string) => PHONE_RE.test(compactPhone(raw));
 export function validateRegistration(input: RegisterInput): RegisterErrors {
   const errors: RegisterErrors = {};
   if (input.name.trim().length < 2) errors.name = "Vui lòng nhập họ tên.";
-  if (!isPhone(input.phone)) errors.phone = "Số điện thoại chưa hợp lệ (VD: 0912 345 678).";
+  if (!isPhone(input.phone)) errors.phone = "Số điện thoại chưa hợp lệ (VD: 0912\u00a0345\u00a0678).";
   if (input.email.trim() && !EMAIL_RE.test(input.email.trim())) errors.email = "Email chưa hợp lệ.";
   if (!input.province.trim()) errors.province = "Vui lòng nhập tỉnh/thành.";
   if (input.address.trim().length < 5) errors.address = "Vui lòng nhập địa chỉ nhận hàng.";

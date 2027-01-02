@@ -28,16 +28,16 @@ GitHub Actions (`.github/workflows/ci.yml`) tự chạy typecheck → test → b
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `/` | Trang chủ: Hero kèm viên nén 3D, video hướng dẫn tự chạy, số liệu có trích nguồn, "4 KHÔNG", câu hỏi gợi ý cho trợ lý, thành tích và đối tác |
+| `/` | Trang chủ: Hero kèm viên nén 3D, video hướng dẫn tự chạy, số liệu có trích nguồn, "4 KHÔNG", câu hỏi gợi ý cho trợ lý (`AskList.tsx`), thành tích và đối tác |
 | `/co-che-san-pham` | Sản phẩm 3D kèm thông số kỹ thuật, cách hoạt động (kéo thanh trượt để xem viên tan dần theo lần xả), hướng dẫn 4 bước trên bồn cầu 3D, lưu ý khi dùng và khi đọc kết quả |
-| `/hoi-dap-dang-ky` | Trợ lý GlucoScent AI, câu hỏi thường gặp, form đặt trước |
+| `/hoi-dap-dang-ky` | Trợ lý GlucoScent AI, thẻ quét màu nước từ ảnh (`PhotoCard.tsx`), câu hỏi thường gặp, form đặt trước |
 | `/chinh-sach-bao-mat` | Chính sách bảo mật (ngôn ngữ dễ hiểu), liên kết từ ô đồng ý của form và chân trang |
 | `/api/chat` | Trợ lý AI: dùng Claude khi có thông tin đăng nhập, không có thì dùng kho kiến thức |
 | `/api/register` | Nhận đơn đặt trước |
 
 Liên kết sâu tới một bước hướng dẫn: `/co-che-san-pham?buoc=4#huong-dan` (bước 1–4).
 
-Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng trang (`opengraph-image`), `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `apple-icon`. Trang chủ có dữ liệu cấu trúc schema.org (Organization + Product + VideoObject), trang hỏi đáp có FAQPage.
+Next.js tự sinh các tệp sau: `sitemap.xml`, `robots.txt`, `manifest.webmanifest`, `apple-icon`. Ảnh chia sẻ mạng xã hội là tệp tĩnh `opengraph-image.jpg` (1200×630, nên dưới 300 KB để Zalo, Messenger hiện được) trong thư mục của từng trang ở `src/app/`, lời mô tả ảnh ở `opengraph-image.alt.txt`. Muốn đổi thì thay tệp cùng tên. Trang chủ có dữ liệu cấu trúc schema.org (Organization + Product + VideoObject), trang hỏi đáp có FAQPage.
 
 ## Nội dung: mỗi ý chỉ nói ở một nơi
 
@@ -52,11 +52,21 @@ Next.js tự sinh các tệp sau: ảnh chia sẻ mạng xã hội cho từng tr
 
 Trợ lý, hộp quét ảnh và trang lưu ý cùng đọc `src/lib/medical.ts`, nên sửa một chỗ là cả ba nơi khớp nhau.
 
+## Cách trình bày
+
+Theo lối của các trang y tế lớn (NHS, Medicare, Clearblue): chữ to rõ, ít màu, canh trái, mỗi mục một việc, lưu ý an toàn nằm ngay chỗ cần đọc.
+
+- **Cỡ chữ** lấy từ bộ khai báo ở đầu `src/app/globals.css`: `text-display`, `text-title`, `text-heading`, `text-group`, `text-item`, `text-lead`, `text-body`, `text-ui`, `text-note`, `text-mini`. Không đặt cỡ chữ riêng cho từng chỗ. Khoảng cách dòng đã nới cho dấu tiếng Việt.
+- **Góc bo** có ba cỡ: `rounded-inner` (trong thẻ), `rounded-box` (thẻ), `rounded-stage` (khung lớn). **Lề và khoảng cách mục** dùng `wrap`, `section-y`.
+- **Tiêu đề** nói thẳng nội dung, canh trái, không có dòng nhãn nhỏ phía trên.
+- **Lưu ý** xếp theo mức cần để tâm: xanh nhạt (biết để yên tâm), xanh đậm hơn (theo dõi), vàng nhạt (cần đi khám hoặc không dùng). Không giấu lưu ý quan trọng trong mục phải bấm mở.
+- **Ảnh** ưu tiên hộp và viên thật. Ảnh nằm ở `public/media`, trình duyệt giữ 7 ngày, nên ảnh mới phải mang tên mới (`…-v2`).
+
 ## Video hướng dẫn
 
 Video nằm ở `public/media/`, khai báo trong `src/lib/guideVideo.ts`, trình phát là `src/components/home/GuideVideo.tsx`. Mỗi video có hai bản: `.webm` (AV1, nhẹ hơn, cho máy đọc được) và `.mp4` (H.264, máy nào cũng đọc được), kèm hai ảnh khung hình đầu.
 
-Video tự chạy không tiếng khi cuộn tới và tạm dừng khi khuất. Không tự chạy khi máy bật "Giảm chuyển động", bật tiết kiệm dữ liệu, hoặc người xem đã tự bấm dừng.
+Video tự chạy không tiếng khi cuộn tới và tạm dừng khi khuất. Chỉ bắt đầu tải khi khách đã cuộn trang, để phần đầu trang mở nhanh. Không tự chạy khi máy bật "Giảm chuyển động", bật tiết kiệm dữ liệu, hoặc người xem đã tự bấm dừng.
 
 Thay video mới:
 
@@ -134,7 +144,7 @@ Biến `NEXT_PUBLIC_*` được gắn vào lúc build, nên sau khi đổi cần
 
 ### Đọc màu từ ảnh
 
-Chạy hoàn toàn trên trình duyệt. `src/lib/waterDetect.ts` tự tìm vùng nước và sứ trắng xung quanh; `src/lib/colorAnalysis.ts` cân bằng trắng rồi so với thang 5 mức. Các ảnh trong cùng một lần thử (10 phút) được gộp bằng trung vị để chụp lại vẫn ra cùng một mức. Kết quả là mức đường trong nước tiểu ước lượng, không phải chỉ số đường huyết. Thang màu chưa được hiệu chuẩn bằng mẫu thật; nên chụp mẫu chuẩn ở nhiều điều kiện ánh sáng để kiểm chứng trước khi công bố độ chính xác.
+Chạy hoàn toàn trên trình duyệt. `src/lib/waterDetect.ts` tự tìm vùng nước và sứ trắng xung quanh; `src/lib/colorAnalysis.ts` cân bằng trắng rồi so với thang 5 mức. Nước xanh đen, xanh tím than là mức cao nhất của thang. Cả lòng bồn ngả xanh vì ánh sáng thì không đoán mà mời chụp lại. Các ảnh trong cùng một lần thử (10 phút) được gộp bằng trung vị để chụp lại vẫn ra cùng một mức. Kết quả là mức đường trong nước tiểu ước lượng, không phải chỉ số đường huyết. Thang màu chưa được hiệu chuẩn bằng mẫu thật; nên chụp mẫu chuẩn ở nhiều điều kiện ánh sáng để kiểm chứng trước khi công bố độ chính xác.
 
 ## Đơn đặt trước
 
@@ -193,4 +203,4 @@ Các số liệu ở trang chủ được gắn nguồn trong `src/components/ho
 
 - 3D chỉ dựng khi khung hình nằm trong màn hình. Có ảnh dự phòng khi máy không hỗ trợ WebGL. Tự khôi phục khi mất WebGL context.
 - Tôn trọng cài đặt *giảm chuyển động* của hệ điều hành: tắt tự xoay và lơ lửng, camera chuyển góc tức thì.
-- Phông chữ cho ảnh chia sẻ nằm ở `src/assets/fonts` (Plus Jakarta Sans, giấy phép SIL OFL 1.1).
+- Phông chữ Plus Jakarta Sans (giấy phép SIL OFL 1.1) do `next/font` tải lúc build và phục vụ từ chính website.

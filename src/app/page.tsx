@@ -1,8 +1,8 @@
 import { Achievements } from "@/components/home/Achievements";
+import { AskList } from "@/components/home/AskList";
 import { FourNo } from "@/components/home/FourNo";
 import { Hero } from "@/components/home/Hero";
 import { HowToVideo } from "@/components/home/HowToVideo";
-import { QuestionMarquee } from "@/components/home/QuestionMarquee";
 import { StatStrip } from "@/components/home/StatStrip";
 import { HomeJsonLd } from "@/components/seo/JsonLd";
 import { CtaBand } from "@/components/ui/CtaBand";
@@ -16,7 +16,7 @@ export default function HomePage() {
       <HowToVideo />
       <StatStrip />
       <FourNo />
-      <QuestionMarquee />
+      <AskList />
       <Achievements />
       <CtaBand />
     </>

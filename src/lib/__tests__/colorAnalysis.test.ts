@@ -80,9 +80,18 @@ describe("đọc màu nước từ ảnh", () => {
     expect(yellow.level).toBe(0);
     expect(yellow.notes).toContain("yellow");
 
-    const reddish = readWaterColor(sample([214, 90, 160]), SCALE_WHITE);
-    expect(reddish.notes).toContain("reddish");
-    expect(reddish.confidence).toBe("low");
+    for (const color of [[214, 90, 160], [150, 20, 90], [120, 40, 160]] as RGB[]) {
+      const reddish = readWaterColor(sample(color), SCALE_WHITE);
+      expect(reddish.notes, String(color)).toContain("reddish");
+      expect(reddish.confidence, String(color)).toBe("low");
+    }
+  });
+
+  it("chạm tay vào nước xanh đen cũng ra mức 4, không báo nhiễu màu", () => {
+    const reading = readWaterColor(sample([12, 19, 81]), [236, 240, 248]);
+    expect(reading.position).toBe(4);
+    expect(reading.notes).toEqual([]);
+    expect(reading.confidence).not.toBe("low");
   });
 
   it("không có sứ trắng để cân bằng thì hạ độ tin cậy", () => {

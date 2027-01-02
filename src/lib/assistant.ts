@@ -32,6 +32,8 @@ export const ABILITIES =
 
 export const GREETING = `Xin chào! Mình là Trợ lý GlucoScent. Bạn có thể hỏi mình về:\n${ABILITIES}\nBạn đang cần gì?`;
 
+export const PHOTO_PRIVACY = "Xử lý ngay trên máy của bạn, ảnh không bị tải lên.";
+
 /** Lời chào ở màn hình mở đầu của khung chat. */
 export const WELCOME = "Xin chào! Mình là **Trợ lý GlucoScent**. Bạn cứ hỏi mình về tiểu đường, ăn uống, chỉ số xét nghiệm, sản phẩm, hoặc một câu hỏi chung bất kỳ.";
 

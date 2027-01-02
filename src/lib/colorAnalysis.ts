@@ -48,6 +48,24 @@ export function rgbToLab(rgb: RGB): Lab {
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
 
+/** Góc màu 0–360 (đỏ 0, lục 120, lam 240, tím 300). Màu gần như xám → null. */
+function hue([r, g, b]: RGB): number | null {
+  const max = Math.max(r, g, b);
+  const span = max - Math.min(r, g, b);
+  if (span < 4) return null;
+  const sixth = max === r ? (g - b) / span : max === g ? 2 + (b - r) / span : 4 + (r - g) / span;
+  return (sixth * 60 + 360) % 360;
+}
+
+/**
+ * Sắc xanh, tính cả xanh tím than và xanh đen (màu nước khi dấu hiệu rõ nhất).
+ * Phải xét bằng góc màu: trong không gian Lab, xanh đen có a* dương giống hệt sắc đỏ, sắc tím.
+ */
+export function isBlueHue(rgb: RGB) {
+  const h = hue(rgb);
+  return h !== null && h > 165 && h < 264;
+}
+
 /** Màu trắng của thang (mức 0): nước trong trên nền sứ trắng. */
 export const SCALE_WHITE = hexToRgb(COLOR_SCALE[0].hex);
 
@@ -66,6 +84,8 @@ const L_WEIGHT = 0.5;
 const weighted = (lab: Lab): Lab => [lab[0] * L_WEIGHT, lab[1], lab[2]];
 const SCALE_POINTS = COLOR_SCALE.map((c) => weighted(rgbToLab(hexToRgb(c.hex))));
 export const MAX_LEVEL = COLOR_SCALE.length - 1;
+/** Độ sáng của màu đậm nhất trên thang. */
+const DARKEST = rgbToLab(hexToRgb(COLOR_SCALE[MAX_LEVEL].hex))[0];
 
 export type ScaleMatch = {
   /** Vị trí liên tục trên thang, 0 (trắng/trong) → 4 (xanh biển đậm). */
@@ -231,23 +251,28 @@ export type ColorReading = {
 export function readWaterColor(sample: RegionSample, white: RGB | null): ColorReading {
   const corrected = white ? whiteBalance(sample.color, white) : sample.color;
   const lab = rgbToLab(corrected);
-  const match = matchScale(lab);
-  const [, a, b] = lab;
+  const [L, a, b] = lab;
+  const blue = isBlueHue(corrected);
+  // Xanh tím than, xanh đen: bỏ phần a* dương rồi mới so, nếu không sẽ bị coi là lệch khỏi thang.
+  const match = matchScale(blue ? [L, Math.min(a, 0), b] : lab);
 
   const notes: ReadingNote[] = [];
   if (!white) notes.push("noWhite");
   if (sample.glare > 0.35 || sample.used < 12) notes.push("glare");
   if (sample.spread > 10) notes.push("uneven");
-  if (lab[0] < 15 || (white && rgbToLab(white)[0] < 40)) notes.push("dark");
+  // Có sứ trắng để so thì xét độ sáng của sứ: nước xanh đen vốn đã tối, không phải do thiếu đèn.
+  if (white ? rgbToLab(white)[0] < 40 : L < 15) notes.push("dark");
   // Sắc đỏ/hồng/tím: thang chỉ có các sắc xanh nên đây là dấu hiệu nhiễu màu (thực phẩm, phẩm màu…).
-  const reddish = a > 10;
+  const reddish = a > 10 && !blue;
   // Hơi vàng nhưng không ngả xanh lá: màu nước tiểu thông thường, không có phản ứng xanh.
   const yellow = !reddish && b > 8 && a > -5;
   if (reddish) notes.push("reddish");
   if (yellow) notes.push("yellow");
   if (!reddish && !yellow && match.distance > 20) notes.push("offScale");
 
-  const position = yellow ? 0 : Math.min(MAX_LEVEL, Math.max(0, match.position));
+  // Xanh đen, tối hơn cả màu đậm nhất của thang: vẫn là mức cao nhất, không để nằm lưng chừng với mức dưới.
+  const beyond = blue && L < DARKEST && Math.hypot(a, b) > 12 ? MAX_LEVEL - 0.5 + (DARKEST - L) / 16 : 0;
+  const position = yellow ? 0 : Math.min(MAX_LEVEL, Math.max(0, match.position, beyond));
   const level = Math.round(position);
 
   const serious = notes.filter((n) => n === "reddish" || n === "offScale" || n === "dark" || n === "glare").length;

@@ -36,7 +36,7 @@ export function TabletPicture({ still }: { still: boolean }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- ảnh nhúng sẵn */}
         <img src={SHADE} width={84} height={31} alt="" className="tablet-shade absolute left-[12.5%] top-[67.5%] h-[27.5%] w-[75%] max-w-none" />
         {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh đã tối ưu sẵn */}
-        <img src="/media/tablet-body.webp" width={504} height={504} alt="" decoding="async" className="tablet-body absolute left-[20%] top-[20%] h-[60%] w-[60%] max-w-none" />
+        <img src="/media/tablet-body-v2.webp" width={504} height={504} alt="" decoding="async" className="tablet-body absolute left-[20%] top-[20%] h-[60%] w-[60%] max-w-none" />
       </div>
     </div>
   );

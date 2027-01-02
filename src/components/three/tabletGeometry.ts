@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mergeGeometries, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 import { TABLET_SPEC } from "@/lib/tablet";
 
@@ -33,7 +33,8 @@ export function createTabletGeometry(scale = 1) {
 
   const extruded = new THREE.ExtrudeGeometry(shape, {
     depth: height - bevel * 2,
-    steps: 1,
+    // Vài vòng đỉnh dọc thân để lòng lõi tối dần vào giữa (paintTablet).
+    steps: 4,
     curveSegments: 112,
     bevelEnabled: true,
     bevelThickness: bevel,
@@ -49,21 +50,95 @@ export function createTabletGeometry(scale = 1) {
   // Pháp tuyến mượt trên mặt cong, giữ nét ở chỗ gấp > 40°.
   const smooth = toCreasedNormals(extruded, THREE.MathUtils.degToRad(40));
   extruded.dispose();
+  paintTablet(smooth, scale);
   return smooth;
 }
 
-/** Chữ "G" dập nổi rất mảnh trên mặt viên nén (giúp nhận biết chuyển động xoay). */
-export function createEmbossGeometry() {
-  // Cung tròn từ góc trên-phải, chạy ngược chiều kim đồng hồ về giữa-phải → nét gạch ngang vào tâm.
-  const arc = new THREE.TorusGeometry(0.34, 0.05, 12, 72, Math.PI * 1.72);
-  arc.rotateZ(Math.PI * 0.28);
-  const bar = new THREE.BoxGeometry(0.26, 0.1, 0.1, 1, 1, 1);
-  bar.translate(0.21, 0, 0);
-  const merged = mergeGeometries([arc, bar]) ?? arc;
-  // Nằm phẳng trên mặt viên nén, dập nổi rất thấp.
-  merged.rotateX(-Math.PI / 2);
-  merged.scale(1, 0.45, 1);
-  return merged;
+/**
+ * - Trải hoa văn: mặt trên, mặt dưới chiếu thẳng; thân và lòng lõi cuốn theo đường tròn, nên hạt không bị kéo méo.
+ * - Lòng lõi tối dần vào giữa (màu đỉnh) để nhìn là thấy viên rỗng.
+ */
+function paintTablet(geometry: THREE.BufferGeometry, scale: number) {
+  const { innerRadius, height, bevel } = TABLET_DIMENSIONS;
+  const position = geometry.getAttribute("position");
+  const uv = new Float32Array(position.count * 2);
+  const color = new Float32Array(position.count * 3);
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const normal = new THREE.Vector3();
+
+  for (let i = 0; i < position.count; i += 3) {
+    const corners = [a, b, c].map((v, k) => v.fromBufferAttribute(position, i + k).divideScalar(scale));
+    normal.crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
+    const flat = Math.abs(normal.y) > 0.7;
+    const middle = Math.atan2((a.z + b.z + c.z) / 3, (a.x + b.x + c.x) / 3);
+    corners.forEach((v, k) => {
+      const reach = Math.hypot(v.x, v.z);
+      // Góc tính từ tâm tam giác để mảnh nằm vắt qua mốc ±180° không bị xé.
+      const turn = Math.atan2(v.z, v.x) - middle;
+      const angle = middle + Math.atan2(Math.sin(turn), Math.cos(turn));
+      uv.set(flat ? [v.x, v.z] : [angle * reach, v.y], (i + k) * 2);
+
+      const inside = reach < innerRadius + bevel * 0.4;
+      const depth = inside ? THREE.MathUtils.smoothstep(height / 2 - Math.abs(v.y), 0, height * 0.42) : 0;
+      color.set([1 - 0.34 * depth, 1 - 0.27 * depth, 1 - 0.19 * depth], (i + k) * 3);
+    });
+  }
+  geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geometry.setAttribute("color", new THREE.BufferAttribute(color, 3));
+}
+
+/** Bộ số ngẫu nhiên cố định: lần nào mở trang viên nén cũng giống hệt nhau. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+
+/** Hạt xanh li ti trên nền trắng như viên thật. Một tấm phủ trọn mặt viên nên không lộ họa tiết lặp lại. */
+export function createSpeckleTexture(size = 1024) {
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+
+  const rand = seeded(20251);
+  const blues = ["#8fcdf5", "#5db2ec", "#2f8fd8", "#1f74bd"];
+  for (let i = 0; i < 210; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    // Phần lớn là hạt nhỏ, thỉnh thoảng mới có hạt to.
+    const radius = size * (0.0022 + 0.0085 * rand() ** 3);
+    const corners = 5 + Math.floor(rand() * 3);
+    const shape = Array.from({ length: corners }, (_, k) => {
+      const angle = ((k + rand() * 0.6) / corners) * Math.PI * 2;
+      const reach = radius * (0.6 + 0.6 * rand());
+      return [Math.cos(angle) * reach, Math.sin(angle) * reach];
+    });
+    ctx.fillStyle = blues[Math.floor(rand() * blues.length)];
+    ctx.globalAlpha = 0.65 + 0.35 * rand();
+    // Hạt nằm ngay mép thì vẽ tiếp ở mép đối diện để hai tấm ghép khít nhau.
+    for (const ox of [-size, 0, size]) {
+      for (const oy of [-size, 0, size]) {
+        ctx.beginPath();
+        for (const [px, py] of shape) ctx.lineTo(x + ox + px, y + oy + py);
+        ctx.fill();
+      }
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  const perUnit = 1 / (TABLET_DIMENSIONS.outerRadius * 2.1);
+  texture.repeat.set(perUnit, perUnit);
+  texture.offset.set(0.5, 0.5);
+  texture.anisotropy = 8;
+  return texture;
 }
 
 /** Texture nhiễu hạt mịn (micro-grain) cho bề mặt viên nén lì. */
@@ -74,11 +149,7 @@ export function createGrainTexture(size = 256) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const image = ctx.createImageData(size, size);
-  let seed = 1337;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
+  const rand = seeded(1337);
   for (let i = 0; i < size * size; i++) {
     const v = 118 + rand() * 40;
     image.data[i * 4] = v;

@@ -110,6 +110,8 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pixelsRef = useRef<ImageData | null>(null);
   const photoIdRef = useRef(0);
+  /** Máy có tự nhận ra vùng nước trong ảnh đang xem không. */
+  const scannedRef = useRef(false);
 
   const [phase, setPhase] = useState<Phase>("empty");
   const [error, setError] = useState<string | null>(null);
@@ -221,13 +223,14 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       setPhase("ready");
       const scan = detectWater(pixels.data, width, height);
       const ceramic = scan ? scan.white : estimateWhite(pixels.data, width, height);
+      scannedRef.current = scan !== null;
       setWhite(ceramic && { color: ceramic, region: null });
       if (scan) {
         setWater({ sample: scan.sample, region: scan, auto: true });
-        record(id, scan.sample, ceramic);
+        record(id, readWaterColor(scan.sample, ceramic));
       } else {
         setManual(true);
-        setHint("Chưa nhận ra vùng nước trong ảnh này. Hãy chạm vào giữa vùng nước, hoặc chụp lại từ trên xuống.");
+        setHint("Chưa nhận ra vùng nước trong ảnh này. Hãy bật đèn trắng rồi chụp lại từ trên xuống, hoặc chạm vào giữa vùng nước.");
       }
     } catch {
       if (id !== photoIdRef.current) return;
@@ -241,8 +244,8 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
   }
 
   /** Ghi (hoặc thay) kết quả của một ảnh trong lần thử hiện tại. */
-  function record(id: number, sample: RegionSample, ceramic: RGB | null) {
-    const shot: Shot = { id, reading: readWaterColor(sample, ceramic) };
+  function record(id: number, reading: ColorReading) {
+    const shot: Shot = { id, reading };
     setShots((prev) => (prev.some((s) => s.id === id) ? prev.map((s) => (s.id === id ? shot : s)) : [...prev, shot]));
   }
 
@@ -273,7 +276,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       setWhite({ color: sample.color, region });
       setTool("water");
       setHint(water ? null : "Đã cân bằng màu. Giờ hãy chạm vào giữa vùng nước.");
-      if (water) record(photoIdRef.current, water.sample, sample.color);
+      if (water) record(photoIdRef.current, readWaterColor(water.sample, sample.color));
       return;
     }
     if (sample.used < 12) {
@@ -282,7 +285,10 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       return;
     }
     setWater({ sample, region, auto: false });
-    record(photoIdRef.current, sample, white?.color ?? null);
+    const reading = readWaterColor(sample, white?.color ?? null);
+    // Máy không tự nhận ra vùng nước và chưa có điểm sứ trắng do người dùng chọn: chưa thể coi là chắc chắn.
+    const unsure = !scannedRef.current && !white?.region && reading.confidence === "high";
+    record(photoIdRef.current, unsure ? { ...reading, confidence: "medium" } : reading);
     setHint(null);
   }
 
@@ -333,21 +339,14 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       onDrop={onDrop}
       aria-labelledby="photo-analyzer-title"
       aria-describedby="photo-analyzer-desc"
-      className="sheet m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-ink backdrop:bg-slate-900/60 open:flex open:flex-col sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-xl sm:rounded-[28px] sm:shadow-2xl"
+      className="sheet m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-ink backdrop:bg-slate-900/60 open:flex open:flex-col sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-xl sm:rounded-stage sm:shadow-2xl"
     >
       <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mist text-brand">
-            <Camera className="h-5 w-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h2 id="photo-analyzer-title" className="text-[15px] font-bold text-ink">
-              Quét màu nước từ ảnh
-            </h2>
-            <p id="photo-analyzer-desc" className="text-xs text-ink-soft">
-              Tự nhận vùng nước · ảnh không rời máy của bạn
-            </p>
-          </div>
+          <Camera className="h-6 w-6 shrink-0 text-accent" aria-hidden />
+          <h2 id="photo-analyzer-title" className="text-item min-w-0 text-ink">
+            Quét màu nước từ ảnh
+          </h2>
         </div>
         <button
           type="button"
@@ -362,24 +361,24 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
       <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
         {phase !== "ready" && (
           <>
-            <div className="rounded-2xl border-2 border-dashed border-sky-200 bg-mist/40 px-5 py-6 text-center">
+            <div className="rounded-box border-2 border-dashed border-sky-200 bg-mist/40 px-5 py-6 text-center">
               {phase === "loading" ? (
-                <p role="status" className="flex items-center justify-center gap-2 py-8 text-sm font-medium text-ink-soft">
+                <p role="status" className="flex items-center justify-center gap-2 py-8 text-note font-medium text-ink-soft">
                   <Loader2 className="h-5 w-5 animate-spin text-brand" aria-hidden />
                   Đang quét màu nước…
                 </p>
               ) : (
                 <>
                   <ImagePlus className="mx-auto h-8 w-8 text-brand" aria-hidden />
-                  <p className="mt-2 text-[15px] font-semibold text-ink">Chụp hoặc chọn ảnh lòng bồn cầu</p>
-                  <p className="text-pretty mt-1 text-[13px] leading-relaxed text-ink-soft">
+                  <p className="mt-2 text-ui font-semibold text-ink">Chụp hoặc chọn ảnh lòng bồn cầu</p>
+                  <p className="mt-1 text-note text-ink-soft">
                     Trợ lý tự tìm vùng nước, so với thang 5 mức và cho biết đường trong nước tiểu ở mức nào.
                   </p>
                   <button
                     ref={pickRef}
                     type="button"
                     onClick={chooseFile}
-                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-deep"
+                    className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-note font-semibold text-white shadow-sm transition hover:bg-brand-deep"
                   >
                     <Camera className="h-4 w-4" aria-hidden />
                     Chụp hoặc chọn ảnh
@@ -388,7 +387,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               )}
             </div>
             {test && phase === "empty" && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-mist/60 px-3.5 py-2.5 text-[13px] text-brand-deep">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-inner border border-sky-200 bg-mist/60 px-3.5 py-2.5 text-mini text-brand-deep">
                 <span>
                   Lần thử này đã có {test.shots} ảnh (mức {test.level}). Ảnh tiếp theo sẽ được gộp chung.
                 </span>
@@ -398,18 +397,16 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               </div>
             )}
             {error && (
-              <p role="alert" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] text-amber-900">
+              <p role="alert" className="mt-3 rounded-inner border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-mini text-amber-900">
                 {error}
               </p>
             )}
-            <p className="mt-5 text-sm font-semibold text-ink">Để đọc màu chính xác hơn</p>
+            <p className="mt-5 text-note font-semibold text-ink">Để đọc màu chính xác hơn</p>
             <ul className="mt-2.5 space-y-2.5">
               {TIPS.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex gap-3 text-[13px] leading-relaxed text-ink-soft">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface text-brand ring-1 ring-slate-200/80">
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </span>
-                  <span className="pt-1">{text}</span>
+                <li key={text} className="flex gap-3 text-note text-ink-soft">
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden />
+                  <span>{text}</span>
                 </li>
               ))}
             </ul>
@@ -418,7 +415,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
 
         <div hidden={phase !== "ready"}>
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[13px] leading-relaxed text-ink-soft">
+            <p className="text-mini text-ink-soft">
               {manual
                 ? tool === "water"
                   ? "Chạm vào giữa vùng nước trong lòng bồn cầu."
@@ -429,7 +426,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
               <button
                 type="button"
                 onClick={() => setManual(true)}
-                className="min-h-9 shrink-0 rounded-full px-2 text-[13px] font-semibold text-accent-ink transition hover:text-brand"
+                className="min-h-9 shrink-0 rounded-full px-2 text-mini font-semibold text-accent-ink transition hover:text-brand"
               >
                 Chỉnh tay
               </button>
@@ -452,7 +449,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                     setHint(null);
                   }}
                   className={cn(
-                    "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition",
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-mini font-semibold transition",
                     tool === value ? "bg-white text-brand shadow-sm ring-1 ring-slate-200/80" : "text-ink-soft hover:text-ink",
                   )}
                 >
@@ -464,7 +461,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
           )}
 
           <div
-            className="relative mx-auto mt-3 overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200 [--photo-max-h:32dvh] sm:[--photo-max-h:36vh]"
+            className="relative mx-auto mt-3 overflow-hidden rounded-box bg-slate-100 ring-1 ring-slate-200 [--photo-max-h:32dvh] sm:[--photo-max-h:36vh]"
             style={
               size
                 ? {
@@ -487,7 +484,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
           </div>
 
           {hint && (
-            <p role="status" className="mt-2 rounded-xl border border-sky-200 bg-mist/60 px-3.5 py-2.5 text-[13px] text-brand-deep">
+            <p role="status" className="mt-2 rounded-inner border border-sky-200 bg-mist/60 px-3.5 py-2.5 text-mini text-brand-deep">
               {hint}
             </p>
           )}
@@ -496,31 +493,31 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
             {test && advice ? (
               <div
                 className={cn(
-                  "rounded-2xl border p-4",
+                  "rounded-box border p-4",
                   water?.auto && "scan-result",
                   test.level > 0 ? "border-amber-200/80 bg-amber-50/60" : "border-emerald-200/80 bg-emerald-50/50",
                 )}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span
                     aria-hidden
-                    className="h-12 w-12 shrink-0 rounded-xl shadow-inner ring-1 ring-slate-300/70"
+                    className="h-12 w-12 shrink-0 rounded-inner shadow-inner ring-1 ring-slate-300/70"
                     style={{ backgroundColor: rgbToCss(test.color) }}
                   />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-ink-soft">Đường trong nước tiểu</p>
-                    <p className="text-lg font-bold leading-tight text-ink">{advice.sugar}</p>
-                    <p className="text-[13px] text-ink-soft">
-                      Mức {test.level}/{MAX_LEVEL} · {COLOR_SCALE[test.level].name}
+                  <div className="min-w-0 flex-1 basis-44">
+                    <p className="text-mini text-ink-soft">Đường trong nước tiểu</p>
+                    <p className="text-group text-ink">{advice.sugar}</p>
+                    <p className="text-mini text-ink-soft">
+                      Mức {test.level}/{MAX_LEVEL}: {COLOR_SCALE[test.level].name}
                     </p>
                   </div>
-                  <span className={cn("shrink-0 self-start rounded-full px-2.5 py-1 text-[11px] font-semibold", CONFIDENCE_STYLE[test.confidence])}>
+                  <span className={cn("ml-15 shrink-0 rounded-full px-2.5 py-1 text-mini font-semibold sm:ml-0 sm:self-start", CONFIDENCE_STYLE[test.confidence])}>
                     Tin cậy: {CONFIDENCE_TEXT[test.confidence]}
                   </span>
                 </div>
                 <ScaleStrip position={test.position} className="mt-3.5" />
 
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 text-mini">
                   {shots.map((shot, i) => (
                     <span key={shot.id} className="inline-flex items-center gap-1 rounded-full bg-white py-0.5 pl-2.5 pr-1 font-medium text-ink ring-1 ring-slate-200">
                       Ảnh {i + 1}: mức {Math.round(shot.reading.position)}
@@ -551,7 +548,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                 </div>
 
                 <fieldset className="mt-4">
-                  <legend className="text-[13px] font-semibold text-ink">Bạn có đang trong tình huống nào không?</legend>
+                  <legend className="text-mini font-semibold text-ink">Bạn có đang trong tình huống nào không?</legend>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {SITUATIONS.map(({ id, label }) => {
                       const on = situations.includes(id);
@@ -562,7 +559,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                           aria-pressed={on}
                           onClick={() => toggleSituation(id)}
                           className={cn(
-                            "min-h-8 rounded-full border px-3 py-1 text-[13px] font-medium transition",
+                            "min-h-8 rounded-full border px-3 py-1 text-mini font-medium transition",
                             on ? "border-brand bg-brand text-white" : "border-slate-200 bg-white text-ink-soft hover:border-sky-300 hover:text-brand",
                           )}
                         >
@@ -573,8 +570,8 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                   </div>
                 </fieldset>
 
-                <p className="mt-4 text-[13px] font-semibold text-ink">{advice.title}</p>
-                <ul className="mt-1.5 space-y-1.5 text-[13px] leading-relaxed text-ink-soft">
+                <p className="mt-4 text-body font-semibold text-ink">{advice.title}</p>
+                <ul className="mt-1.5 space-y-1.5 text-note text-ink-soft">
                   {[
                     ...advice.cautions.map((c) => ({ key: c.id, text: c.text, warn: true })),
                     ...advice.steps.map((text) => ({ key: text, text, warn: false })),
@@ -586,17 +583,17 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs leading-relaxed text-slate-600">{NOT_BLOOD_SUGAR}</p>
+                <p className="mt-3 text-mini leading-relaxed text-slate-600">{NOT_BLOOD_SUGAR}</p>
               </div>
             ) : (
-              <p className="rounded-2xl border border-dashed border-slate-300 px-4 py-5 text-center text-[13px] text-slate-500">
+              <p className="rounded-box border border-dashed border-slate-300 px-4 py-5 text-center text-mini text-slate-500">
                 Chạm vào vùng nước trên ảnh để xem mức màu.
               </p>
             )}
           </div>
         </div>
 
-        <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-snug text-slate-500">
+        <p id="photo-analyzer-desc" className="mt-4 flex items-start gap-1.5 text-mini text-slate-500">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
           Ảnh chỉ được xử lý trên máy của bạn, không tải lên máy chủ và không được lưu lại.
         </p>
@@ -607,7 +604,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
           <button
             type="button"
             onClick={chooseFile}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white px-4 text-sm font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white px-4 text-note font-semibold text-ink-soft transition hover:border-sky-300 hover:text-brand"
           >
             Chụp thêm ảnh
           </button>
@@ -615,7 +612,7 @@ export function PhotoAnalyzer({ onClose, onResult }: Props) {
             type="button"
             disabled={!test}
             onClick={submit}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand px-4 text-center text-sm font-semibold leading-tight text-white shadow-sm transition hover:bg-brand-deep disabled:bg-slate-300 disabled:shadow-none"
+            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand px-4 text-center text-note font-semibold leading-tight text-white shadow-sm transition hover:bg-brand-deep disabled:bg-slate-300 disabled:shadow-none"
           >
             Đưa vào trò chuyện
           </button>

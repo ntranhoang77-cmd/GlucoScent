@@ -127,7 +127,7 @@ export const NOT_BLOOD_SUGAR =
 export function adviceText(level: number, situations: readonly SituationId[] = []) {
   const advice = adviceFor(level, situations);
   return [
-    `**Mức ${level}/${COLOR_SCALE.length - 1} · ${COLOR_SCALE[level].name}** — đường trong nước tiểu: **${advice.sugar.toLowerCase()}**.`,
+    `**Mức ${level}/${COLOR_SCALE.length - 1}, ${COLOR_SCALE[level].name}.** Đường trong nước tiểu: **${advice.sugar.toLowerCase()}**.`,
     ...advice.cautions.map((c) => `- **${c.label}:** ${c.text}`),
     ...advice.steps.map((s) => `- ${s}`),
     "",

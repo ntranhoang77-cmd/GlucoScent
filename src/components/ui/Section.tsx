@@ -5,40 +5,39 @@ import { Reveal } from "./Reveal";
 
 export function Badge({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 rounded-full border border-sky-200/80 bg-mist/70 px-3 py-1 text-[13px] font-semibold text-brand", className)}>
+    <span className={cn("inline-flex items-center rounded-full border border-sky-200 bg-white/80 px-3.5 py-1.5 text-mini font-semibold text-brand", className)}>
       {children}
     </span>
   );
 }
 
+/** Tiêu đề một phần của trang: ngắn, nói thẳng nội dung, canh trái. */
 export function SectionHeading({
+  id,
   title,
   description,
-  align = "left",
   className,
 }: {
+  id?: string;
   title: ReactNode;
   description?: ReactNode;
-  align?: "left" | "center";
   className?: string;
 }) {
   return (
-    <Reveal
-      effect="parts"
-      className={cn(
-        "max-w-3xl",
-        align === "center" && "mx-auto text-center",
-        className,
-      )}
-    >
-      <h2 className="text-balance text-[2rem] font-bold leading-[1.1] tracking-tight text-ink sm:text-[2.6rem]">
+    <Reveal effect="parts" className={cn("max-w-2xl", className)}>
+      <h2 id={id} className="text-balance text-heading text-ink">
         <Emerge delay={0.06}>{title}</Emerge>
       </h2>
       {description && (
-        <p style={{ "--d": 0.24 } as CSSProperties} className="part text-pretty mt-4 text-[17px] leading-relaxed text-ink-soft">
+        <p style={{ "--d": 0.24 } as CSSProperties} className="part mt-3 text-body text-ink-soft sm:mt-4 sm:text-lead">
           {description}
         </p>
       )}
     </Reveal>
   );
+}
+
+/** Tiêu đề ở cột trái, nội dung ở cột phải (máy tính); xếp chồng trên điện thoại. */
+export function Split({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("grid grid-cols-1 gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]", className)}>{children}</div>;
 }

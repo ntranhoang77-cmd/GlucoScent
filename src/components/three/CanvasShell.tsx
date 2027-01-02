@@ -127,7 +127,7 @@ export function CanvasShell({
             </SafePart>
           )}
           {contextLost && (
-            <p aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] font-medium text-slate-500">
+            <p aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-mini font-medium text-slate-500">
               Đang khôi phục mô hình 3D…
             </p>
           )}

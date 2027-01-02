@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ViewTransition } from "react";
+import { ViewTransition, type CSSProperties } from "react";
 import { HowItWorks } from "@/components/mechanism/HowItWorks";
 import { Precautions } from "@/components/mechanism/Precautions";
 import { UsageGuide } from "@/components/mechanism/UsageGuide";
@@ -45,46 +45,44 @@ export default function MechanismPage() {
     <>
       <PageHero
         id="san-pham"
-        eyebrow="Cơ chế sản phẩm"
-        title="Nằm yên trong két nước, làm việc thầm lặng sau mỗi lần xả."
+        title="Cơ chế sản phẩm và cách dùng"
         description="Viên nén trắng, rỗng lõi, vừa một góc két nước. Dưới đây là cách viên hoạt động, cách dùng đúng và cách đọc màu nước."
         items={SUB_NAV}
         aside={
-          <div>
-            <ViewTransition name="tablet-stage" share="morph" default="none">
-              <div className="relative aspect-square w-full overflow-hidden rounded-[36px] border border-slate-200/80 bg-gradient-to-b from-white to-surface shadow-sm sm:aspect-[1/0.8] lg:aspect-[1/0.82]">
-                <div aria-hidden className="absolute left-1/2 top-[46%] h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mist/60 blur-2xl" />
-                <div className="absolute inset-0">
-                  <TabletViewer tapOnTouch />
-                </div>
+          <ViewTransition name="tablet-stage" share="morph" default="none">
+            <div className="relative mx-auto aspect-square w-full max-w-[34rem] lg:max-w-[32rem]">
+              <span aria-hidden className="disc absolute inset-[4%]" />
+              <div className="absolute inset-0">
+                <TabletViewer tapOnTouch />
               </div>
-            </ViewTransition>
-            <dl className="mt-3 grid grid-cols-4 divide-x divide-slate-200/80 rounded-2xl border border-slate-200/80 bg-white/90 py-3 text-center">
-              {SPECS.map((s) => (
-                <div key={s.label} className="px-1">
-                  <dt className="text-xs text-ink-soft">{s.label}</dt>
-                  <dd className="mt-0.5 whitespace-nowrap text-[15px] font-bold text-ink sm:text-base">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+            </div>
+          </ViewTransition>
         }
-      />
+      >
+        <dl style={{ "--d": 0.26 } as CSSProperties} className="rise mt-7 grid max-w-xl grid-cols-2 border-t border-sky-200 sm:mt-9">
+          {SPECS.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse border-b border-sky-200 py-3.5 even:pl-5 even:before:content-none sm:flex-row sm:items-baseline sm:justify-between sm:odd:pr-5">
+              <dd className="order-1 text-group text-ink sm:order-2">{s.value}</dd>
+              <dt className="order-2 text-note text-ink-soft sm:order-1 sm:text-body">{s.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </PageHero>
 
       <HowItWorks />
 
-      <section id="huong-dan" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-        <SectionHeading title="Hướng dẫn 4 bước trên bồn cầu 3D." />
-        <div className="mt-9">
-          <UsageGuide />
+      <section id="huong-dan" className="relative border-b border-slate-200/80 bg-surface">
+        <Waterline className="text-surface" />
+        <div className="wrap section-y">
+          <SectionHeading title="Hướng dẫn 4 bước trên bồn cầu 3D" />
+          <div className="mt-7 sm:mt-10">
+            <UsageGuide />
+          </div>
         </div>
       </section>
 
-      <div className="relative bg-surface">
-        <Waterline className="text-surface" />
-        <Precautions />
-        <CtaBand />
-      </div>
+      <Precautions />
+      <CtaBand />
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BellRing, CheckCircle2, Loader2, MessageCircle, RotateCcw } from "lucide-react";
+import { ArrowRight, BellRing, CheckCircle2, Circle, Loader2, MessageCircle, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { FIELD_LIMITS, PLAN_SIZES, PROVINCES, validateRegistration } from "@/lib/registerSchema";
 import { onPrefill } from "@/lib/orderPrefill";
@@ -63,13 +63,13 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="flex items-baseline justify-between text-sm font-semibold text-ink">
+      <label htmlFor={id} className="flex items-baseline justify-between text-ui font-semibold text-ink">
         {label}
-        {optional && <span className="text-xs font-normal text-slate-500">Không bắt buộc</span>}
+        {optional && <span className="text-mini font-normal text-slate-500">Không bắt buộc</span>}
       </label>
       <div className="mt-1.5">{children}</div>
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-rose-600">
+        <p id={`${id}-error`} className="mt-1.5 text-note text-red-700">
           {error}
         </p>
       )}
@@ -79,8 +79,8 @@ function Field({
 
 const inputClass = (invalid?: boolean) =>
   cn(
-    "block min-h-12 w-full rounded-xl border bg-white px-4 py-3 text-base text-ink outline-none transition placeholder:text-slate-400 focus:ring-4",
-    invalid ? "border-rose-300 focus:ring-rose-100" : "border-slate-200 focus:border-sky-300 focus:ring-sky-100",
+    "block min-h-13 w-full rounded-inner border bg-white px-4 py-3 text-base text-ink outline-none transition placeholder:text-slate-400 focus:ring-4",
+    invalid ? "border-red-600 focus:ring-red-100" : "border-slate-300 focus:border-accent focus:ring-sky-100",
   );
 
 type Success = { code: string; total: number; months: number; zalo: boolean };
@@ -154,30 +154,30 @@ export function RegisterForm() {
   }
 
   return (
-    <div ref={rootRef} className="rounded-[28px] border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
+    <div ref={rootRef} className="rounded-stage border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
       {success ? (
         <div className="rise-fast py-6 text-center" role="status">
           <span className="done-mark mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-8 w-8" aria-hidden />
           </span>
-          <h3 className="mt-5 text-2xl font-bold text-ink">Đăng ký đặt trước thành công!</h3>
-          <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-ink-soft">
+          <h3 className="mt-5 text-balance text-heading text-ink">Đăng ký đặt trước thành công</h3>
+          <p className="mx-auto mt-3 max-w-md text-body text-ink-soft">
             Cảm ơn bạn đã tin chọn GlucoScent. Đội ngũ GlucoScent sẽ liên hệ qua số điện thoại/Zalo bạn cung cấp để xác
             nhận đơn đặt trước.
           </p>
-          <dl className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80 text-left">
+          <dl className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-px overflow-hidden rounded-box border border-slate-200/80 bg-slate-200/80 text-left">
             <div className="bg-surface px-4 py-3">
-              <dt className="text-xs text-slate-500">Mã đăng ký</dt>
-              <dd className="mt-0.5 font-mono text-[15px] font-semibold text-ink">{success.code}</dd>
+              <dt className="text-mini text-slate-500">Mã đăng ký</dt>
+              <dd className="mt-0.5 text-item tabular-nums text-ink">{success.code}</dd>
             </div>
             <div className="bg-surface px-4 py-3">
-              <dt className="text-xs text-slate-500">Tạm tính ({success.months} viên)</dt>
-              <dd className="mt-0.5 whitespace-nowrap text-[15px] font-semibold text-ink">{formatVnd(success.total)}</dd>
+              <dt className="text-mini text-slate-500">Tạm tính cho {success.months} viên</dt>
+              <dd className="mt-0.5 whitespace-nowrap text-item text-ink">{formatVnd(success.total)}</dd>
             </div>
           </dl>
           {success.zalo && (
-            <p className="mx-auto mt-4 flex max-w-sm items-center justify-center gap-2 text-sm text-ink-soft">
-              <BellRing className="h-4 w-4 text-accent" aria-hidden />
+            <p className="mx-auto mt-4 flex w-fit max-w-sm gap-2 text-left text-note text-ink-soft">
+              <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
               Bạn đã chọn nhận nhắc lịch thay viên qua Zalo OA.
             </p>
           )}
@@ -186,7 +186,7 @@ export function RegisterForm() {
               href={SITE.zaloOaUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-[15px] font-semibold text-white transition hover:bg-brand-deep"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-6 text-ui font-semibold text-white transition hover:bg-brand-deep"
             >
               <MessageCircle className="h-4 w-4" aria-hidden />
               Quan tâm Zalo OA
@@ -197,7 +197,7 @@ export function RegisterForm() {
                 setSuccess(null);
                 setForm(INITIAL);
               }}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-200/80 px-6 text-[15px] font-semibold text-ink-soft transition hover:text-brand"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-200/80 px-6 text-ui font-semibold text-ink-soft transition hover:text-brand"
             >
               <RotateCcw className="h-4 w-4" aria-hidden />
               Đăng ký thêm
@@ -205,23 +205,23 @@ export function RegisterForm() {
           </div>
         </div>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <form onSubmit={onSubmit} noValidate className="space-y-6">
           {prefilled && (
-            <p role="status" className="rounded-xl border border-sky-200 bg-mist/60 px-4 py-3 text-sm text-brand-deep">
+            <p role="status" className="rounded-inner border border-sky-200 bg-mist/60 px-4 py-3 text-note text-brand-deep">
               Trợ lý AI đã điền sẵn thông tin bạn nhắn. Hãy xem lại, bổ sung phần còn thiếu rồi bấm gửi.
             </p>
           )}
           <fieldset>
-            <legend className="text-sm font-semibold text-ink">Chọn gói trải nghiệm</legend>
-            <div className="mt-2 grid gap-2 min-[350px]:grid-cols-3 sm:gap-3">
+            <legend className="text-group text-ink">Chọn gói trải nghiệm</legend>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
               {PLANS.map((p) => {
                 const active = form.months === p.tablets;
                 return (
                   <label
                     key={p.tablets}
                     className={cn(
-                      "relative flex cursor-pointer flex-col rounded-2xl border px-2 py-3 transition min-[380px]:px-3 sm:p-4",
-                      active ? "border-brand bg-mist/50 ring-4 ring-sky-100" : "border-slate-200 hover:border-sky-300",
+                      "relative flex cursor-pointer items-center gap-3 rounded-box border px-4 py-3 transition sm:flex-col sm:items-start sm:gap-2 sm:p-4",
+                      active ? "border-brand bg-mist/50 ring-1 ring-brand" : "border-slate-300 hover:border-accent",
                     )}
                   >
                     <input
@@ -232,19 +232,22 @@ export function RegisterForm() {
                       onChange={() => set("months", p.tablets)}
                       className="sr-only"
                     />
-                    <span className="text-[15px] font-bold text-ink">{p.label}</span>
-                    <span className="mt-0.5 text-xs text-ink-soft">{p.detail}</span>
-                    <span className="mt-auto whitespace-nowrap pt-2 text-[13px] font-semibold text-brand min-[380px]:text-sm">
-                      {formatVnd(p.tablets * SITE.pricePerTablet)}
+                    <span aria-hidden className="shrink-0 sm:absolute sm:right-3.5 sm:top-4.5">
+                      {active ? <CheckCircle2 className="pick h-5 w-5 text-brand" /> : <Circle className="h-5 w-5 text-slate-400" />}
                     </span>
-                    {active && <CheckCircle2 className="pick absolute right-2.5 top-2.5 h-4 w-4 text-brand" aria-hidden />}
+                    <span className="flex-1">
+                      <span className="block text-item text-ink">{p.label}</span>
+                      <span className="block text-mini text-ink-soft">{p.detail}</span>
+                    </span>
+                    <span className="whitespace-nowrap text-lg font-bold text-brand">{formatVnd(p.tablets * SITE.pricePerTablet)}</span>
                   </label>
                 );
               })}
             </div>
           </fieldset>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          <fieldset className="grid gap-5 border-t border-slate-200/80 pt-6 sm:grid-cols-2">
+            <legend className="float-left w-full text-group text-ink sm:col-span-2">Thông tin nhận hàng</legend>
             <Field id="reg-name" label="Họ và tên" error={errors.name}>
               <input
                 id="reg-name"
@@ -306,21 +309,22 @@ export function RegisterForm() {
                 ))}
               </datalist>
             </Field>
-          </div>
-
-          <Field id="reg-address" label="Địa chỉ nhận hàng" error={errors.address}>
-            <input
-              id="reg-address"
-              autoComplete="street-address"
-              value={form.address}
-              maxLength={FIELD_LIMITS.address}
-              onChange={(e) => set("address", e.target.value)}
-              aria-invalid={Boolean(errors.address)}
-              aria-describedby={errors.address ? "reg-address-error" : undefined}
-              className={inputClass(Boolean(errors.address))}
-              placeholder="Số nhà, đường, phường/xã"
-            />
-          </Field>
+            <div className="sm:col-span-2">
+              <Field id="reg-address" label="Địa chỉ nhận hàng" error={errors.address}>
+                <input
+                  id="reg-address"
+                  autoComplete="street-address"
+                  value={form.address}
+                  maxLength={FIELD_LIMITS.address}
+                  onChange={(e) => set("address", e.target.value)}
+                  aria-invalid={Boolean(errors.address)}
+                  aria-describedby={errors.address ? "reg-address-error" : undefined}
+                  className={inputClass(Boolean(errors.address))}
+                  placeholder="Số nhà, đường, phường/xã"
+                />
+              </Field>
+            </div>
+          </fieldset>
 
           <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
             <label htmlFor="reg-website">Website</label>
@@ -346,12 +350,12 @@ export function RegisterForm() {
             />
           </Field>
 
-          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-2xl border border-slate-200/80 bg-surface p-4">
+          <label className="flex cursor-pointer items-start justify-between gap-4 rounded-box border border-slate-200/80 bg-surface p-4">
             <span className="flex gap-3">
               <BellRing className={cn("mt-0.5 h-5 w-5 shrink-0 transition-colors", form.zaloReminder ? "shake text-accent" : "text-slate-400")} aria-hidden />
               <span>
-                <span className="block text-[15px] font-semibold text-ink">Nhắc lịch thay viên qua Zalo OA</span>
-                <span className="mt-0.5 block text-[13px] text-ink-soft">Nhắc thay viên kịp thời để việc theo dõi không bị gián đoạn.</span>
+                <span className="block text-body font-semibold text-ink">Nhắc lịch thay viên qua Zalo OA</span>
+                <span className="mt-0.5 block text-note text-ink-soft">Nhắc thay viên kịp thời để việc theo dõi không bị gián đoạn.</span>
               </span>
             </span>
             <input
@@ -377,34 +381,34 @@ export function RegisterForm() {
                 aria-invalid={Boolean(errors.consent)}
                 className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-[#0B4F8A]"
               />
-              <span className="text-sm leading-relaxed text-ink-soft">
+              <span className="text-note text-ink-soft">
                 Tôi đồng ý để GlucoScent liên hệ qua số điện thoại/Zalo để xác nhận đặt trước. Tôi hiểu sản phẩm hỗ trợ
                 tầm soát sớm, không thay thế chẩn đoán y khoa. Xem{" "}
                 <a
                   href="/chinh-sach-bao-mat"
                   target="_blank"
                   rel="noopener"
-                  className="font-semibold text-brand underline decoration-sky-300 underline-offset-2 hover:decoration-brand"
+                  className="whitespace-nowrap font-semibold text-brand underline decoration-sky-300 underline-offset-2 hover:decoration-brand"
                 >
                   Chính sách bảo mật
                 </a>
                 .
               </span>
             </label>
-            {errors.consent && <p className="mt-1.5 text-[13px] text-rose-600">{errors.consent}</p>}
+            {errors.consent && <p className="mt-1.5 text-note text-red-700">{errors.consent}</p>}
           </div>
 
-          <div className="flex flex-col gap-4 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-t border-slate-200/80 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs text-slate-500">Tạm tính · {form.months} viên</p>
-              <p key={total} className="tick text-2xl font-extrabold tracking-tight text-ink">
+              <p className="text-note text-ink-soft">Tạm tính cho {form.months} viên</p>
+              <p key={total} className="tick text-heading text-ink">
                 {formatVnd(total)}
               </p>
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-[15px] font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-70"
+              className="press inline-flex min-h-13 items-center justify-center gap-2 rounded-full bg-brand px-7 text-body font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-70"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
               Gửi đăng ký đặt trước
@@ -412,7 +416,7 @@ export function RegisterForm() {
             </button>
           </div>
           {errors.form && (
-            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <p role="alert" className="rounded-inner border border-red-200 bg-red-50 px-4 py-3 text-note text-red-800">
               {errors.form}
             </p>
           )}

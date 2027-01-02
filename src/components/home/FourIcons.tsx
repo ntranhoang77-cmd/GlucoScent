@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
  * còn nếu dời nét vẽ bên trong một <svg> chung thì trình duyệt phải tính lại bố cục ở từng khung hình.
  */
 const Icon = ({ children }: { children: ReactNode }) => (
-  <span className="relative block h-6 w-6" aria-hidden>
+  <span className="relative block h-9 w-9" aria-hidden>
     {children}
   </span>
 );
@@ -17,10 +17,10 @@ const Part = ({ className, children }: { className?: string; children: ReactNode
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth={2}
+    strokeWidth={1.6}
     strokeLinecap="round"
     strokeLinejoin="round"
-    className={cn("absolute inset-0 h-6 w-6", className)}
+    className={cn("absolute inset-0 h-full w-full", className)}
   >
     {children}
   </svg>
@@ -33,7 +33,7 @@ export const NoNeedle = () => (
       <path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6" />
     </Part>
     <Part>
-      <path d="M2 2 22 22" className="ic-slash" stroke="var(--color-mist)" strokeWidth={7} pathLength={1} strokeDasharray="1 2" />
+      <path d="M2 2 22 22" className="ic-slash" stroke="#ffffff" strokeWidth={6} pathLength={1} strokeDasharray="1 2" />
       <path d="M2 2 22 22" className="ic-slash" pathLength={1} strokeDasharray="1 2" />
     </Part>
   </Icon>
@@ -61,7 +61,7 @@ export const SmallCost = () => (
       <circle cx="11" cy="8" r="3" />
     </Part>
     <Part className="ic-wallet">
-      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z" fill="var(--color-mist)" />
+      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z" fill="#ffffff" />
       <path d="M21 12h-3a2 2 0 0 0 0 4h3" />
     </Part>
   </Icon>

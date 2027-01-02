@@ -13,8 +13,8 @@ import { StudioLights } from "./StudioLights";
 import {
   TABLET_DIMENSIONS,
   TABLET_SPEC,
-  createEmbossGeometry,
   createGrainTexture,
+  createSpeckleTexture,
   createTabletGeometry,
 } from "./tabletGeometry";
 
@@ -94,15 +94,15 @@ function TabletScene({
   labelEls: RefObject<Array<HTMLElement | null>>;
 }) {
   const geometry = useMemo(() => createTabletGeometry(), []);
-  const emboss = useMemo(() => createEmbossGeometry(), []);
+  const speckles = useMemo(() => createSpeckleTexture(), []);
   const grain = useMemo(() => createGrainTexture(), []);
   useEffect(
     () => () => {
       geometry.dispose();
-      emboss.dispose();
+      speckles?.dispose();
       grain?.dispose();
     },
-    [geometry, emboss, grain],
+    [geometry, speckles, grain],
   );
 
   const tiltRef = useRef<THREE.Group>(null);
@@ -182,6 +182,8 @@ function TabletScene({
             <mesh geometry={geometry}>
               <meshPhysicalMaterial
                 color="#F6F8FA"
+                vertexColors
+                map={speckles ?? undefined}
                 roughness={0.72}
                 metalness={0.02}
                 bumpMap={grain ?? undefined}
@@ -191,9 +193,6 @@ function TabletScene({
                 sheenColor="#ffffff"
                 envMapIntensity={0.75}
               />
-            </mesh>
-            <mesh geometry={emboss} position={[0, H + 0.012, (R + r) / 2]}>
-              <meshPhysicalMaterial color="#F3F6F9" roughness={0.6} metalness={0.02} envMapIntensity={0.75} />
             </mesh>
           </group>
 
@@ -280,10 +279,10 @@ export default function GlucoScentTablet3D({ className, onReady }: Props) {
         {LABELS.map((label) => (
           <span
             key={label.sub}
-            className="block select-none whitespace-nowrap rounded-xl border border-sky-200/90 bg-white/92 px-2.5 py-1.5 shadow-sm backdrop-blur"
+            className="block select-none whitespace-nowrap rounded-inner border border-sky-200/90 bg-white/92 px-3 py-2 shadow-sm backdrop-blur"
           >
-            <span className="block text-[10px] font-medium leading-none text-slate-500">{label.sub}</span>
-            <span className="mt-1 block text-[13px] font-bold leading-none text-brand">{label.text}</span>
+            <span className="block text-xs font-medium leading-none text-ink-soft">{label.sub}</span>
+            <span className="mt-1.5 block text-note font-bold leading-none text-brand">{label.text}</span>
           </span>
         ))}
       </SceneLabelLayer>

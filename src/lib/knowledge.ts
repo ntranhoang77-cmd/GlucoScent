@@ -78,7 +78,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
   },
   {
     id: "photo",
-    question: "Trợ lý đọc màu nước từ ảnh như thế nào?",
+    question: "Trợ lý quét màu nước từ ảnh như thế nào?",
     answer:
       "Bấm nút máy ảnh trong khung trò chuyện rồi chụp lòng bồn cầu, khoảng 20–30 giây sau khi đi vệ sinh và trước khi xả. Trợ lý **tự quét vùng nước**, cân bằng màu theo sứ trắng, so với thang 5 mức và cho biết đường trong nước tiểu ở mức nào.\n- Chụp thêm ảnh trong cùng một lần thử: các ảnh được gộp lại để kết quả đồng nhất.\n- Ảnh được xử lý ngay trên máy của bạn, không tải lên máy chủ.\n- Đây là **mức ước lượng để tầm soát**, không phải chỉ số đường huyết. Nước đổi màu 3 ngày liên tiếp thì đến cơ sở y tế kiểm tra.",
     ask: ["chụp ảnh đọc màu nước", "gửi ảnh cho bạn xem được không", "quét màu nước bằng camera", "phân tích ảnh màu nước tiểu", "chụp hình bồn cầu để đọc kết quả", "đọc màu từ ảnh có chính xác không", "tải ảnh lên ở đâu", "chụp lại nhiều lần có đồng nhất không"],
