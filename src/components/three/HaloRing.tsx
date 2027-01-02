@@ -98,10 +98,11 @@ export function HaloRing({ opacity, still }: { opacity: RefObject<number>; still
 
   return (
     <>
-      <mesh renderOrder={-1} rotation-x={-Math.PI / 2} material={shade}>
+      {/* Vẽ trước hộp: hộp đứng trong vòng nên luôn che vòng, xoay kiểu gì vòng cũng không cắt ngang chữ trên hộp */}
+      <mesh renderOrder={-2} rotation-x={-Math.PI / 2} material={shade}>
         <circleGeometry args={[1, 48]} />
       </mesh>
-      <mesh renderOrder={1} rotation-x={-Math.PI / 2} material={ring}>
+      <mesh renderOrder={-1} rotation-x={-Math.PI / 2} material={ring}>
         <ringGeometry args={[0.6, 1.4, 128, 1]} />
       </mesh>
     </>
